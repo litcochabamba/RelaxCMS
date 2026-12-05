@@ -56,10 +56,14 @@ export async function verifyTurnstile(
       | null;
 
     if (!result?.success) {
+      // Los códigos (p. ej. timeout-or-duplicate, invalid-input-secret) solo van
+      // a los logs del despliegue, nunca al visitante.
+      console.warn('[turnstile] siteverify rechazó el token:', result?.['error-codes'] ?? 'sin respuesta');
       return { ok: false, status: 403, error: 'El captcha no se pudo validar. Probá de nuevo.' };
     }
     return { ok: true };
-  } catch {
+  } catch (error) {
+    console.error('[turnstile] no se pudo contactar siteverify:', error);
     return { ok: false, status: 502, error: 'No se pudo verificar el captcha. Probá de nuevo.' };
   }
 }

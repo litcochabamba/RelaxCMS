@@ -60,10 +60,10 @@ export default function LoginPage() {
   const handleToken = useCallback((token: string) => setCaptchaToken(token), []);
 
   // El token de Turnstile pertenece al widget montado: al cambiar de pestaña se
-  // descarta y el widget nuevo pide otro.
+  // descarta. El formulario nuevo monta su propio widget, que pide otro token
+  // (no hace falta forzar un reinicio, que dibujaba el widget dos veces).
   useEffect(() => {
     setCaptchaToken('');
-    setCaptchaReset((value) => value + 1);
   }, [mode]);
 
   const resetCaptcha = () => {
@@ -73,6 +73,7 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (waitingCaptcha) return;
     setSubmitting(true);
     try {
       await login(username, password, captchaToken);
@@ -95,6 +96,7 @@ export default function LoginPage() {
       toast.error('Elegí tu país y código de área');
       return;
     }
+    if (waitingCaptcha) return;
     setSubmitting(true);
     try {
       await register({
@@ -118,6 +120,9 @@ export default function LoginPage() {
   };
 
   const busy = submitting || isLoading;
+  // Con captcha configurado no se envía nada hasta tener token: así se evita
+  // el 400 "Falta completar el captcha" y el reinicio innecesario del widget.
+  const waitingCaptcha = Boolean(TURNSTILE_SITE_KEY) && !captchaToken;
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6 py-12">
@@ -207,10 +212,10 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                disabled={busy}
+                disabled={busy || waitingCaptcha}
                 className="w-full py-3 bg-gray-900 text-white font-semibold rounded-lg hover:bg-gray-800 transition-all disabled:opacity-50"
               >
-                {busy ? 'Ingresando...' : 'Iniciar Sesión'}
+                {busy ? 'Ingresando...' : waitingCaptcha ? 'Verificando...' : 'Iniciar Sesión'}
               </button>
             </form>
           ) : (
@@ -320,11 +325,11 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                disabled={busy}
+                disabled={busy || waitingCaptcha}
                 className="w-full py-3 bg-gray-900 text-white font-semibold rounded-lg hover:bg-gray-800 transition-all disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-                {busy ? 'Creando cuenta...' : 'Crear cuenta'}
+                {busy ? 'Creando cuenta...' : waitingCaptcha ? 'Verificando...' : 'Crear cuenta'}
               </button>
 
               <p className="text-center text-xs text-gray-400">
