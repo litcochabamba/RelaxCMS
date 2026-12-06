@@ -96,11 +96,10 @@ export default function Navbar() {
   };
 
   return (
-    // Capa fija que no intercepta clics: solo la píldora los recibe. En pantallas
-    // medianas o grandes usa .container-wide, así su borde derecho coincide con
-    // el del contenido de todas las secciones.
+    // Capa fija que no intercepta clics: solo la píldora los recibe. La píldora
+    // queda a la misma distancia del borde superior y del derecho (12 px).
     <div className="pointer-events-none fixed inset-x-0 top-3 z-50">
-      <div className="flex justify-end px-3 md:container-wide md:px-[10px]">
+      <div className="flex justify-end px-3">
     <motion.nav
       ref={navRef}
       aria-label="Menú principal"
@@ -113,14 +112,14 @@ export default function Navbar() {
         // Crece desde la esquina superior derecha: hacia la izquierda y hacia abajo.
         'transition-[width,border-radius] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
         open
-          ? 'w-[min(680px,calc(100vw-1.5rem))] rounded-[1.6rem] md:w-[min(680px,calc(100vw-6.5rem))]'
+          ? 'w-[min(680px,calc(100vw-1.5rem))] rounded-[1.6rem]'
           : 'w-[9.5rem] rounded-full'
       )}
       style={{
         // El fondo sigue el color del sistema (Azul noche o Grafito cálido).
         backgroundColor: open
-          ? 'color-mix(in srgb, var(--brand-secondary) 92%, transparent)'
-          : 'color-mix(in srgb, var(--brand-secondary) 62%, transparent)',
+          ? 'color-mix(in srgb, var(--brand-secondary) 50%, transparent)'
+          : 'color-mix(in srgb, var(--brand-secondary) 50%, transparent)',
       }}
     >
       {/* La píldora cerrada es solo el botón «Menú» */}

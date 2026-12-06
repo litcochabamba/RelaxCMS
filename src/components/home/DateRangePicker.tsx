@@ -184,7 +184,7 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Fecha de entrada y salida"
-        className="flex h-[52px] w-full items-center gap-3 rounded-lg border border-transparent bg-white px-4 text-left font-serif text-body text-gray-900 transition-all focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+        className="flex h-[52px] w-full items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 text-left font-serif text-body text-gray-900 transition-all focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
       >
         <span className="truncate tabular-nums">{summary}</span>
       </button>
@@ -198,7 +198,7 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 top-full z-40 mt-2 w-full rounded-2xl border border-gray-100 bg-white p-4 shadow-xl sm:w-[34rem] sm:p-5"
+            className="absolute right-0 top-full z-40 mt-2 w-full rounded-2xl border border-gray-100 bg-white p-4 shadow-xl sm:w-[34rem] sm:p-5"
           >
             <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
               <Calendar

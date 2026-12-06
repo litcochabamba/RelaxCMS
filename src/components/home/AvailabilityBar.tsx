@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, Users, BedDouble, ChevronDown, Minus, Plus } from 'lucide-react';
 import {
@@ -42,8 +42,8 @@ function formatDateDisplay(dateStr: string) {
 function FieldLabel({ icon: Icon, children }: { icon: typeof Calendar; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 mb-3">
-      <Icon className="w-4 h-4 text-white/60" />
-      <span className="text-label font-semibold tracking-wider uppercase text-white/70 whitespace-nowrap">
+      <Icon className="w-4 h-4 text-gray-400" />
+      <span className="text-label font-semibold tracking-wider uppercase text-gray-500 whitespace-nowrap">
         {children}
       </span>
     </div>
@@ -141,21 +141,90 @@ export default function AvailabilityBar() {
     }));
   }, [hotelConfigs]);
 
-  // La tarjeta se centra sobre la unión del hero y la sección siguiente:
-  // se sube la mitad de su alto y se descuenta ese alto del flujo, dejando
-  // el padding de la sección siguiente para que el contenido no quede tapado.
-  const [topOffset, setTopOffset] = useState(0);
-  useLayoutEffect(() => {
-    const element = barRef.current;
-    if (!element) return;
-    // Solo se monta sobre el hero. El aire inferior lo aporta el padding
-    // superior (doblado) de la sección de Información.
-    const update = () => setTopOffset(-element.offsetHeight / 2);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => observer.disconnect();
+  /*
+   * Tarjeta emergente: vive escondida en la costura entre el hero y la sección
+   * «Tu descanso ideal…». Al detectar movimiento sobre el hero (mouse, dedo o
+   * desplazamiento) crece desde la esquina inferior derecha hacia arriba y a la
+   * izquierda; tras unos segundos sin actividad vuelve a esconderse.
+   *
+   * Fases del recorte (clip-path): closed → open (anima) → opened (sin recorte,
+   * para que los calendarios y el selector de huéspedes puedan salir de la
+   * tarjeta) → closing (vuelve a recortar) → closed.
+   */
+  type Phase = 'closed' | 'open' | 'opened' | 'closing';
+  const [phase, setPhase] = useState<Phase>('closed');
+  const phaseRef = useRef<Phase>('closed');
+  const seamRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const hideTimer = useRef<number | undefined>(undefined);
+  const guestsOpenRef = useRef(false);
+  guestsOpenRef.current = guestsOpen;
+
+  const go = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
   }, []);
+
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const hide = useCallback(() => {
+    const card = cardRef.current;
+    const busy =
+      !!card &&
+      (card.matches(':hover') || card.contains(document.activeElement) || guestsOpenRef.current);
+    if (busy) {
+      hideTimer.current = window.setTimeout(hide, 1500);
+      return;
+    }
+    if (phaseRef.current === 'opened' && !reducedMotion()) {
+      // Primero se vuelve a recortar sin animar y en el cuadro siguiente se cierra.
+      go('closing');
+      requestAnimationFrame(() => requestAnimationFrame(() => go('closed')));
+    } else {
+      go('closed');
+    }
+  }, [go]);
+
+  const show = useCallback(() => {
+    window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(hide, 5000);
+    if (phaseRef.current === 'closed' || phaseRef.current === 'closing') {
+      go(reducedMotion() ? 'opened' : 'open');
+    }
+  }, [go, hide]);
+
+  useEffect(() => {
+    const seam = seamRef.current;
+    if (!seam) return;
+    // La costura es el borde inferior de la tarjeta: todo lo que está por encima es el hero.
+    const seamLine = () => seam.getBoundingClientRect().bottom;
+    const onPointer = (event: PointerEvent) => {
+      const line = seamLine();
+      if (line > 0 && event.clientY < line) show();
+    };
+    const onScroll = () => {
+      const line = seamLine();
+      if (window.scrollY > 8 && line > 0 && line <= window.innerHeight + 1) show();
+    };
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('pointerdown', onPointer, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('pointerdown', onPointer);
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(hideTimer.current);
+    };
+  }, [show]);
+
+  const CLIP: Record<Phase, string> = {
+    closed: 'inset(100% 0 0 100%)',
+    open: 'inset(0 0 0 0)',
+    opened: 'none',
+    closing: 'inset(0 0 0 0)',
+  };
+  // Esquina cóncava: un cuadrado blanco con un cuarto de círculo transparente.
+  const CONCAVE = 'radial-gradient(circle at 0 0, transparent 39.5px, #fff 40px)';
 
   useEffect(() => {
     if (!guestsOpen) return;
@@ -218,19 +287,33 @@ export default function AvailabilityBar() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: 0.3 }}
-      ref={barRef}
-      style={{ marginTop: topOffset }}
-      className="relative z-20 max-w-6xl mx-auto px-4"
-    >
-      {/* El fondo sigue el color del sistema (Azul noche o Grafito cálido), como el navbar y el footer. */}
-      <div className="rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.18)] p-6 lg:p-8" style={{ backgroundColor: 'var(--brand-secondary)' }}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.85fr_0.95fr_1.35fr_auto] gap-5 items-end">
+    // Costura entre el hero y la sección siguiente: alto 0; la tarjeta cuelga hacia arriba.
+    <div className="relative z-30 h-0">
+      <div
+        ref={seamRef}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget && phaseRef.current === 'open') go('opened');
+        }}
+        className={`absolute bottom-0 right-0 w-full md:w-[calc(min(460px,36vw)+40px)] md:pt-10 ${
+          phase === 'open' || phase === 'closed' ? 'transition-[clip-path] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]' : ''
+        } ${phase === 'closed' ? 'pointer-events-none' : ''}`}
+        style={{ clipPath: CLIP[phase] }}
+      >
+        <div
+          ref={cardRef}
+          role="region"
+          aria-label="Consultar disponibilidad"
+          onFocus={show}
+          onPointerEnter={() => window.clearTimeout(hideTimer.current)}
+          onPointerLeave={show}
+          className="relative rounded-t-[40px] bg-white p-6 sm:p-8 md:ml-10 md:rounded-tr-none"
+        >
+          {/* Esquinas cóncavas: arriba a la derecha contra la foto y abajo a la izquierda contra la sección */}
+          <span aria-hidden="true" className="pointer-events-none absolute -top-10 right-0 hidden h-10 w-10 md:block" style={{ background: CONCAVE }} />
+          <span aria-hidden="true" className="pointer-events-none absolute -left-10 bottom-0 hidden h-10 w-10 md:block" style={{ background: CONCAVE }} />
+        <div className="grid grid-cols-1 gap-5">
           {/* Fecha (entrada y salida) */}
-          <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+          <div className="min-w-0">
             <FieldLabel icon={Calendar}>Fecha</FieldLabel>
             <DateRangePicker value={stay} onChange={setStay} />
           </div>
@@ -241,7 +324,7 @@ export default function AvailabilityBar() {
             <select
               value={roomType}
               onChange={(e) => setRoomType(e.target.value)}
-              className="w-full h-[52px] border border-transparent rounded-lg px-4 text-gray-900 text-body focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all font-serif bg-white"
+              className="w-full h-[52px] border border-gray-200 rounded-lg px-4 text-gray-900 text-body focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all font-serif bg-white"
             >
               {selectableTypes.length === 0 ? (
                 <option value="">Sin tipos disponibles</option>
@@ -256,7 +339,7 @@ export default function AvailabilityBar() {
           </div>
 
           {/* Huéspedes y habitaciones */}
-          <div className="min-w-0 sm:col-span-2 lg:col-span-1" ref={guestsRef}>
+          <div className="min-w-0" ref={guestsRef}>
             <FieldLabel icon={Users}>Huéspedes y habitaciones</FieldLabel>
             <div className="relative">
               <button
@@ -264,7 +347,7 @@ export default function AvailabilityBar() {
                 onClick={() => setGuestsOpen((open) => !open)}
                 aria-haspopup="true"
                 aria-expanded={guestsOpen}
-                className="w-full h-[52px] flex items-center justify-between gap-2 border border-transparent rounded-lg px-4 text-gray-900 text-body font-serif bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
+                className="w-full h-[52px] flex items-center justify-between gap-2 border border-gray-200 rounded-lg px-4 text-gray-900 text-body font-serif bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
               >
                 <span className="truncate text-left">{guestsSummary}</span>
                 <ChevronDown
@@ -300,19 +383,21 @@ export default function AvailabilityBar() {
           {/* Botón consultar */}
           <button
             onClick={handleConsult}
-            className="w-full lg:w-auto h-[52px] flex-shrink-0 bg-white text-gray-900 font-semibold text-label tracking-wider uppercase px-8 rounded-lg hover:bg-gray-100 transition-all duration-300 hover:shadow-lg whitespace-nowrap sm:col-span-2 lg:col-span-1 focus-visible:outline-white"
+            type="button"
+            className="w-full h-[52px] bg-gray-900 text-white font-semibold text-label tracking-wider uppercase px-8 rounded-lg hover:bg-gray-800 transition-colors duration-300"
           >
-            Consultar
+            Consultar disponibilidad
           </button>
         </div>
 
         {soldOut && typeFreeFrom ? (
-          <p className="mt-4 text-label text-white/70">
+          <p className="mt-4 text-label text-gray-500">
             Sin unidades libres para esas fechas · {roomType} vuelve a estar disponible desde el{' '}
             {typeFreeFrom.split('-').reverse().join('/')} · {checkoutTime}
           </p>
         ) : null}
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
