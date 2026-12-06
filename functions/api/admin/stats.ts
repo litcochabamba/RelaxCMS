@@ -13,7 +13,7 @@ async function rows(env: Env, path: string): Promise<Row[]> {
 }
 
 /**
- * Datos reales del panel: se leen con la service role porque varias tablas
+ * Datos reales del panel: se leen con la clave secreta porque varias tablas
  * (reservas, comentarios pendientes) no son visibles con la clave anónima
  * desde el navegador.
  */

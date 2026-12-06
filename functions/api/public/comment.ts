@@ -10,7 +10,7 @@ const MAX_CONTENT = 2000;
 
 /**
  * Los comentarios del sitio público no pasan por el CRUD del CMS (ese exige
- * sesión). Este endpoint inserta con la service role, fuerza el estado
+ * sesión). Este endpoint inserta con la clave secreta, fuerza el estado
  * `pending` y valida los campos antes de guardar.
  */
 export async function handlePublicComment(request: Request, env: Env): Promise<Response> {

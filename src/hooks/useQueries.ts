@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { db } from '../api/client';
+import { accountsApi, db } from '../api/client';
 import { sessionFetch } from '../api/session';
 import type {
   Hotel, HeroSlide, Service,
@@ -502,13 +502,13 @@ export function useUsers(hotelId?: string) {
   return useQuery({
     queryKey: ['users', hotelId || 'all'],
     queryFn: async () => {
-      const { data, error } = await db.select<User>('usuarios', {
-        select: 'id,hotel_id,name,username,email,role,avatar_url,active,last_login,created_at',
-        ...(hotelId ? { filters: { hotel_id: hotelId } } : {}),
-        order: { column: 'name', ascending: true },
-      });
+      // Va por el servidor (sesión + rol): la tabla `usuarios` no debe ser
+      // legible con la clave pública de Supabase.
+      const { data, error } = await accountsApi.list<User>('users');
       if (error) throw new Error(error);
-      return data || [];
+      return (data || [])
+        .filter((user) => !hotelId || user.hotel_id === hotelId)
+        .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'es'));
     },
   });
 }
@@ -723,7 +723,7 @@ export interface DashboardStats {
   activity: Array<{ type: 'reservation' | 'comment' | 'inquiry'; text: string; date: string }>;
 }
 
-// Estadísticas reales del panel (lectura autenticada con service role).
+// Estadísticas reales del panel (lectura autenticada con la clave secreta).
 export function useDashboardStats(hotelId: string) {
   return useQuery({
     queryKey: ['dashboardStats', hotelId],

@@ -1,4 +1,4 @@
-import { json, readSession, type Env } from '../../_lib/env';
+import { supabaseServerKey, supabaseKeyHeaders, json, readSession, type Env } from '../../_lib/env';
 
 // Los archivos no pueden vivir en el repositorio (el sitio se publica como
 // estático en Cloudflare). Se guardan en un bucket público de Supabase Storage
@@ -60,8 +60,7 @@ function isAllowedPath(path: string): boolean {
 
 function storageHeaders(env: Env, contentType?: string): Record<string, string> {
   return {
-    apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    ...supabaseKeyHeaders(supabaseServerKey(env)),
     ...(contentType ? { 'Content-Type': contentType } : {}),
   };
 }

@@ -16,3 +16,6 @@ playwright-report
 # SQL de base de datos: esquema y datos no se versionan ni suben a GitHub
 *.sql
 .wrangler/
+
+# Respuestas guardadas por scripts/probar-pms.ps1
+scripts/salida-pms/

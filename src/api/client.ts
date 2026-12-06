@@ -5,7 +5,8 @@ import type { User } from '../types';
 import { sessionFetch } from './session';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+// Clave pública de Supabase (`sb_publishable_…`). No es JWT: va solo en `apikey`.
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 
 interface SupabaseQueryOptions {
   select?: string;
@@ -58,11 +59,6 @@ function buildQueryString(options: SupabaseQueryOptions): string {
 
 // Only forward real Supabase JWTs. The local login stores a non-JWT marker, and
 // sending it in the Authorization header makes PostgREST reject every request with 401.
-function getAuthToken(): string | null {
-  const token = localStorage.getItem('auth_token');
-  return token && token.split('.').length === 3 ? token : null;
-}
-
 async function supabaseRequest<T>(
   table: string,
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
@@ -70,15 +66,9 @@ async function supabaseRequest<T>(
   options?: SupabaseQueryOptions
 ): Promise<{ data: T | null; error: string | null; count?: number }> {
   const headers: Record<string, string> = {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    apikey: SUPABASE_PUBLISHABLE_KEY,
     'Content-Type': 'application/json',
   };
-
-  const token = getAuthToken();
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
 
   let url = `${SUPABASE_URL}/rest/v1/${table}`;
 
@@ -121,7 +111,7 @@ async function supabaseRequest<T>(
 }
 
 // Las escrituras pasan por el backend (Cloudflare Pages Functions en producción,
-// middleware de Vite en desarrollo), que guarda la service role key y valida la
+// middleware de Vite en desarrollo), que guarda la clave secreta de Supabase y valida la
 // sesión del CMS. El navegador nunca recibe esa clave.
 async function adminWrite<T>(payload: {
   table: string;
@@ -151,7 +141,7 @@ async function adminWrite<T>(payload: {
 }
 
 /**
- * Lectura con la service role key a través del backend.
+ * Lectura con la clave secreta a través del backend.
  *
  * Las políticas RLS de Supabase esconden las filas inactivas a cualquier token
  * del navegador, incluso al del personal. El panel necesita verlas para poder
@@ -263,7 +253,7 @@ export const db = {
     }
 
     const headers: Record<string, string> = {
-      apikey: SUPABASE_ANON_KEY,
+      apikey: SUPABASE_PUBLISHABLE_KEY,
       'Content-Type': 'application/json',
       Prefer: 'count=exact',
       Range: '0-0',
@@ -580,31 +570,6 @@ export const clientApi = {
   },
 };
 
-// File upload
-export async function uploadFile(
-  bucket: string,
-  path: string,
-  file: File
-): Promise<{ url: string | null; error: string | null }> {
-  const headers: Record<string, string> = {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${getAuthToken() || SUPABASE_ANON_KEY}`,
-    'Content-Type': file.type,
-  };
-
-  const response = await fetch(
-    `${SUPABASE_URL}/storage/v1/upload/${bucket}/${path}`,
-    { method: 'POST', headers, body: file }
-  );
-
-  if (!response.ok) {
-    return { url: null, error: `Upload failed: ${response.status}` };
-  }
-
-  const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}`;
-  return { url: publicUrl, error: null };
-}
-
 export interface UploadedMedia {
   url: string;
   path: string;
@@ -615,7 +580,7 @@ export interface UploadedMedia {
 
 /**
  * Sube una foto o video al bucket público de Supabase Storage. Pasa por el
- * backend porque el navegador no tiene (ni debe tener) la service role key.
+ * backend porque el navegador no tiene (ni debe tener) la clave secreta de Supabase.
  */
 export async function uploadMedia(
   file: File,

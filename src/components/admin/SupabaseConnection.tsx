@@ -16,7 +16,7 @@ export default function SupabaseConnection() {
   const [checking, setChecking] = useState(false);
 
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-  const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+  const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 
   const checkConnection = async () => {
     setChecking(true);
@@ -32,8 +32,8 @@ export default function SupabaseConnection() {
       const response = await fetch(`${supabaseUrl}/rest/v1/hoteles?select=id&limit=1`, {
         method: 'GET',
         headers: {
+          // La clave sb_publishable_… no es JWT: va solo en `apikey`.
           apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
         },
       });
 

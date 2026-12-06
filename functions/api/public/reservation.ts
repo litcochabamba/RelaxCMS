@@ -20,7 +20,7 @@ function dayValue(value: string): number | null {
 /**
  * Solicitud de reserva del formulario público.
  *
- * Escribe con la service role (el navegador no tiene permiso de escritura en
+ * Escribe con la clave secreta (el navegador no tiene permiso de escritura en
  * `reservas`). Si la petición trae la cookie de sesión de un cliente, la
  * solicitud queda vinculada a esa cuenta (`cliente_id`) y hereda su correo;
  * sin sesión se guarda como huésped anónimo. Nunca devuelve datos de otras

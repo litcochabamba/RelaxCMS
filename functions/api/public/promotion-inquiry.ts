@@ -20,7 +20,7 @@ const MARKER = 'promotion-inquiry';
  *
  * El formulario pide nombre y celular antes de saltar a WhatsApp: eso es lo que
  * permite que recepción sepa quién preguntó. La fila se guarda en `consultas`
- * con la service role (el CRUD del CMS exige sesión y un visitante no la tiene)
+ * con la clave secreta (el CRUD del CMS exige sesión y un visitante no la tiene)
  * y con `admin_notes = 'promotion-inquiry'`, que es la marca que lee el feed.
  */
 export async function handlePublicPromotionInquiry(

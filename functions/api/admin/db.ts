@@ -29,7 +29,7 @@ function buildFilters(filters?: Record<string, unknown>): string {
 }
 
 /**
- * Lectura desde el panel. Va por el servidor con la service role key porque
+ * Lectura desde el panel. Va por el servidor con la clave secreta de Supabase porque
  * las políticas RLS de Supabase ocultan las filas con `active = false` a
  * cualquier token de navegador —incluido el del personal—. Sin esto, al
  * ocultar un tipo de habitación desaparece del CMS y no se puede volver a

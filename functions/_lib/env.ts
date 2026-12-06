@@ -1,6 +1,7 @@
 export interface Env {
   SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  /** Clave secreta de Supabase (`sb_secret_…`). Solo vive en el servidor. */
+  SUPABASE_SECRET_KEY: string;
   SESSION_SECRET: string;
   /** Clave secreta de Cloudflare Turnstile (captcha del login público). */
   TURNSTILE_SECRET_KEY?: string;
@@ -25,7 +26,21 @@ export interface Env {
 }
 
 /** Variables sin las cuales no se puede autenticar ni leer datos del panel. */
-const REQUIRED_SERVER_VARS = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SESSION_SECRET'] as const;
+const REQUIRED_SERVER_VARS = ['SUPABASE_URL', 'SESSION_SECRET'] as const;
+
+/** Clave secreta de Supabase (`sb_secret_…`), sin espacios ni saltos de línea. */
+export function supabaseServerKey(env: Env): string {
+  return (env.SUPABASE_SECRET_KEY || '').trim();
+}
+
+/**
+ * Headers de autenticación para la API de Supabase. Las claves
+ * `sb_secret_…` / `sb_publishable_…` no son JWT: van solo en `apikey`,
+ * nunca en `Authorization: Bearer`.
+ */
+export function supabaseKeyHeaders(key: string): Record<string, string> {
+  return { apikey: key };
+}
 
 function isAbsoluteHttpUrl(value: string): boolean {
   try {
@@ -43,6 +58,7 @@ function isAbsoluteHttpUrl(value: string): boolean {
  */
 export function serverConfigProblems(env: Env): string[] {
   const problems: string[] = [];
+  if (!supabaseServerKey(env)) problems.push('SUPABASE_SECRET_KEY ausente');
   for (const name of REQUIRED_SERVER_VARS) {
     const value = (env[name] || '').trim();
     if (!value) {

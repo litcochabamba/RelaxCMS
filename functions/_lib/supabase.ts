@@ -1,7 +1,7 @@
-import type { Env } from './env';
+import { supabaseKeyHeaders, supabaseServerKey, type Env } from './env';
 
 /**
- * Cliente REST que usa la service role key. Solo se ejecuta en el servidor:
+ * Cliente REST que usa la clave secreta de Supabase. Solo se ejecuta en el servidor:
  * esa clave nunca se envía al navegador.
  */
 export async function serviceRequest<T>(
@@ -15,15 +15,14 @@ export async function serviceRequest<T>(
   // pegue un salto de línea al final; eso rompe la URL y el header y, sin este
   // try/catch, la Function terminaba en un 500 sin explicación.
   const baseUrl = (env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const serviceKey = (env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const serviceKey = supabaseServerKey(env);
 
   let response: Response;
   try {
     response = await fetch(`${baseUrl}/rest/v1/${path}`, {
       ...rest,
       headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
+        ...supabaseKeyHeaders(serviceKey),
         'Content-Type': 'application/json',
         ...(prefer ? { Prefer: prefer } : {}),
         ...(rest.headers as Record<string, string> | undefined),

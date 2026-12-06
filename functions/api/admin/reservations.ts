@@ -33,7 +33,7 @@ async function authorize(request: Request, env: Env) {
 /**
  * Reservas del panel.
  *
- * Se leen y escriben con la service role porque `reservas` guarda datos
+ * Se leen y escriben con la clave secreta porque `reservas` guarda datos
  * personales de los huéspedes y no es legible con la clave anónima desde el
  * navegador. Solo se permite cambiar el estado y solo a valores conocidos.
  */

@@ -1,10 +1,10 @@
-import { json, serverConfigProblems, type Env } from '../_lib/env';
+import { json, serverConfigProblems, supabaseServerKey, type Env } from '../_lib/env';
 import { serviceRequest } from '../_lib/supabase';
 
 type DatabaseState = 'ok' | 'unreachable' | 'rejected' | 'unconfigured';
 
 async function probeDatabase(env: Env): Promise<DatabaseState> {
-  if (!(env.SUPABASE_URL || '').trim() || !(env.SUPABASE_SERVICE_ROLE_KEY || '').trim()) {
+  if (!(env.SUPABASE_URL || '').trim() || !supabaseServerKey(env)) {
     return 'unconfigured';
   }
   const result = await serviceRequest<Array<{ id: string }>>(env, 'hoteles?select=id&limit=1');
@@ -32,7 +32,7 @@ export async function handleHealth(request: Request, env: Env): Promise<Response
       ok,
       config: {
         supabaseUrl: Boolean((env.SUPABASE_URL || '').trim()),
-        supabaseServiceRoleKey: Boolean((env.SUPABASE_SERVICE_ROLE_KEY || '').trim()),
+        supabaseSecretKey: Boolean(supabaseServerKey(env)),
         sessionSecret: Boolean((env.SESSION_SECRET || '').trim()),
         turnstile: Boolean((env.TURNSTILE_SECRET_KEY || '').trim()),
         resend: Boolean((env.RESEND_API_KEY || '').trim()),

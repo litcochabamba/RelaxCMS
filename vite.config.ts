@@ -186,7 +186,7 @@ function heroMediaManifest(): Plugin {
 // servidor aislado con las claves de prueba de Turnstile) sin tocar el archivo.
 const DEV_OVERRIDABLE_VARS = [
   "SUPABASE_URL",
-  "SUPABASE_SERVICE_ROLE_KEY",
+  "SUPABASE_SECRET_KEY",
   "SESSION_SECRET",
   "TURNSTILE_SECRET_KEY",
   "RESEND_API_KEY",
@@ -237,13 +237,15 @@ function devApiPlugin(loadEnvVars: () => Record<string, string>): Plugin {
 
         if (
           pathname !== "/api/health" &&
-          (!typedEnv.SUPABASE_URL || !typedEnv.SUPABASE_SERVICE_ROLE_KEY || !typedEnv.SESSION_SECRET)
+          (!typedEnv.SUPABASE_URL ||
+            !typedEnv.SUPABASE_SECRET_KEY ||
+            !typedEnv.SESSION_SECRET)
         ) {
           res.statusCode = 500;
           res.setHeader("Content-Type", "application/json");
           res.end(
             JSON.stringify({
-              error: "Faltan variables en .dev.vars (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SESSION_SECRET).",
+              error: "Faltan variables en .dev.vars (SUPABASE_URL, SUPABASE_SECRET_KEY, SESSION_SECRET).",
             })
           );
           return;
