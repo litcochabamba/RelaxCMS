@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../store/authStore';
-import SupabaseConnection from '../../components/admin/SupabaseConnection';
+import ConnectionStatus from './shared/ConnectionStatus';
 import CountryCodesEditor from '../../components/admin/CountryCodesEditor';
 import StayScheduleSettings from '../../components/admin/StayScheduleSettings';
 import { useHotels, adminPromotionsQueryOptions } from '../../hooks/useQueries';
@@ -67,7 +67,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50 flex">
+    <div className="h-screen overflow-hidden bg-gray-100 flex">
       {/* Sidebar */}
       <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} shrink-0 bg-gray-900 text-white transition-all duration-300 flex flex-col`}>
         {/* Logo */}
@@ -133,6 +133,7 @@ export default function AdminDashboard() {
             {menuItems.find(i => i.id === activeSection)?.label || 'Panel de Control'}
           </h1>
           <div className="flex items-center gap-4">
+            <ConnectionStatus />
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold">
                 {user?.name?.charAt(0) || 'A'}
@@ -176,7 +177,6 @@ export default function AdminDashboard() {
                 <div className="space-y-6">
                   <StayScheduleSettings />
                   <CountryCodesEditor />
-                  <SupabaseConnection />
                 </div>
               </motion.div>
             )}

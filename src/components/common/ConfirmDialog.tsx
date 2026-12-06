@@ -58,7 +58,7 @@ export default function ConfirmDialog({
         role="alertdialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl"
       >
         <div className="flex items-start gap-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">

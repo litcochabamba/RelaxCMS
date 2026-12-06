@@ -142,7 +142,7 @@ export default function CountryCodesEditor() {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-6">
+    <div className="bg-white rounded-xl border border-gray-200 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
         <h3 className="text-lg font-serif text-gray-900 flex items-center gap-2">
           <Globe2 className="w-5 h-5 text-gray-600" />
@@ -151,7 +151,7 @@ export default function CountryCodesEditor() {
         <button
           type="button"
           onClick={addRow}
-          className="inline-flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
         >
           <Plus className="w-4 h-4" /> Agregar código
         </button>
@@ -188,7 +188,7 @@ export default function CountryCodesEditor() {
                     <input
                       value={row.flag}
                       onChange={(event) => updateRow(row.key, { flag: event.target.value })}
-                      className="w-14 px-2 py-1.5 border border-gray-200 rounded-md text-center"
+                      className="w-14 px-2 py-1.5 border border-gray-300 rounded-md text-center"
                       placeholder="🌐"
                       maxLength={4}
                       aria-label="Bandera"
@@ -198,7 +198,7 @@ export default function CountryCodesEditor() {
                     <input
                       value={row.name}
                       onChange={(event) => updateRow(row.key, { name: event.target.value })}
-                      className="w-full min-w-[140px] px-2 py-1.5 border border-gray-200 rounded-md"
+                      className="w-full min-w-[140px] px-2 py-1.5 border border-gray-300 rounded-md"
                       placeholder="Bolivia"
                       aria-label="País"
                     />
@@ -211,7 +211,7 @@ export default function CountryCodesEditor() {
                           iso: event.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2),
                         })
                       }
-                      className="w-16 px-2 py-1.5 border border-gray-200 rounded-md uppercase"
+                      className="w-16 px-2 py-1.5 border border-gray-300 rounded-md uppercase"
                       placeholder="BO"
                       aria-label="Código ISO"
                     />
@@ -220,7 +220,7 @@ export default function CountryCodesEditor() {
                     <input
                       value={row.dial}
                       onChange={(event) => updateRow(row.key, { dial: event.target.value })}
-                      className="w-24 px-2 py-1.5 border border-gray-200 rounded-md tabular-nums"
+                      className="w-24 px-2 py-1.5 border border-gray-300 rounded-md tabular-nums"
                       placeholder="+591"
                       aria-label="Código de área"
                     />

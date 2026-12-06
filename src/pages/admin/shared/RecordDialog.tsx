@@ -40,7 +40,7 @@ function IconSelect({ value, onChange }: { value: string; onChange: (icon: strin
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 transition-colors hover:border-gray-300"
+        className="flex w-full items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 transition-colors hover:border-gray-400"
       >
         <Current className="h-4 w-4 shrink-0 text-gray-600" />
         <span className="flex-1 truncate text-left">{value}</span>
@@ -50,7 +50,7 @@ function IconSelect({ value, onChange }: { value: string; onChange: (icon: strin
       {open ? (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+          <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-300 bg-white py-1 shadow-lg">
             {SERVICE_ICON_OPTIONS.map((option) => {
               const Icon = getServiceIcon(option);
               const selected = option === value;
@@ -111,7 +111,7 @@ export function RecordDialog({
   if (!open) return null;
 
   const controlClass =
-    'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10';
+    'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10';
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-gray-900/40 p-4 sm:items-center">
@@ -216,12 +216,12 @@ export function RecordDialog({
                         <img
                           src={String(value)}
                           alt=""
-                          className="h-20 w-32 rounded-lg border border-gray-100 object-cover"
+                          className="h-20 w-32 rounded-lg border border-gray-200 object-cover"
                         />
                       ) : null}
                     </div>
                   ) : field.type === 'checkbox' ? (
-                    <label className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700">
+                    <label className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
                       <input
                         type="checkbox"
                         checked={Boolean(value)}

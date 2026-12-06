@@ -138,7 +138,7 @@ export default function PromotionsSection() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center rounded-xl border border-gray-100 bg-white p-12 text-gray-500">
+      <div className="flex items-center justify-center rounded-xl border border-gray-200 bg-white p-12 text-gray-500">
         <Loader2 className="mr-3 h-6 w-6 animate-spin" /> Cargando promociones...
       </div>
     );
@@ -146,7 +146,7 @@ export default function PromotionsSection() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-gray-100 bg-white p-10 text-center">
+      <div className="rounded-xl border border-gray-200 bg-white p-10 text-center">
         <AlertCircle className="mx-auto mb-3 h-10 w-10 text-red-500" />
         <p className="text-gray-700">No se pudieron cargar las promociones</p>
         <p className="mt-1 text-sm text-gray-500">{error.message}</p>
@@ -188,7 +188,7 @@ export default function PromotionsSection() {
                 type="text"
                 value={form.title}
                 onChange={(event) => setForm({ ...form, title: event.target.value })}
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
                 placeholder="Escapada de fin de semana"
               />
             </div>
@@ -199,7 +199,7 @@ export default function PromotionsSection() {
                 onChange={(event) =>
                   setForm({ ...form, type: event.target.value as Promotion['type'] })
                 }
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
               >
                 {PROMOTION_TYPES.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -214,7 +214,7 @@ export default function PromotionsSection() {
                 type="text"
                 value={form.code}
                 onChange={(event) => setForm({ ...form, code: event.target.value })}
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
                 placeholder="RELAX10"
               />
             </div>
@@ -224,7 +224,7 @@ export default function PromotionsSection() {
                 rows={3}
                 value={form.description}
                 onChange={(event) => setForm({ ...form, description: event.target.value })}
-                className="w-full resize-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
                 placeholder="Qué incluye la promoción"
               />
             </div>
@@ -237,7 +237,7 @@ export default function PromotionsSection() {
                 step={0.5}
                 value={form.discount_percent}
                 onChange={(event) => setForm({ ...form, discount_percent: event.target.value })}
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
                 placeholder="15"
               />
             </div>
@@ -249,7 +249,7 @@ export default function PromotionsSection() {
                 step={1}
                 value={form.discount_amount}
                 onChange={(event) => setForm({ ...form, discount_amount: event.target.value })}
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
                 placeholder="50"
               />
             </div>
@@ -259,7 +259,7 @@ export default function PromotionsSection() {
                 type="date"
                 value={form.start_date}
                 onChange={(event) => setForm({ ...form, start_date: event.target.value })}
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
               />
             </div>
             <div>
@@ -268,7 +268,7 @@ export default function PromotionsSection() {
                 type="date"
                 value={form.end_date}
                 onChange={(event) => setForm({ ...form, end_date: event.target.value })}
-                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
@@ -286,14 +286,14 @@ export default function PromotionsSection() {
                 type="url"
                 value={form.image_url}
                 onChange={(event) => setForm({ ...form, image_url: event.target.value })}
-                className="mt-2 w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
                 placeholder="https://..."
               />
               {form.image_url ? (
                 <img
                   src={form.image_url}
                   alt="Vista previa de la promoción"
-                  className="mt-3 aspect-square w-32 rounded-lg border border-gray-200 object-cover"
+                  className="mt-3 aspect-square w-32 rounded-lg border border-gray-300 object-cover"
                 />
               ) : null}
             </div>
@@ -337,7 +337,7 @@ export default function PromotionsSection() {
       ) : null}
 
       {list.length === 0 ? (
-        <div className="rounded-xl border border-gray-100 bg-white p-12 text-center">
+        <div className="rounded-xl border border-gray-200 bg-white p-12 text-center">
           <Tag className="mx-auto mb-3 h-10 w-10 text-gray-300" />
           <p className="text-lg text-gray-900">No hay promociones registradas</p>
           <p className="mt-1 text-sm text-gray-500">Creá la primera para que aparezca en /promociones.</p>
@@ -354,7 +354,7 @@ export default function PromotionsSection() {
           {list.map((promotion) => (
             <div
               key={promotion.id}
-              className="flex flex-wrap items-center gap-4 rounded-xl border border-gray-100 bg-white p-4"
+              className="flex flex-wrap items-center gap-4 rounded-xl border border-gray-200 bg-white p-4"
             >
               <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100">
                 {promotion.image_url ? (

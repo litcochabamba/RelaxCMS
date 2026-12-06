@@ -392,7 +392,7 @@ export default function AttractionsSection() {
           </div>
 
           {mediaCount === 0 ? (
-            <p className="rounded-lg border border-dashed border-gray-200 py-3 text-center text-[11px] text-gray-400">
+            <p className="rounded-lg border border-dashed border-gray-300 py-3 text-center text-[11px] text-gray-400">
               Subí las fotos y videos ahora: se guardan junto con el atractivo.
             </p>
           ) : (

@@ -247,14 +247,14 @@ export default function ServicesSection() {
         </div>
 
         {isLoading ? (
-          <div className="rounded-xl border border-gray-100 bg-white p-8">
+          <div className="rounded-xl border border-gray-200 bg-white p-8">
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
               <span className="ml-3 text-gray-600">Cargando servicios...</span>
             </div>
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-gray-100 bg-white p-8">
+          <div className="rounded-xl border border-gray-200 bg-white p-8">
             <div className="py-12 text-center">
               <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
               <h3 className="mb-2 text-lg font-medium text-gray-900">Error al cargar servicios</h3>
@@ -262,7 +262,7 @@ export default function ServicesSection() {
             </div>
           </div>
         ) : displayGroups.length === 0 ? (
-          <div className="rounded-xl border border-gray-100 bg-white p-12 text-center">
+          <div className="rounded-xl border border-gray-200 bg-white p-12 text-center">
             <h3 className="mb-2 text-lg font-medium text-gray-900">No hay servicios registrados</h3>
             <p className="mb-6 text-sm text-gray-500">
               Creá la primera servicio para mostrarla en la portada.
@@ -275,7 +275,7 @@ export default function ServicesSection() {
             </button>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-gray-100 bg-white">
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
@@ -392,7 +392,7 @@ export default function ServicesSection() {
                                   onClick={() => addGroup(group.category)}
                                   disabled={upsertConfig.isPending}
                                   title="Agregar esta categoría a los grupos"
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors hover:border-gray-300 hover:text-gray-900 disabled:opacity-50"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
                                 >
                                   <Plus className="h-3 w-3" />
                                   Agregar a grupos
@@ -443,7 +443,7 @@ export default function ServicesSection() {
                                       onClick={() => setServiceToDelete(item)}
                                       disabled={deleteService.isPending}
                                       title="Eliminar"
-                                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                       Eliminar
@@ -473,13 +473,13 @@ export default function ServicesSection() {
                     }
                   }}
                   placeholder="Nuevo grupo (por ejemplo, Servicios)"
-                  className="min-w-[200px] flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                  className="min-w-[200px] flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                 />
                 <button
                   type="button"
                   onClick={() => addGroup()}
                   disabled={!newGroup.trim() || upsertConfig.isPending}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" />
                   Agregar grupo

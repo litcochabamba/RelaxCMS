@@ -125,7 +125,7 @@ export default function RoomsSection() {
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-xl border border-gray-100 p-10 flex items-center justify-center text-gray-500">
+      <div className="bg-white rounded-xl border border-gray-200 p-10 flex items-center justify-center text-gray-500">
         <Loader2 className="w-5 h-5 animate-spin mr-3" /> Cargando habitaciones...
       </div>
     );
@@ -133,7 +133,7 @@ export default function RoomsSection() {
 
   if (error) {
     return (
-      <div className="bg-white rounded-xl border border-gray-100 p-10 text-center">
+      <div className="bg-white rounded-xl border border-gray-200 p-10 text-center">
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
         <p className="text-sm text-gray-600">{error.message}</p>
       </div>
@@ -143,7 +143,7 @@ export default function RoomsSection() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="rounded-full bg-white border border-gray-200 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-gray-500">
+        <span className="rounded-full bg-white border border-gray-300 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-gray-500">
           {types.length} tipos · {totalUnits} unidades · {totalRooms} habitaciones ·{' '}
           {totalDepartments} departamentos
         </span>
@@ -190,7 +190,7 @@ export default function RoomsSection() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
+        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
           <Building2 className="w-10 h-10 text-gray-300 mx-auto mb-3" />
           <p className="text-sm text-gray-500">Todavía no hay unidades registradas.</p>
         </div>
@@ -198,7 +198,7 @@ export default function RoomsSection() {
         rows.map(({ group, types: groupTypes }) => {
           const groupUnits = groupTypes.reduce((sum, type) => sum + (countByType.get(type.id) || 0), 0);
           return (
-            <div key={group.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+            <div key={group.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
                 <h3 className="font-serif text-lg text-gray-900">{group.label}</h3>
                 <span className="text-xs text-gray-400">
@@ -278,7 +278,7 @@ export default function RoomsSection() {
                                   disabled={savingPrices}
                                   placeholder="Consultar"
                                   aria-label={`Precio de ${type.name}`}
-                                  className="w-28 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:border-gray-900 focus:outline-none disabled:opacity-60"
+                                  className="w-28 rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-gray-900 focus:outline-none disabled:opacity-60"
                                 />
                               </label>
                             ) : type.price ? (

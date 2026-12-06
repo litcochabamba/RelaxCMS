@@ -181,7 +181,7 @@ export default function UsersSection() {
           role="presentation"
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-xl"
             onClick={(event) => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -241,7 +241,7 @@ export default function UsersSection() {
       )}
 
       {showForm && (
-        <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-3">
+        <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-3">
           <h3 className="text-lg font-serif text-gray-900">
             {editing ? `Editar usuario · @${editing.username || ''}` : 'Nuevo usuario'}
           </h3>
@@ -251,21 +251,21 @@ export default function UsersSection() {
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
               placeholder="Nombre completo"
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="text"
               value={form.username}
               onChange={(event) => setForm({ ...form, username: event.target.value })}
               placeholder="Nombre de usuario"
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="email"
               value={form.email}
               onChange={(event) => setForm({ ...form, email: event.target.value })}
               placeholder="Email (opcional)"
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="password"
@@ -273,13 +273,13 @@ export default function UsersSection() {
               onChange={(event) => setForm({ ...form, password: event.target.value })}
               placeholder={editing ? 'Nueva contraseña (opcional)' : 'Contraseña'}
               autoComplete="new-password"
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <select
               value={form.role}
               onChange={(event) => setForm({ ...form, role: event.target.value })}
               disabled={editing?.id === currentUser?.id}
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50 disabled:text-gray-500"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50 disabled:text-gray-500"
             >
               <option value="moderator">Moderador</option>
               <option value="admin">Administrador</option>

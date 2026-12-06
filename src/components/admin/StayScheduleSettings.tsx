@@ -8,6 +8,20 @@ const DEFAULT_CHECKIN = '05:00';
 const DEFAULT_CHECKOUT = '12:00';
 
 /**
+ * «05:00» → «5:00 a. m.», «14:00» → «2:00 p. m.».
+ * El valor guardado sigue siendo HH:MM en 24 horas; esto sólo evita dudas al
+ * leerlo (las 05:00 no son de la tarde, las 12:00 son el mediodía).
+ */
+function formatTime12(value: string): string {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value);
+  if (!match) return '';
+  const hours = Number(match[1]);
+  if (hours > 23) return '';
+  const suffix = hours < 12 ? 'a. m.' : 'p. m.';
+  return `${hours % 12 || 12}:${match[2]} ${suffix}`;
+}
+
+/**
  * Horarios por defecto que usa la barra de disponibilidad de la portada:
  * la entrada se propone para hoy a esa hora y la salida para el día
  * siguiente a la hora configurada.
@@ -42,7 +56,7 @@ export default function StayScheduleSettings() {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-6">
+    <div className="bg-white rounded-xl border border-gray-200 p-6">
       <h3 className="text-lg font-serif text-gray-900 mb-1 flex items-center gap-2">
         <Clock className="w-5 h-5 text-gray-600" />
         Horarios de la estancia
@@ -59,30 +73,41 @@ export default function StayScheduleSettings() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="block">
-            <span className="block text-sm text-gray-500 mb-1">Entrada (check-in)</span>
+            <span className="block text-sm text-gray-500 mb-1">
+              Entrada (check-in)
+              {formatTime12(checkIn) && (
+                <span className="ml-2 font-medium text-gray-900">{formatTime12(checkIn)}</span>
+              )}
+            </span>
             <input
               type="time"
               step={60}
               value={checkIn}
               onChange={(event) => setCheckIn(event.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
           </label>
           <label className="block">
-            <span className="block text-sm text-gray-500 mb-1">Salida (check-out)</span>
+            <span className="block text-sm text-gray-500 mb-1">
+              Salida (check-out)
+              {formatTime12(checkOut) && (
+                <span className="ml-2 font-medium text-gray-900">{formatTime12(checkOut)}</span>
+              )}
+            </span>
             <input
               type="time"
               step={60}
               value={checkOut}
               onChange={(event) => setCheckOut(event.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
           </label>
         </div>
       )}
 
       <p className="text-xs text-gray-400 mt-3">
-        La salida se propone para el día siguiente a la fecha de entrada.
+        Se escribe en formato de 24 horas (por ejemplo, 14:00 = 2:00 p. m.). La salida se propone
+        para el día siguiente a la fecha de entrada.
       </p>
 
       <button

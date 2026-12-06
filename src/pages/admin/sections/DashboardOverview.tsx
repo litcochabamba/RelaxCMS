@@ -42,7 +42,7 @@ export default function DashboardOverview() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {cards.map((card) => (
-          <div key={card.label} className="bg-white rounded-xl p-6 border border-gray-100">
+          <div key={card.label} className="bg-white rounded-xl p-6 border border-gray-200">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-gray-500">{card.label}</span>
               <span className={`w-2 h-2 rounded-full ${card.color}`} />
@@ -59,7 +59,7 @@ export default function DashboardOverview() {
         ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100">
+      <div className="bg-white rounded-xl border border-gray-200">
         <div className="p-6 border-b border-gray-100">
           <h3 className="text-lg font-serif text-gray-900">Actividad Reciente</h3>
         </div>
