@@ -44,7 +44,7 @@ export default function CommentsSection() {
               ))}
             </div>
           ) : (
-            <span className="text-xs text-gray-400">Sin rating</span>
+            <span className="text-label text-gray-400">Sin rating</span>
           )
         )},
         { key: 'status', label: 'Estado', render: (item: any) => {
@@ -59,7 +59,7 @@ export default function CommentsSection() {
             rejected: 'Rechazado',
           };
           return (
-            <span className={`px-2 py-1 rounded-full text-xs ${styles[item.status] || 'bg-gray-100 text-gray-800'}`}>
+            <span className={`px-2 py-1 rounded-full text-label ${styles[item.status] || 'bg-gray-100 text-gray-800'}`}>
               {labels[item.status] || item.status || '—'}
             </span>
           );

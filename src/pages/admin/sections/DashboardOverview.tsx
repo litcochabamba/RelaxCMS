@@ -44,7 +44,7 @@ export default function DashboardOverview() {
         {cards.map((card) => (
           <div key={card.label} className="bg-white rounded-xl p-6 border border-gray-200">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-gray-500">{card.label}</span>
+              <span className="text-label text-gray-500">{card.label}</span>
               <span className={`w-2 h-2 rounded-full ${card.color}`} />
             </div>
             {isLoading ? (
@@ -52,16 +52,16 @@ export default function DashboardOverview() {
                 <Loader2 className="w-5 h-5 animate-spin" />
               </div>
             ) : (
-              <p className="text-3xl font-bold text-gray-900">{card.value}</p>
+              <p className="text-subtitle font-bold text-gray-900">{card.value}</p>
             )}
-            <p className="text-sm text-gray-400 mt-1">{card.detail}</p>
+            <p className="text-label text-gray-400 mt-1">{card.detail}</p>
           </div>
         ))}
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200">
         <div className="p-6 border-b border-gray-100">
-          <h3 className="text-lg font-serif text-gray-900">Actividad Reciente</h3>
+          <h3 className="text-subtitle font-serif text-gray-900">Actividad Reciente</h3>
         </div>
         {isLoading ? (
           <div className="flex items-center justify-center py-10 text-gray-400">
@@ -73,14 +73,14 @@ export default function DashboardOverview() {
               <div key={`${item.type}-${index}`} className="p-4 flex items-center gap-4">
                 <div className={`w-2 h-2 rounded-full ${dotColor(item.type)}`} />
                 <div className="flex-1">
-                  <p className="text-sm text-gray-900">{item.text}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">{relativeTime(item.date)}</p>
+                  <p className="text-label text-gray-900">{item.text}</p>
+                  <p className="text-label text-gray-400 mt-0.5">{relativeTime(item.date)}</p>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="p-6 text-sm text-gray-500">Todavía no hay reservas, comentarios ni consultas registradas.</p>
+          <p className="p-6 text-label text-gray-500">Todavía no hay reservas, comentarios ni consultas registradas.</p>
         )}
       </div>
     </div>

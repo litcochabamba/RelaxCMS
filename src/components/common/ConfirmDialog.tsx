@@ -65,9 +65,9 @@ export default function ConfirmDialog({
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-serif text-gray-900">{title}</h3>
+            <h3 className="text-subtitle font-serif text-gray-900">{title}</h3>
             {description ? (
-              <div className="mt-1.5 text-sm leading-relaxed text-gray-500">{description}</div>
+              <div className="mt-1.5 text-label leading-relaxed text-gray-500">{description}</div>
             ) : null}
           </div>
         </div>
@@ -78,7 +78,7 @@ export default function ConfirmDialog({
             onClick={onCancel}
             disabled={busy}
             autoFocus
-            className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 disabled:opacity-50"
+            className="rounded-lg bg-gray-100 px-4 py-2 text-label font-medium text-gray-700 transition-colors hover:bg-gray-200 disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -86,7 +86,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-label font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
             {confirmLabel}

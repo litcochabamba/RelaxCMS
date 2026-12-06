@@ -150,7 +150,7 @@ export default function GallerySection() {
       case 0: return 'bg-green-100 text-green-800';
       case 1: return 'bg-red-100 text-red-700';
       case 2: return 'bg-amber-100 text-amber-800';
-      case 3: return 'bg-slate-200 text-slate-700';
+      case 3: return 'bg-gray-200 text-gray-700';
       case 4: return 'bg-blue-100 text-blue-800';
       case 5: return 'bg-gray-200 text-gray-700';
       default: return 'bg-gray-100 text-gray-600';
@@ -206,7 +206,7 @@ export default function GallerySection() {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-10 text-center">
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-        <p className="text-sm text-gray-600">{typesError.message}</p>
+        <p className="text-label text-gray-600">{typesError.message}</p>
       </div>
     );
   }
@@ -233,7 +233,7 @@ export default function GallerySection() {
           href={`${import.meta.env.BASE_URL}galeria`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-white transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-label font-medium text-gray-700 hover:bg-white transition-colors"
         >
           <ExternalLink className="w-4 h-4" /> Ver en el sitio
         </a>
@@ -247,14 +247,14 @@ export default function GallerySection() {
           { label: 'Imágenes de instalaciones', value: images.length },
         ].map((item) => (
           <div key={item.label} className="bg-white rounded-xl border border-gray-200 p-4">
-            <p className="text-xs uppercase tracking-wider text-gray-400">{item.label}</p>
-            <p className="mt-1 text-2xl font-bold text-gray-900">{item.value}</p>
+            <p className="text-label uppercase tracking-wider text-gray-400">{item.label}</p>
+            <p className="mt-1 text-subtitle font-bold text-gray-900">{item.value}</p>
           </div>
         ))}
       </div>
 
       {notPublished > 0 ? (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-label leading-relaxed text-amber-900">
           {notPublished === 1
             ? '1 tipo del CMS no se publica en la galería'
             : `${notPublished} tipos del CMS no se publican en la galería`}
@@ -278,7 +278,7 @@ export default function GallerySection() {
       ) : sections.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
           <Image className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-          <p className="text-sm text-gray-500">Todavía no hay habitaciones ni departamentos publicados.</p>
+          <p className="text-label text-gray-500">Todavía no hay habitaciones ni departamentos publicados.</p>
         </div>
       ) : (
         sections.map((section) => {
@@ -291,11 +291,11 @@ export default function GallerySection() {
                     <section.Icon className="w-5 h-5" strokeWidth={1.6} />
                   </span>
                   <div>
-                    <h3 className="font-serif text-xl text-gray-900">{section.label}</h3>
-                    <p className="text-xs text-gray-500">{section.description}</p>
+                    <h3 className="font-serif text-subtitle text-gray-900">{section.label}</h3>
+                    <p className="text-label text-gray-500">{section.description}</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-white border border-gray-300 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.15em] text-gray-500">
+                <span className="rounded-full bg-white border border-gray-300 px-3 py-1 text-label font-medium uppercase tracking-[0.15em] text-gray-500">
                   {section.types.length} {section.types.length === 1 ? 'tipo' : 'tipos'} · {groupUnits}{' '}
                   {section.plural}
                 </span>
@@ -342,11 +342,11 @@ export default function GallerySection() {
                         </div>
 
                         <div className="min-w-0 p-4">
-                          <h4 className="font-serif text-lg text-gray-900">{type.name}</h4>
+                          <h4 className="font-serif text-subtitle text-gray-900">{type.name}</h4>
                           {type.description ? (
-                            <p className="mt-1 line-clamp-1 text-xs text-gray-500">{type.description}</p>
+                            <p className="mt-1 line-clamp-1 text-label text-gray-500">{type.description}</p>
                           ) : null}
-                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-gray-500">
                             {capacity ? (
                               <span className="inline-flex items-center gap-1.5">
                                 <Users className="w-3.5 h-3.5" strokeWidth={1.8} /> {capacity}
@@ -364,12 +364,12 @@ export default function GallerySection() {
                           <div className="md:text-right">
                             {price ? (
                               <>
-                                <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400">Desde</p>
-                                <p className="font-serif text-lg text-gray-900">{price}</p>
-                                <p className="text-[10px] uppercase tracking-wider text-gray-400">por noche</p>
+                                <p className="text-label uppercase tracking-[0.2em] text-gray-400">Desde</p>
+                                <p className="font-serif text-subtitle text-gray-900">{price}</p>
+                                <p className="text-label uppercase tracking-wider text-gray-400">por noche</p>
                               </>
                             ) : (
-                              <p className="text-xs text-gray-400">Consultar tarifa</p>
+                              <p className="text-label text-gray-400">Consultar tarifa</p>
                             )}
                           </div>
                           <span
@@ -385,10 +385,10 @@ export default function GallerySection() {
                       {isOpen ? (
                         <div className="border-t border-gray-100 bg-gray-50/60 px-4 py-4">
                           <div className="mb-2 flex items-center justify-between">
-                            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-gray-500">
+                            <p className="text-label font-medium uppercase tracking-[0.2em] text-gray-500">
                               Unidades
                             </p>
-                            <span className="text-[10px] text-gray-400">{typeUnits.length} en total</span>
+                            <span className="text-label text-gray-400">{typeUnits.length} en total</span>
                           </div>
                           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                             {typeUnits.map((unit) => {
@@ -401,13 +401,13 @@ export default function GallerySection() {
                                   }`}
                                 >
                                   <p
-                                    className={`text-xs font-semibold ${
+                                    className={`text-label font-semibold ${
                                       busy ? 'text-red-700' : 'text-gray-900'
                                     }`}
                                   >
                                     {section.singular} {unitLabel(unit.name)}
                                   </p>
-                                  <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
+                                  <p className="mt-0.5 flex flex-wrap items-center gap-2 text-label text-gray-500">
                                     {unit.floor ? (
                                       <span className="inline-flex items-center gap-1">
                                         <MapPin className="w-3 h-3" strokeWidth={1.8} /> {unit.floor}
@@ -421,7 +421,7 @@ export default function GallerySection() {
                                       const text = state?.status_label ?? busy ?? 'Disponible';
                                       return (
                                         <span
-                                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${stateChip(state?.status ?? null)}`}
+                                          className={`rounded-full px-2 py-0.5 text-label font-medium uppercase tracking-wider ${stateChip(state?.status ?? null)}`}
                                         >
                                           {text}
                                         </span>
@@ -446,13 +446,13 @@ export default function GallerySection() {
       <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-serif text-xl text-gray-900">Instalaciones</h3>
-            <p className="text-xs text-gray-500">Fotos generales que aparecen al final de la galería pública.</p>
+            <h3 className="font-serif text-subtitle text-gray-900">Instalaciones</h3>
+            <p className="text-label text-gray-500">Fotos generales que aparecen al final de la galería pública.</p>
           </div>
           <button
             type="button"
             onClick={() => { setShowForm((value) => !value); setFormError(null); }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-lg text-label font-medium hover:bg-gray-800 transition-colors"
           >
             <Plus className="w-4 h-4" /> Agregar imagen
           </button>
@@ -465,7 +465,7 @@ export default function GallerySection() {
                 label="Subir desde mi equipo"
                 onUploaded={(url) => setForm({ ...form, image_url: url })}
               />
-              <span className="text-xs text-gray-400">o pegá una URL abajo</span>
+              <span className="text-label text-gray-400">o pegá una URL abajo</span>
             </div>
             {form.image_url ? (
               <img
@@ -479,7 +479,7 @@ export default function GallerySection() {
               value={form.image_url}
               onChange={(event) => setForm({ ...form, image_url: event.target.value })}
               placeholder="https://... (URL de la imagen)"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
@@ -487,30 +487,30 @@ export default function GallerySection() {
                 value={form.title}
                 onChange={(event) => setForm({ ...form, title: event.target.value })}
                 placeholder="Título (opcional)"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
               />
               <input
                 type="text"
                 value={form.category}
                 onChange={(event) => setForm({ ...form, category: event.target.value })}
                 placeholder="Categoría"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
               />
             </div>
-            {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+            {formError ? <p className="text-label text-red-600">{formError}</p> : null}
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={handleCreate}
                 disabled={createGalleryItem.isPending}
-                className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
               >
                 {createGalleryItem.isPending ? 'Guardando...' : 'Guardar imagen'}
               </button>
               <button
                 type="button"
                 onClick={() => { setShowForm(false); setFormError(null); }}
-                className="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
+                className="px-4 py-2 bg-gray-100 text-gray-700 text-label font-medium rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Cancelar
               </button>
@@ -523,11 +523,11 @@ export default function GallerySection() {
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         ) : galleryError ? (
-          <p className="text-sm text-red-600">{galleryError.message}</p>
+          <p className="text-label text-red-600">{galleryError.message}</p>
         ) : images.length === 0 ? (
           <div className="rounded-lg border border-dashed border-gray-300 p-8 text-center">
             <Image className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-            <p className="text-sm text-gray-500">Todavía no hay imágenes de instalaciones.</p>
+            <p className="text-label text-gray-500">Todavía no hay imágenes de instalaciones.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -550,8 +550,8 @@ export default function GallerySection() {
                 </button>
                 {item.title || item.category ? (
                   <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-3 text-white">
-                    {item.title ? <p className="text-sm font-medium">{item.title}</p> : null}
-                    {item.category ? <p className="text-[11px] text-white/70">{item.category}</p> : null}
+                    {item.title ? <p className="text-label font-medium">{item.title}</p> : null}
+                    {item.category ? <p className="text-label text-white/70">{item.category}</p> : null}
                   </figcaption>
                 ) : null}
               </figure>

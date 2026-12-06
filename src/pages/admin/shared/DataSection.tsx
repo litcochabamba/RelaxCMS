@@ -53,8 +53,8 @@ export function DataSection({
       >
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Error al cargar {title.toLowerCase()}</h3>
-          <p className="text-gray-500 text-sm">{error.message}</p>
+          <h3 className="text-body font-medium text-gray-900 mb-2">Error al cargar {title.toLowerCase()}</h3>
+          <p className="text-gray-500 text-label">{error.message}</p>
         </div>
       </motion.div>
     );
@@ -70,7 +70,7 @@ export function DataSection({
         <div className="flex justify-end">
           <button 
             onClick={onAdd}
-            className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors flex items-center gap-2"
+            className="px-4 py-2 bg-gray-900 text-white rounded-lg text-label font-medium hover:bg-gray-800 transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             {addLabel || 'Nuevo'}
@@ -85,12 +85,12 @@ export function DataSection({
               <thead>
                 <tr className="border-b border-gray-100">
                   {columns.map((col) => (
-                    <th key={col.key} className="text-left px-6 py-4 text-sm font-medium text-gray-500">
+                    <th key={col.key} className="text-left px-6 py-4 text-label font-medium text-gray-500">
                       {col.label}
                     </th>
                   ))}
                   <th
-                    className={`px-6 py-4 text-sm font-medium text-gray-500 ${
+                    className={`px-6 py-4 text-label font-medium text-gray-500 ${
                       actionsAlign === 'center' ? 'text-center' : 'text-right'
                     }`}
                   >
@@ -102,7 +102,7 @@ export function DataSection({
                 {data.map((item: any, index: number) => (
                   <tr key={item.id || index} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                     {columns.map((col) => (
-                      <td key={col.key} className="px-6 py-4 text-sm text-gray-900">
+                      <td key={col.key} className="px-6 py-4 text-label text-gray-900">
                         {col.render ? col.render(item) : item[col.key]}
                       </td>
                     ))}
@@ -116,7 +116,7 @@ export function DataSection({
                           {rowActions(item)}
                         </div>
                       ) : (
-                        <span className="text-sm text-gray-300">—</span>
+                        <span className="text-label text-gray-300">—</span>
                       )}
                     </td>
                   </tr>
@@ -132,12 +132,12 @@ export function DataSection({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={menuItems.find(i => i.label.toLowerCase() === title.toLowerCase())?.icon || ''} />
             </svg>
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">{emptyMessage}</h3>
-          <p className="text-gray-500 text-sm mb-6">{emptyHint || 'Aún no hay registros en el sistema.'}</p>
+          <h3 className="text-body font-medium text-gray-900 mb-2">{emptyMessage}</h3>
+          <p className="text-gray-500 text-label mb-6">{emptyHint || 'Aún no hay registros en el sistema.'}</p>
           {onAdd && (
             <button 
               onClick={onAdd}
-              className="px-6 py-3 bg-gray-900 text-white font-semibold text-sm rounded-lg hover:bg-gray-800 transition-colors"
+              className="px-6 py-3 bg-gray-900 text-white font-semibold text-label rounded-lg hover:bg-gray-800 transition-colors"
             >
               {addLabel || `Crear ${title.toLowerCase()}`}
             </button>

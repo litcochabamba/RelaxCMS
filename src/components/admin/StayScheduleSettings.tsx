@@ -57,23 +57,23 @@ export default function StayScheduleSettings() {
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6">
-      <h3 className="text-lg font-serif text-gray-900 mb-1 flex items-center gap-2">
+      <h3 className="text-subtitle font-serif text-gray-900 mb-1 flex items-center gap-2">
         <Clock className="w-5 h-5 text-gray-600" />
         Horarios de la estancia
       </h3>
-      <p className="text-sm text-gray-500 mb-4">
+      <p className="text-label text-gray-500 mb-4">
         Horas sugeridas por defecto en la barra de disponibilidad de la portada.
       </p>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 py-4 text-sm text-gray-500">
+        <div className="flex items-center gap-2 py-4 text-label text-gray-500">
           <Loader2 className="w-4 h-4 animate-spin" />
           Cargando horarios...
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="block">
-            <span className="block text-sm text-gray-500 mb-1">
+            <span className="block text-label text-gray-500 mb-1">
               Entrada (check-in)
               {formatTime12(checkIn) && (
                 <span className="ml-2 font-medium text-gray-900">{formatTime12(checkIn)}</span>
@@ -88,7 +88,7 @@ export default function StayScheduleSettings() {
             />
           </label>
           <label className="block">
-            <span className="block text-sm text-gray-500 mb-1">
+            <span className="block text-label text-gray-500 mb-1">
               Salida (check-out)
               {formatTime12(checkOut) && (
                 <span className="ml-2 font-medium text-gray-900">{formatTime12(checkOut)}</span>
@@ -105,7 +105,7 @@ export default function StayScheduleSettings() {
         </div>
       )}
 
-      <p className="text-xs text-gray-400 mt-3">
+      <p className="text-label text-gray-400 mt-3">
         Se escribe en formato de 24 horas (por ejemplo, 14:00 = 2:00 p. m.). La salida se propone
         para el día siguiente a la fecha de entrada.
       </p>
@@ -114,7 +114,7 @@ export default function StayScheduleSettings() {
         type="button"
         onClick={handleSave}
         disabled={!hotelId || upsertConfig.isPending}
-        className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+        className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
       >
         {upsertConfig.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
         Guardar horarios

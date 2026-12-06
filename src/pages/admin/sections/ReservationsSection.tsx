@@ -54,7 +54,7 @@ export default function ReservationsSection() {
           render: (item: any) => (
             <div>
               <p className="font-medium text-gray-900">{item.guest_name}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-label text-gray-500">
                 <span className="inline-flex items-center gap-1">
                   <Phone className="w-3 h-3" /> {item.guest_phone}
                 </span>
@@ -64,7 +64,7 @@ export default function ReservationsSection() {
                   </span>
                 ) : null}
                 {item.cliente_id ? (
-                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] uppercase tracking-wider text-blue-700">
+                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-label uppercase tracking-wider text-blue-700">
                     Cuenta de cliente
                   </span>
                 ) : null}
@@ -78,7 +78,7 @@ export default function ReservationsSection() {
           render: (item: any) => (
             <div>
               <p className="text-gray-900">{item.room_type}</p>
-              <p className="mt-0.5 text-xs text-gray-500">
+              <p className="mt-0.5 text-label text-gray-500">
                 {item.adults || 1} adultos{item.children_count ? ` · ${item.children_count} niños` : ''}
               </p>
             </div>
@@ -90,7 +90,7 @@ export default function ReservationsSection() {
           render: (item: any) => (
             <div className="whitespace-nowrap">
               <p className="text-gray-900">{formatReservationDate(item.check_in)}</p>
-              <p className="mt-0.5 text-xs text-gray-500">hasta {formatReservationDate(item.check_out)}</p>
+              <p className="mt-0.5 text-label text-gray-500">hasta {formatReservationDate(item.check_out)}</p>
             </div>
           ),
         },
@@ -99,7 +99,7 @@ export default function ReservationsSection() {
           label: 'Mensaje',
           render: (item: any) =>
             item.message ? (
-              <p className="max-w-[14rem] text-xs leading-relaxed text-gray-600">{item.message}</p>
+              <p className="max-w-[14rem] text-label leading-relaxed text-gray-600">{item.message}</p>
             ) : (
               <span className="text-gray-300">—</span>
             ),
@@ -113,7 +113,7 @@ export default function ReservationsSection() {
               className: 'bg-gray-100 text-gray-800',
             };
             return (
-              <span className={`px-2 py-1 rounded-full text-xs ${badge.className}`}>{badge.label}</span>
+              <span className={`px-2 py-1 rounded-full text-label ${badge.className}`}>{badge.label}</span>
             );
           },
         },

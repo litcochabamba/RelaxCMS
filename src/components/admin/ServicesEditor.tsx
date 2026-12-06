@@ -332,8 +332,8 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Grupos</p>
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="text-label font-medium uppercase tracking-wider text-gray-500">Grupos</p>
+            <p className="mt-1 text-label text-gray-400">
               {groups.length} grupo(s) · {totalItems} ítem(s). Ocultá un grupo con el ojo; el orden de la
               lista es el orden en la portada.
             </p>
@@ -352,13 +352,13 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
               }
             }}
             placeholder="Nuevo grupo (ej. Servicios)"
-            className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+            className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
           />
           <button
             type="button"
             onClick={addGroup}
             disabled={!newGroup.trim()}
-            className="flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-2 text-label font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-40"
           >
             <Plus className="h-4 w-4" />
             Agregar
@@ -366,7 +366,7 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
         </div>
 
         {groups.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-gray-200 py-6 text-center text-sm text-gray-500">
+          <p className="rounded-xl border border-dashed border-gray-200 py-6 text-center text-label text-gray-500">
             No hay grupos todavía. Creá uno para empezar.
           </p>
         ) : null}
@@ -398,10 +398,10 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                   type="text"
                   value={group.category}
                   onChange={(event) => patchGroup(group.key, { category: event.target.value })}
-                  className="min-w-0 flex-1 rounded-md border border-transparent px-1.5 py-1 text-sm font-medium text-gray-900 hover:border-gray-200 focus:border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                  className="min-w-0 flex-1 rounded-md border border-transparent px-1.5 py-1 text-label font-medium text-gray-900 hover:border-gray-200 focus:border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                 />
 
-                <span className="shrink-0 text-[10px] text-gray-400">{group.items.length}</span>
+                <span className="shrink-0 text-label text-gray-400">{group.items.length}</span>
                 <button
                   type="button"
                   onClick={() => moveGroup(group.key, -1)}
@@ -439,7 +439,7 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
               </div>
 
               {!group.visible ? (
-                <p className="px-3 pt-2 text-[10px] uppercase tracking-wider text-gray-400">
+                <p className="px-3 pt-2 text-label uppercase tracking-wider text-gray-400">
                   Oculto en la portada
                 </p>
               ) : null}
@@ -447,7 +447,7 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
               {isOpen ? (
                 <div className="space-y-2 p-3">
                   {group.items.length === 0 ? (
-                    <p className="py-2 text-center text-xs text-gray-400">Este grupo no tiene ítems.</p>
+                    <p className="py-2 text-center text-label text-gray-400">Este grupo no tiene ítems.</p>
                   ) : null}
 
                   {group.items.map((item, itemIndex) => {
@@ -466,7 +466,7 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                               value={item.name}
                               onChange={(event) => patchItem(group.key, item.key, { name: event.target.value })}
                               placeholder="Nombre (ej. Wi-Fi)"
-                              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                             />
                           </div>
                           <textarea
@@ -476,11 +476,11 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                               patchItem(group.key, item.key, { description: event.target.value })
                             }
                             placeholder="Descripción breve"
-                            className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                            className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                           />
 
                           <div>
-                            <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+                            <p className="mb-1 text-label font-medium uppercase tracking-wider text-gray-500">
                               Foto de el servicio (opcional)
                             </p>
                             <div className="flex items-start gap-2">
@@ -501,13 +501,13 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                                   folder="relaxweb/servicios"
                                   successMessage=""
                                   onUploaded={(url) => patchItem(group.key, item.key, { image_url: url })}
-                                  className="!px-2.5 !py-1.5 !text-[11px]"
+                                  className="!px-2.5 !py-1.5 !text-label"
                                 />
                                 {item.image_url ? (
                                   <button
                                     type="button"
                                     onClick={() => patchItem(group.key, item.key, { image_url: '' })}
-                                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium text-red-500 hover:bg-red-50"
+                                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-label font-medium text-red-500 hover:bg-red-50"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                     Quitar
@@ -515,13 +515,13 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                                 ) : null}
                               </div>
                             </div>
-                            <p className="mt-1 text-[10px] text-gray-400">
+                            <p className="mt-1 text-label text-gray-400">
                               Se guarda con «Guardar cambios». La foto se sube a relaxweb/servicios.
                             </p>
                           </div>
 
                           <div>
-                            <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+                            <p className="mb-1 text-label font-medium uppercase tracking-wider text-gray-500">
                               Icono
                             </p>
                             <div className="grid max-h-32 grid-cols-8 gap-1 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1.5">
@@ -548,7 +548,7 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                           </div>
 
                           <div className="flex items-center justify-between gap-2">
-                            <label className="flex items-center gap-2 text-xs text-gray-600">
+                            <label className="flex items-center gap-2 text-label text-gray-600">
                               <input
                                 type="checkbox"
                                 checked={item.active}
@@ -581,7 +581,7 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                               <button
                                 type="button"
                                 onClick={() => setEditingItem(null)}
-                                className="flex items-center gap-1 rounded-lg bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-gray-800"
+                                className="flex items-center gap-1 rounded-lg bg-gray-900 px-2.5 py-1.5 text-label font-medium text-white hover:bg-gray-800"
                               >
                                 <Check className="h-3.5 w-3.5" />
                                 Listo
@@ -614,15 +614,15 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                           )}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className={`truncate text-sm ${item.active ? 'text-gray-800' : 'text-gray-400'}`}>
+                          <p className={`truncate text-label ${item.active ? 'text-gray-800' : 'text-gray-400'}`}>
                             {item.name || 'Sin nombre'}
                           </p>
                           {item.description ? (
-                            <p className="truncate text-[11px] text-gray-400">{item.description}</p>
+                            <p className="truncate text-label text-gray-400">{item.description}</p>
                           ) : null}
                         </div>
                         {!item.active ? (
-                          <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-500">
+                          <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-label text-gray-500">
                             Oculto
                           </span>
                         ) : null}
@@ -649,7 +649,7 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                   <button
                     type="button"
                     onClick={() => addItem(group.key)}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-200 py-2 text-xs font-medium text-gray-500 transition-colors hover:border-gray-900 hover:text-gray-900"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-gray-200 py-2 text-label font-medium text-gray-500 transition-colors hover:border-gray-900 hover:text-gray-900"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Agregar ítem
@@ -661,12 +661,12 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
         })}
 
         {saving ? (
-          <p className="flex items-center justify-center gap-2 text-xs text-gray-500">
+          <p className="flex items-center justify-center gap-2 text-label text-gray-500">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Guardando servicios...
           </p>
         ) : (
-          <p className="text-center text-[11px] text-gray-400">
+          <p className="text-center text-label text-gray-400">
             Los cambios de grupos e ítems se aplican con Guardar cambios.
           </p>
         )}

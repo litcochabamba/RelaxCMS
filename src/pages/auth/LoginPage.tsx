@@ -16,7 +16,7 @@ type Mode = 'login' | 'register';
 const inputClass =
   'w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all';
 
-const labelClass = 'block text-sm font-medium text-gray-700 mb-2';
+const labelClass = 'block text-label font-medium text-gray-700 mb-2';
 
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>('login');
@@ -152,7 +152,7 @@ export default function LoginPage() {
                 aria-selected={mode === tab.id}
                 onClick={() => setMode(tab.id)}
                 className={cn(
-                  'rounded-full py-2 text-sm font-medium transition-all',
+                  'rounded-full py-2 text-label font-medium transition-all',
                   mode === tab.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'
                 )}
               >
@@ -161,7 +161,7 @@ export default function LoginPage() {
             ))}
           </div>
 
-          <h1 className="text-3xl font-serif text-gray-900 mb-2">
+          <h1 className="text-title font-serif text-gray-900 mb-2">
             {mode === 'login' ? 'Iniciar Sesión' : 'Crear cuenta'}
           </h1>
           <p className="text-gray-500 mb-8">
@@ -239,7 +239,7 @@ export default function LoginPage() {
                     maxLength={24}
                   />
                 </div>
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-label text-gray-400">
                   Así vas a ingresar: 3 a 24 caracteres, sin espacios ni mayúsculas.
                 </p>
               </div>
@@ -300,7 +300,7 @@ export default function LoginPage() {
                   onPhoneChange={setPhone}
                   placeholder={loadingCountries ? 'Cargando países...' : 'Número de celular'}
                 />
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-label text-gray-400">
                   Elegí el código de área: el país se completa solo.
                 </p>
               </div>
@@ -318,7 +318,7 @@ export default function LoginPage() {
                   className={inputClass}
                   placeholder="tucorreo@ejemplo.com"
                 />
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-label text-gray-400">
                   Verificamos que el dominio reciba correo antes de guardarlo.
                 </p>
               </div>
@@ -334,13 +334,13 @@ export default function LoginPage() {
                 {busy ? 'Creando cuenta...' : waitingCaptcha ? 'Verificando...' : 'Crear cuenta'}
               </button>
 
-              <p className="text-center text-xs text-gray-400">
+              <p className="text-center text-label text-gray-400">
                 Al crear la cuenta aceptás que el hotel use tus datos para gestionar tus reservas.
               </p>
             </form>
           )}
 
-          <p className="mt-6 text-center text-xs text-gray-400">
+          <p className="mt-6 text-center text-label text-gray-400">
             {mode === 'login'
               ? 'Las cuentas de cliente se crean desde la pestaña Registro.'
               : 'El personal del hotel sigue ingresando con su usuario del sistema.'}

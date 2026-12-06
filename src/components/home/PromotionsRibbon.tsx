@@ -39,7 +39,7 @@ export default function PromotionsRibbon() {
         className="group flex items-stretch overflow-hidden"
         role="marquee"
       >
-        <span className="z-10 flex shrink-0 items-center gap-2 bg-[var(--brand-primary)] px-4 py-3 text-[10px] font-bold uppercase tracking-[0.2em] sm:px-6 sm:text-xs">
+        <span className="z-10 flex shrink-0 items-center gap-2 bg-[var(--brand-primary)] px-4 py-3 text-label font-bold uppercase tracking-[0.2em] sm:px-6">
           <Megaphone className="h-3.5 w-3.5" />
           Promo
         </span>
@@ -49,7 +49,7 @@ export default function PromotionsRibbon() {
             <div
               key={copy}
               aria-hidden={copy === 1}
-              className="animate-marquee flex min-w-full shrink-0 items-center justify-around gap-8 whitespace-nowrap px-6 text-[11px] font-medium uppercase tracking-[0.18em] motion-reduce:animate-none sm:text-xs"
+              className="animate-marquee flex min-w-full shrink-0 items-center justify-around gap-8 whitespace-nowrap px-6 text-label font-medium uppercase tracking-[0.18em] motion-reduce:animate-none"
               style={{ animationDuration: '30s' }}
             >
               {visible.map((promotion) => {
@@ -60,7 +60,7 @@ export default function PromotionsRibbon() {
                 return (
                   <span key={`${copy}-${promotion.id}`} className="inline-flex items-center gap-2">
                     {upcoming ? (
-                      <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] tracking-[0.2em] text-white/80">
+                      <span className="rounded-full bg-white/15 px-2 py-0.5 text-label tracking-[0.2em] text-white/80">
                         Próximamente
                       </span>
                     ) : null}

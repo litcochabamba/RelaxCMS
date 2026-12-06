@@ -23,7 +23,7 @@ export default function Footer() {
                 className="mb-4 h-12 w-auto max-w-[180px] rounded-lg bg-white/95 object-contain px-2 py-1"
               />
             ) : null}
-            <h4 className="text-2xl font-serif mb-4">{hotelName}</h4>
+            <h4 className="text-subtitle font-serif mb-4">{hotelName}</h4>
             <p className="text-white/60 leading-relaxed">
               Experiencia hospitalaria de clase mundial. Disfruta de una estancia inolvidable en el corazón de Cochabamba.
             </p>
@@ -48,7 +48,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h5 className="text-lg font-semibold mb-4">Contacto</h5>
+            <h5 className="text-subtitle font-semibold mb-4">Contacto</h5>
             <div className="space-y-3 text-white/60">
               <p className="flex items-start gap-3">
                 <svg className="w-5 h-5 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
@@ -67,7 +67,7 @@ export default function Footer() {
 
           {/* Links */}
           <div>
-            <h5 className="text-lg font-semibold mb-4">Enlaces</h5>
+            <h5 className="text-subtitle font-semibold mb-4">Enlaces</h5>
             <div className="space-y-3">
               <Link to="/" className="block text-white/60 hover:text-white transition-colors">Inicio</Link>
               <Link to="/galeria" className="block text-white/60 hover:text-white transition-colors">Galería</Link>
@@ -82,10 +82,10 @@ export default function Footer() {
       {/* Copyright */}
       <div className="border-t border-white/10">
         <div className="container-wide py-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-white/40 text-sm">
+          <p className="text-white/40 text-label">
             © {new Date().getFullYear()} {hotelName}. Todos los derechos reservados.
           </p>
-          <p className="text-white/40 text-sm">
+          <p className="text-white/40 text-label">
             Diseñado con pasión por la hospitalidad
           </p>
         </div>

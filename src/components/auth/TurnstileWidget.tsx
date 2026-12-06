@@ -182,7 +182,7 @@ export default function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: Turn
     <div className="flex flex-col items-center gap-2">
       <div ref={containerRef} className="min-h-[65px]" />
       {status === 'failed' && (
-        <div className="text-center text-xs text-gray-500">
+        <div className="text-center text-label text-gray-500">
           <p>
             No pudimos completar la verificación. Si usás un bloqueador de anuncios o VPN,
             probá desactivarlo.

@@ -88,9 +88,9 @@ export default function CountryPhoneInput({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label="Elegir país y código de área"
-          className="flex items-center gap-1.5 px-3 bg-gray-50 border-r border-gray-200 text-sm text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3 bg-gray-50 border-r border-gray-200 text-label text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50"
         >
-          <span className="text-base leading-none">{selected?.flag || '🌐'}</span>
+          <span className="text-body leading-none">{selected?.flag || '🌐'}</span>
           <span className="font-medium tabular-nums">{selected?.dial || dial || '—'}</span>
           <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
         </button>
@@ -107,7 +107,7 @@ export default function CountryPhoneInput({
       </div>
 
       {selected && (
-        <p className="mt-1 text-xs text-gray-400">País: {selected.name}</p>
+        <p className="mt-1 text-label text-gray-400">País: {selected.name}</p>
       )}
 
       {open && (
@@ -120,12 +120,12 @@ export default function CountryPhoneInput({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Buscar país o código..."
-              className="flex-1 min-w-0 py-1 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+              className="flex-1 min-w-0 py-1 text-label text-gray-900 placeholder:text-gray-400 focus:outline-none"
             />
           </div>
           <ul role="listbox" className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 && (
-              <li className="px-3 py-3 text-sm text-gray-500">Sin resultados</li>
+              <li className="px-3 py-3 text-label text-gray-500">Sin resultados</li>
             )}
             {filtered.map((country) => {
               const active = country.iso === iso && country.dial === dial;
@@ -139,9 +139,9 @@ export default function CountryPhoneInput({
                       onCountryChange(country);
                       setOpen(false);
                     }}
-                    className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                    className="flex w-full items-center gap-3 px-3 py-2 text-left text-label text-gray-700 hover:bg-gray-50"
                   >
-                    <span className="text-base leading-none">{country.flag || '🌐'}</span>
+                    <span className="text-body leading-none">{country.flag || '🌐'}</span>
                     <span className="flex-1 truncate">{country.name}</span>
                     <span className="text-gray-500 tabular-nums">{country.dial}</span>
                     {active && <Check className="w-4 h-4 text-gray-900" />}

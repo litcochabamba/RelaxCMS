@@ -57,8 +57,8 @@ export default function AttractionMap({
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-6 text-center">
           <MapPin className="h-6 w-6 text-white/70" strokeWidth={1.5} />
-          <p className="text-sm text-white/85">{place}</p>
-          <p className="text-[11px] text-white/55">
+          <p className="text-label text-white/85">{place}</p>
+          <p className="text-label text-white/55">
             Este atractivo todavía no tiene coordenadas en el panel.
           </p>
         </div>
@@ -66,7 +66,7 @@ export default function AttractionMap({
 
       {/* Texto de ubicación e icono de pin ya usados en la sección */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-3 pb-2.5 pt-8">
-        <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
+        <span className="flex min-w-0 items-center gap-1.5 text-label font-medium text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
           <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
           <span className="truncate">{place}</span>
         </span>
@@ -76,7 +76,7 @@ export default function AttractionMap({
         href={externalUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute right-2 top-2 flex items-center gap-1 rounded-full border border-white/25 bg-black/45 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+        className="absolute right-2 top-2 flex items-center gap-1 rounded-full border border-white/25 bg-black/45 px-2.5 py-1 text-label font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/70"
       >
         Cómo llegar
         <ExternalLink className="h-3 w-3" />

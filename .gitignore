@@ -9,6 +9,7 @@ dist
 .freebuff
 keepalive/
 supabase/
+Designs/
 Credenciales.md
 test-results
 playwright-report

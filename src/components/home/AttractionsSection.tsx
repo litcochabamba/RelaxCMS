@@ -234,10 +234,10 @@ export default function AttractionsSection() {
               className="rounded-3xl border border-white/40 p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.65)] sm:p-8 lg:p-10"
               style={cardStyle}
             >
-              <h2 className="mb-4 font-serif text-3xl text-gray-900 sm:text-4xl lg:text-5xl">
+              <h2 className="mb-4 font-serif text-title text-gray-900">
                 {getConfigValue(configs, 'attractions_title', 'Atractivos Turísticos')}
               </h2>
-              <p className="text-base leading-relaxed text-gray-700 sm:text-lg">
+              <p className="text-body leading-relaxed text-gray-700">
                 {getConfigValue(
                   configs,
                   'attractions_description',
@@ -266,11 +266,11 @@ export default function AttractionsSection() {
             style={cardStyle}
           >
             <div className="flex items-center justify-between gap-3 border-b border-gray-900/10 px-5 py-4">
-              <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-gray-600">
+              <p className="text-label font-medium uppercase tracking-[0.25em] text-gray-600">
                 Atractivos
               </p>
               {attractions.length > 1 ? (
-                <span className="text-[11px] text-gray-500">
+                <span className="text-label text-gray-500">
                   {activeAttraction + 1} / {attractions.length}
                 </span>
               ) : null}
@@ -279,7 +279,7 @@ export default function AttractionsSection() {
             {isLoading ? (
               <div className="flex items-center justify-center py-16 text-gray-700">
                 <Loader2 className="h-6 w-6 animate-spin" />
-                <span className="ml-3 text-sm">Cargando atractivos...</span>
+                <span className="ml-3 text-label">Cargando atractivos...</span>
               </div>
             ) : (
               <div
@@ -304,7 +304,7 @@ export default function AttractionsSection() {
                       }`}
                     >
                       <span className="flex items-start justify-between gap-3">
-                        <span className="font-serif text-lg leading-snug">{item.title}</span>
+                        <span className="font-serif text-body leading-snug">{item.title}</span>
                         <ChevronRight
                           className={`mt-1 h-4 w-4 shrink-0 transition-transform ${
                             isActive ? 'translate-x-0.5 text-white/70' : 'text-gray-400'
@@ -313,7 +313,7 @@ export default function AttractionsSection() {
                       </span>
                       {item.description ? (
                         <span
-                          className={`mt-1 line-clamp-3 block text-xs leading-relaxed ${
+                          className={`mt-1 line-clamp-3 block text-label leading-relaxed ${
                             isActive ? 'text-white/75' : 'text-gray-600'
                           }`}
                         >
@@ -322,7 +322,7 @@ export default function AttractionsSection() {
                       ) : null}
                       {item.location ? (
                         <span
-                          className={`mt-2 flex items-center gap-1.5 text-[11px] ${
+                          className={`mt-2 flex items-center gap-1.5 text-label ${
                             isActive ? 'text-white/60' : 'text-gray-500'
                           }`}
                         >

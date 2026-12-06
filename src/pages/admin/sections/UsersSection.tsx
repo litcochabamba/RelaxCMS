@@ -189,8 +189,8 @@ export default function UsersSection() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-lg font-serif text-gray-900">{viewing.name}</h3>
-                <p className="text-sm text-gray-500">@{viewing.username || 'sin usuario'}</p>
+                <h3 className="text-subtitle font-serif text-gray-900">{viewing.name}</h3>
+                <p className="text-label text-gray-500">@{viewing.username || 'sin usuario'}</p>
               </div>
               <button
                 type="button"
@@ -201,7 +201,7 @@ export default function UsersSection() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <dl className="mt-5 space-y-3 text-sm">
+            <dl className="mt-5 space-y-3 text-label">
               <div className="flex justify-between gap-4">
                 <dt className="text-gray-500">Email</dt>
                 <dd className="text-right text-gray-900">{viewing.email || '—'}</dd>
@@ -231,7 +231,7 @@ export default function UsersSection() {
                   setViewing(null);
                   openEdit(target);
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+                className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-label font-medium text-white hover:bg-gray-800"
               >
                 <Edit className="h-4 w-4" /> Editar
               </button>
@@ -242,7 +242,7 @@ export default function UsersSection() {
 
       {showForm && (
         <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-3">
-          <h3 className="text-lg font-serif text-gray-900">
+          <h3 className="text-subtitle font-serif text-gray-900">
             {editing ? `Editar usuario · @${editing.username || ''}` : 'Nuevo usuario'}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -251,21 +251,21 @@ export default function UsersSection() {
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
               placeholder="Nombre completo"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="text"
               value={form.username}
               onChange={(event) => setForm({ ...form, username: event.target.value })}
               placeholder="Nombre de usuario"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="email"
               value={form.email}
               onChange={(event) => setForm({ ...form, email: event.target.value })}
               placeholder="Email (opcional)"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="password"
@@ -273,19 +273,19 @@ export default function UsersSection() {
               onChange={(event) => setForm({ ...form, password: event.target.value })}
               placeholder={editing ? 'Nueva contraseña (opcional)' : 'Contraseña'}
               autoComplete="new-password"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <select
               value={form.role}
               onChange={(event) => setForm({ ...form, role: event.target.value })}
               disabled={editing?.id === currentUser?.id}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50 disabled:text-gray-500"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50 disabled:text-gray-500"
             >
               <option value="moderator">Moderador</option>
               <option value="admin">Administrador</option>
             </select>
             {editing ? (
-              <label className="flex items-center gap-2 px-4 py-3 text-sm text-gray-700">
+              <label className="flex items-center gap-2 px-4 py-3 text-label text-gray-700">
                 <input
                   type="checkbox"
                   checked={form.active}
@@ -297,27 +297,27 @@ export default function UsersSection() {
               </label>
             ) : null}
           </div>
-          <p className="text-xs text-gray-400">
+          <p className="text-label text-gray-400">
             {editing
               ? editing.id === currentUser?.id
                 ? 'No podés cambiar tu propio rol ni desactivar tu cuenta. Dejá la contraseña vacía para conservarla.'
                 : 'Dejá la contraseña vacía para conservarla. Los cambios se aplican al instante.'
               : 'Alta desde el panel: no pide captcha. Los clientes se crean en la pestaña Clientes. Si cargás un correo, recibe ahí su usuario y contraseña.'}
           </p>
-          {formError && <p className="text-sm text-red-600">{formError}</p>}
+          {formError && <p className="text-label text-red-600">{formError}</p>}
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => void handleSave()}
               disabled={saving}
-              className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+              className="px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
             >
               {saving ? 'Guardando...' : editing ? 'Guardar cambios' : 'Crear usuario'}
             </button>
             <button
               type="button"
               onClick={closeForm}
-              className="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-4 py-2 bg-gray-100 text-gray-700 text-label font-medium rounded-lg hover:bg-gray-200 transition-colors"
             >
               Cancelar
             </button>
@@ -326,7 +326,7 @@ export default function UsersSection() {
       )}
 
       {actionError && (
-        <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-label text-red-700">
           {actionError}
         </div>
       )}
@@ -344,7 +344,7 @@ export default function UsersSection() {
               <div className="flex items-center gap-2">
                 <span className="font-medium text-gray-900">{item.name}</span>
                 {currentUser?.id === item.id && (
-                  <span className="px-2 py-0.5 rounded-full bg-gray-900 text-white text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-full bg-gray-900 text-white text-label uppercase tracking-wider">
                     Vos
                   </span>
                 )}
@@ -358,7 +358,7 @@ export default function UsersSection() {
             key: 'active',
             label: 'Estado',
             render: (item: any) => (
-              <span className={`px-2 py-1 rounded-full text-xs ${item.active !== false ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+              <span className={`px-2 py-1 rounded-full text-label ${item.active !== false ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
                 {item.active !== false ? 'Activo' : 'Inactivo'}
               </span>
             ),

@@ -144,35 +144,35 @@ export default function CountryCodesEditor() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-        <h3 className="text-lg font-serif text-gray-900 flex items-center gap-2">
+        <h3 className="text-subtitle font-serif text-gray-900 flex items-center gap-2">
           <Globe2 className="w-5 h-5 text-gray-600" />
           Códigos de área
         </h3>
         <button
           type="button"
           onClick={addRow}
-          className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-label font-medium text-gray-700 hover:bg-gray-50 transition-colors"
         >
           <Plus className="w-4 h-4" /> Agregar código
         </button>
       </div>
-      <p className="text-sm text-gray-500 mb-4">
+      <p className="text-label text-gray-500 mb-4">
         Países disponibles en el registro de clientes. El país del cliente se deduce del código que elija.
       </p>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 py-4 text-sm text-gray-500">
+        <div className="flex items-center gap-2 py-4 text-label text-gray-500">
           <Loader2 className="w-4 h-4 animate-spin" /> Cargando códigos...
         </div>
       ) : rows.length === 0 ? (
-        <p className="py-4 text-sm text-gray-500">
+        <p className="py-4 text-label text-gray-500">
           Todavía no hay códigos cargados. Agregá el primero para habilitar el registro.
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-label">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wider text-gray-400">
+              <tr className="text-left text-label uppercase tracking-wider text-gray-400">
                 <th className="py-2 pr-2 font-medium">Bandera</th>
                 <th className="py-2 pr-2 font-medium">País</th>
                 <th className="py-2 pr-2 font-medium">ISO</th>
@@ -251,7 +251,7 @@ export default function CountryCodesEditor() {
         </div>
       )}
 
-      <p className="text-xs text-gray-400 mt-3">
+      <p className="text-label text-gray-400 mt-3">
         Los países desactivados dejan de aparecer en el registro, pero las cuentas ya creadas conservan su país.
       </p>
 
@@ -259,7 +259,7 @@ export default function CountryCodesEditor() {
         type="button"
         onClick={handleSave}
         disabled={!hotelId || !initialized || upsertConfig.isPending}
-        className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+        className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
       >
         {upsertConfig.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
         Guardar códigos

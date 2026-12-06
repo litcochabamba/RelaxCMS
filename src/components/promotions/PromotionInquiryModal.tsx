@@ -179,20 +179,20 @@ export default function PromotionInquiryModal({
           <X className="h-4 w-4" />
         </button>
 
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--brand-primary)]">
+        <p className="text-label font-semibold uppercase tracking-[0.22em] text-[var(--brand-primary)]">
           Consulta por WhatsApp
         </p>
-        <h2 id="promo-inquiry-title" className="mt-2 pr-6 font-serif text-2xl text-gray-900">
+        <h2 id="promo-inquiry-title" className="mt-2 pr-6 font-serif text-subtitle text-gray-900">
           {promotion ? promotion.title : 'Promociones y ofertas'}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-gray-500">
+        <p className="mt-2 text-label leading-relaxed text-gray-500">
           Dejanos tu nombre y celular para que recepción sepa quién consulta. Después seguimos
           por WhatsApp.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="promo-inquiry-name" className="mb-1.5 block text-xs font-medium text-gray-600">
+            <label htmlFor="promo-inquiry-name" className="mb-1.5 block text-label font-medium text-gray-600">
               Nombre
             </label>
             <input
@@ -204,13 +204,13 @@ export default function PromotionInquiryModal({
               value={name}
               onChange={(event) => setName(event.target.value)}
               disabled={sending}
-              className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-900 transition-colors focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50"
+              className="w-full rounded-lg border border-gray-200 px-4 py-3 text-label text-gray-900 transition-colors focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50"
               placeholder="Tu nombre completo"
             />
           </div>
 
           <div>
-            <label htmlFor="promo-inquiry-phone" className="mb-1.5 block text-xs font-medium text-gray-600">
+            <label htmlFor="promo-inquiry-phone" className="mb-1.5 block text-label font-medium text-gray-600">
               Celular
             </label>
             <input
@@ -222,13 +222,13 @@ export default function PromotionInquiryModal({
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               disabled={sending}
-              className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-900 transition-colors focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50"
+              className="w-full rounded-lg border border-gray-200 px-4 py-3 text-label text-gray-900 transition-colors focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50"
               placeholder="+591 70000000"
             />
           </div>
 
           {error ? (
-            <p role="alert" className="text-xs leading-relaxed text-red-600">
+            <p role="alert" className="text-label leading-relaxed text-red-600">
               {error}
             </p>
           ) : null}
@@ -236,7 +236,7 @@ export default function PromotionInquiryModal({
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3.5 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800 disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3.5 text-label font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800 disabled:cursor-wait disabled:opacity-60"
           >
             {sending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -247,7 +247,7 @@ export default function PromotionInquiryModal({
           </button>
         </form>
 
-        <p className="mt-4 text-center text-[11px] leading-relaxed text-gray-400">
+        <p className="mt-4 text-center text-label leading-relaxed text-gray-400">
           Usamos tu nombre y celular solo para responder esta consulta.
         </p>
       </div>

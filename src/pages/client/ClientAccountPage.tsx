@@ -85,8 +85,8 @@ const GENDER_OPTIONS = [
 ];
 
 const fieldClass =
-  'w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all';
-const labelClass = 'block text-sm font-medium text-gray-700 mb-2';
+  'w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-900 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all';
+const labelClass = 'block text-label font-medium text-gray-700 mb-2';
 
 function formatDate(value: string | null | undefined) {
   if (!value) return '—';
@@ -100,10 +100,10 @@ function formatDate(value: string | null | undefined) {
 function InfoCard({ label, value, Icon }: { label: string; value: string; Icon: typeof User }) {
   return (
     <div className="bg-white rounded-xl border border-gray-100 p-4">
-      <p className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-gray-400">
+      <p className="flex items-center gap-2 text-label uppercase tracking-wider text-gray-400">
         <Icon className="w-3.5 h-3.5" /> {label}
       </p>
-      <p className="mt-1 text-sm font-medium text-gray-900 break-words">{value}</p>
+      <p className="mt-1 text-label font-medium text-gray-900 break-words">{value}</p>
     </div>
   );
 }
@@ -111,10 +111,10 @@ function InfoCard({ label, value, Icon }: { label: string; value: string; Icon: 
 function SectionHeader({ title, count, Icon }: { title: string; count?: number; Icon: typeof User }) {
   return (
     <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
-      <h2 className="flex items-center gap-2 font-serif text-xl text-gray-900">
+      <h2 className="flex items-center gap-2 font-serif text-subtitle text-gray-900">
         <Icon className="w-5 h-5 text-gray-400" /> {title}
       </h2>
-      {count !== undefined && <span className="text-xs text-gray-400">{count}</span>}
+      {count !== undefined && <span className="text-label text-gray-400">{count}</span>}
     </div>
   );
 }
@@ -140,7 +140,7 @@ function ReservationsList({
     <section className="bg-white rounded-xl border border-gray-100">
       <SectionHeader title="Mis reservas" count={reservations.length} Icon={CalendarDays} />
       {reservations.length === 0 ? (
-        <p className="px-6 py-8 text-sm text-gray-500">
+        <p className="px-6 py-8 text-label text-gray-500">
           Todavía no tenés reservas registradas. Cuando reserves, vas a verlas acá.
         </p>
       ) : (
@@ -148,31 +148,31 @@ function ReservationsList({
           {reservations.map((reservation) => (
             <li key={reservation.id} className="px-6 py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-medium text-gray-900">{reservation.room_type}</p>
-                <span className="rounded-full bg-gray-50 px-2 py-1 text-[11px] uppercase tracking-wider text-gray-500">
+                <p className="text-label font-medium text-gray-900">{reservation.room_type}</p>
+                <span className="rounded-full bg-gray-50 px-2 py-1 text-label uppercase tracking-wider text-gray-500">
                   {STATUS_LABELS[reservation.status || ''] || reservation.status || 'Pendiente'}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-label text-gray-500">
                 {formatDate(reservation.check_in)} → {formatDate(reservation.check_out)} ·{' '}
                 {reservation.adults || 1} adultos
                 {reservation.children_count ? ` · ${reservation.children_count} niños` : ''}
                 {reservation.created_at ? ` · solicitada el ${formatDate(reservation.created_at)}` : ''}
               </p>
               {reservation.message ? (
-                <p className="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-xs leading-relaxed text-gray-600">
+                <p className="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-label leading-relaxed text-gray-600">
                   {reservation.message}
                 </p>
               ) : null}
               {reservation.status === 'pending' &&
                 (confirmingId === reservation.id ? (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-gray-500">¿Cancelar esta reserva?</span>
+                    <span className="text-label text-gray-500">¿Cancelar esta reserva?</span>
                     <button
                       type="button"
                       onClick={() => handleCancel(reservation.id)}
                       disabled={cancellingId === reservation.id}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-label font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-60"
                     >
                       {cancellingId === reservation.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -184,7 +184,7 @@ function ReservationsList({
                     <button
                       type="button"
                       onClick={() => setConfirmingId(null)}
-                      className="rounded-lg px-3 py-1.5 text-xs font-medium text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-900"
+                      className="rounded-lg px-3 py-1.5 text-label font-medium text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-900"
                     >
                       Volver
                     </button>
@@ -193,7 +193,7 @@ function ReservationsList({
                   <button
                     type="button"
                     onClick={() => setConfirmingId(reservation.id)}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 transition-colors hover:text-red-600"
+                    className="mt-3 inline-flex items-center gap-1.5 text-label font-medium text-gray-500 transition-colors hover:text-red-600"
                   >
                     <XCircle className="h-3.5 w-3.5" /> Cancelar reserva
                   </button>
@@ -211,13 +211,13 @@ function CommentsList({ comments }: { comments: ClientComment[] }) {
     <section className="bg-white rounded-xl border border-gray-100">
       <SectionHeader title="Mis comentarios" count={comments.length} Icon={MessageSquare} />
       {comments.length === 0 ? (
-        <p className="px-6 py-8 text-sm text-gray-500">Todavía no dejaste comentarios.</p>
+        <p className="px-6 py-8 text-label text-gray-500">Todavía no dejaste comentarios.</p>
       ) : (
         <ul className="divide-y divide-gray-50">
           {comments.map((comment) => (
             <li key={comment.id} className="px-6 py-4">
-              <p className="text-sm text-gray-800">{comment.content}</p>
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="text-label text-gray-800">{comment.content}</p>
+              <p className="mt-1 text-label text-gray-400">
                 {formatDate(comment.created_at)} ·{' '}
                 {STATUS_LABELS[comment.status || ''] || comment.status || 'Pendiente'}
               </p>
@@ -386,12 +386,12 @@ function ProfileForm({ client, onSaved }: ProfileFormProps) {
       </div>
 
       <div className="px-6 pb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-gray-400">Tu alias no se puede cambiar: es con lo que ingresás.</p>
+        <p className="text-label text-gray-400">Tu alias no se puede cambiar: es con lo que ingresás.</p>
         <button
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Guardar cambios
@@ -420,13 +420,13 @@ function SummarySection({
       <section className="overflow-hidden rounded-xl bg-gray-900 p-6 text-white sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.3em] text-white/50">Reserva rápida</p>
-            <h2 className="mt-2 font-serif text-2xl">Reservá con tus datos</h2>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/70">
+            <p className="text-label uppercase tracking-[0.3em] text-white/50">Reserva rápida</p>
+            <h2 className="mt-2 font-serif text-subtitle">Reservá con tus datos</h2>
+            <p className="mt-2 max-w-md text-label leading-relaxed text-white/70">
               Abrimos el formulario de la web con tu nombre y tu celular ya cargados. Solo elegís
               las fechas y la habitación.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+            <div className="mt-4 flex flex-wrap gap-2 text-label">
               {[
                 { label: client.name, Icon: User },
                 { label: client.phone || 'Sin teléfono', Icon: Phone },
@@ -445,7 +445,7 @@ function SummarySection({
           <button
             type="button"
             onClick={onQuickBook}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-5 py-3 text-label font-semibold text-gray-900 transition-colors hover:bg-gray-100"
           >
             <CalendarPlus className="h-4 w-4" /> Reservar ahora
           </button>
@@ -492,9 +492,9 @@ function SummarySection({
               <Icon className="h-5 w-5" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[11px] uppercase tracking-wider text-gray-400">{label}</span>
-              <span className="block text-lg font-medium text-gray-900">{count}</span>
-              <span className="block text-xs text-gray-500">{hint}</span>
+              <span className="block text-label uppercase tracking-wider text-gray-400">{label}</span>
+              <span className="block text-subtitle font-medium text-gray-900">{count}</span>
+              <span className="block text-label text-gray-500">{hint}</span>
             </span>
           </button>
         ))}
@@ -577,12 +577,12 @@ export default function ClientAccountPage() {
       <div className="min-h-screen flex items-center justify-center px-6">
         <div className="max-w-md text-center">
           <ShieldCheck className="w-10 h-10 text-gray-300 mx-auto mb-4" />
-          <h1 className="font-serif text-2xl text-gray-900 mb-2">No pudimos abrir tu cuenta</h1>
-          <p className="text-sm text-gray-500 mb-6">{error}</p>
+          <h1 className="font-serif text-title text-gray-900 mb-2">No pudimos abrir tu cuenta</h1>
+          <p className="text-label text-gray-500 mb-6">{error}</p>
           <button
             type="button"
             onClick={() => navigate('/auth/login')}
-            className="px-5 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
+            className="px-5 py-3 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors"
           >
             Iniciar sesión
           </button>
@@ -600,8 +600,8 @@ export default function ClientAccountPage() {
         {/* Sidebar con el mismo lenguaje visual que el panel de administración. */}
         <aside className="flex flex-col bg-gray-900 text-white lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:w-64 lg:shrink-0">
           <div className="hidden border-b border-white/10 px-6 py-5 lg:block">
-            <p className="font-serif text-lg font-semibold leading-none">Mi cuenta</p>
-            <p className="mt-1.5 text-[11px] uppercase tracking-wider text-white/50">
+            <p className="font-serif text-subtitle font-semibold leading-none">Mi cuenta</p>
+            <p className="mt-1.5 text-label uppercase tracking-wider text-white/50">
               @{client.username}
             </p>
           </div>
@@ -611,7 +611,7 @@ export default function ClientAccountPage() {
             <button
               type="button"
               onClick={handleQuickBook}
-              className="flex shrink-0 items-center gap-3 whitespace-nowrap bg-white/10 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/15 lg:mx-3 lg:mb-2 lg:rounded-lg lg:px-3"
+              className="flex shrink-0 items-center gap-3 whitespace-nowrap bg-white/10 px-6 py-3 text-label font-medium text-white transition-colors hover:bg-white/15 lg:mx-3 lg:mb-2 lg:rounded-lg lg:px-3"
             >
               <CalendarPlus className="h-4 w-4 shrink-0" />
               Reservar ahora
@@ -629,7 +629,7 @@ export default function ClientAccountPage() {
                   onClick={() => setSection(id)}
                   aria-current={section === id ? 'page' : undefined}
                   className={cn(
-                    'flex shrink-0 items-center gap-3 whitespace-nowrap border-b-2 px-6 py-3 text-sm transition-all lg:w-full lg:border-b-0 lg:border-r-2',
+                    'flex shrink-0 items-center gap-3 whitespace-nowrap border-b-2 px-6 py-3 text-label transition-all lg:w-full lg:border-b-0 lg:border-r-2',
                     section === id
                       ? 'border-white bg-white/10 text-white'
                       : 'border-transparent text-white/60 hover:bg-white/5 hover:text-white'
@@ -640,7 +640,7 @@ export default function ClientAccountPage() {
                   {count > 0 && (
                     <span
                       className={cn(
-                        'ml-auto rounded-full px-2 py-0.5 text-[11px]',
+                        'ml-auto rounded-full px-2 py-0.5 text-label',
                         section === id ? 'bg-white/20 text-white' : 'bg-white/10 text-white/60'
                       )}
                     >
@@ -656,7 +656,7 @@ export default function ClientAccountPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-label text-white/60 transition-colors hover:bg-white/5 hover:text-white"
             >
               <LogOut className="h-4 w-4" />
               Cerrar sesión
@@ -667,23 +667,23 @@ export default function ClientAccountPage() {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6 lg:sticky lg:top-20 lg:z-10">
             <div className="min-w-0">
-              <h1 className="truncate font-serif text-lg text-gray-900">{sectionLabel}</h1>
-              <p className="text-[11px] text-gray-400 lg:hidden">@{client.username}</p>
+              <h1 className="truncate font-serif text-subtitle text-gray-900">{sectionLabel}</h1>
+              <p className="text-label text-gray-400 lg:hidden">@{client.username}</p>
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden items-center gap-3 sm:flex">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 text-xs font-bold text-white">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 text-label font-bold text-white">
                   {client.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="hidden md:block">
-                  <p className="text-sm font-medium text-gray-900">{client.name}</p>
-                  <p className="text-xs text-gray-500">Cliente</p>
+                  <p className="text-label font-medium text-gray-900">{client.name}</p>
+                  <p className="text-label text-gray-500">Cliente</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 lg:hidden"
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 lg:hidden"
               >
                 <LogOut className="h-4 w-4" />
                 <span className="hidden sm:inline">Salir</span>

@@ -145,18 +145,18 @@ function UnitCard({
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className={`text-sm font-semibold ${busy ? 'text-gray-600' : 'text-gray-900'}`}>
+        <p className={`text-label font-semibold ${busy ? 'text-gray-600' : 'text-gray-900'}`}>
           {showNumber && number ? `${singular} ${number}` : singular}
         </p>
         {unit.floor ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-gray-50 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+          <span className="inline-flex items-center gap-1 rounded-full bg-gray-50 px-2 py-1 text-label font-medium uppercase tracking-wider text-gray-500">
             <MapPin className="h-3 w-3" strokeWidth={1.8} />
             {unit.floor}
           </span>
         ) : null}
       </div>
 
-      <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+      <p className="mt-1 flex items-center gap-1.5 text-label text-gray-500">
         <Users className="h-3.5 w-3.5" strokeWidth={1.8} />
         Para {unit.capacity || 1} {unit.capacity === 1 ? 'persona' : 'personas'}
       </p>
@@ -166,7 +166,7 @@ function UnitCard({
           {unit.amenities.map((amenity) => (
             <span
               key={amenity}
-              className="rounded-full bg-gray-50 px-2 py-0.5 text-[10px] font-medium text-gray-600"
+              className="rounded-full bg-gray-50 px-2 py-0.5 text-label font-medium text-gray-600"
             >
               {amenity}
             </span>
@@ -183,7 +183,7 @@ function UnitCard({
       {busy ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
-            className="inline-flex items-center gap-1.5 rounded-full bg-red-900 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-red-900 px-2.5 py-1 text-label font-semibold uppercase tracking-[0.14em] text-white"
             /* El rango solo llega con sesión de personal: para un visitante
                esto queda sin tooltip. */
             title={nextRange ? `Ocupada hasta el ${formatDay(nextRange.check_out)}` : undefined}
@@ -193,7 +193,7 @@ function UnitCard({
           </span>
           {freeFrom ? (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-800"
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-2.5 py-1 text-label font-semibold uppercase tracking-[0.14em] text-emerald-800"
               /* Popup: el detalle queda a un hover, la etiqueta no lo grita. */
               title={`Reservable desde el ${formatDay(freeFrom)} · ${checkoutTime}`}
             >
@@ -209,7 +209,7 @@ function UnitCard({
           <button
             type="button"
             disabled
-            className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-gray-400"
+            className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-label font-semibold uppercase tracking-wider text-gray-400"
           >
             No disponible
           </button>
@@ -217,7 +217,7 @@ function UnitCard({
           <button
             type="button"
             onClick={onReserve}
-            className="w-full rounded-lg bg-gray-900 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
+            className="w-full rounded-lg bg-gray-900 px-4 py-2 text-label font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
           >
             Reservar{price ? ` · Bs. ${price.toLocaleString('es-BO', { maximumFractionDigits: 0 })}` : ''}
           </button>
@@ -303,11 +303,11 @@ function TypeCard({
         </div>
 
         <div className="min-w-0 p-5 sm:p-6">
-          <h3 className="font-serif text-2xl text-gray-900">{type.name}</h3>
+          <h3 className="font-serif text-subtitle text-gray-900">{type.name}</h3>
           {type.description ? (
-            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-gray-500">{type.description}</p>
+            <p className="mt-2 line-clamp-2 text-label leading-relaxed text-gray-500">{type.description}</p>
           ) : null}
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-label text-gray-500">
             {capacity ? (
               <span className="inline-flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -321,7 +321,7 @@ function TypeCard({
               {features.map((feature) => (
                 <span
                   key={feature}
-                  className="inline-flex items-center gap-1 rounded-full border border-gray-200/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-gray-500"
+                  className="inline-flex items-center gap-1 rounded-full border border-gray-200/80 px-2 py-0.5 text-label font-medium uppercase tracking-wider text-gray-500"
                 >
                   <Sparkles className="h-2.5 w-2.5 text-amber-700/60" strokeWidth={2} />
                   {feature}
@@ -335,12 +335,12 @@ function TypeCard({
           <div className="md:text-right">
             {price ? (
               <>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400">Desde</p>
-                <p className="font-serif text-xl text-gray-900">{price}</p>
-                <p className="text-[10px] uppercase tracking-wider text-gray-400">por noche</p>
+                <p className="text-label uppercase tracking-[0.2em] text-gray-400">Desde</p>
+                <p className="font-serif text-subtitle text-gray-900">{price}</p>
+                <p className="text-label uppercase tracking-wider text-gray-400">por noche</p>
               </>
             ) : (
-              <p className="text-xs text-gray-400">Consultar tarifa</p>
+              <p className="text-label text-gray-400">Consultar tarifa</p>
             )}
           </div>
           <span
@@ -365,14 +365,14 @@ function TypeCard({
           >
             <div className="border-t border-gray-100 bg-gray-50/70 px-4 py-5 sm:px-6">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-gray-500">
+                <p className="text-label font-medium uppercase tracking-[0.25em] text-gray-500">
                   {showNumbers ? 'Unidades' : 'Unidades'}
                 </p>
                 {/*
                  * «3 de 9 libres» dice lo mismo que «6 ocupadas» sin que nadie
                  * tenga que restar, y evita prometer disponibilidad que no hay.
                  */}
-                <span className="text-[10px] text-gray-400">
+                <span className="text-label text-gray-400">
                   {freeCount === units.length
                     ? `${units.length} en total`
                     : `${freeCount} de ${units.length} libres`}
@@ -543,9 +543,9 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-gray-400">Reservar</p>
-            <h3 className="mt-1 font-serif text-2xl text-gray-900">{type.name}</h3>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="text-label font-medium uppercase tracking-[0.25em] text-gray-400">Reservar</p>
+            <h3 className="mt-1 font-serif text-subtitle text-gray-900">{type.name}</h3>
+            <p className="mt-1 text-label text-gray-500">
               {unitLabel}{unit.floor ? ` · ${unit.floor}` : ''}
               {type.price ? ` · Bs. ${type.price.toLocaleString('es-BO', { maximumFractionDigits: 0 })} por noche` : ''}
             </p>
@@ -562,15 +562,15 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
 
         {sent ? (
           <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 p-5">
-            <p className="text-xs font-medium uppercase tracking-[0.25em] text-green-700">Solicitud recibida</p>
-            <p className="mt-2 text-sm text-gray-700">
+            <p className="text-label font-medium uppercase tracking-[0.25em] text-green-700">Solicitud recibida</p>
+            <p className="mt-2 text-label text-gray-700">
               Guardamos tu pedido para {unitLabel} del {formatDay(checkIn)} al {formatDay(checkOut)}.
               El hotel va a confirmar la disponibilidad y la unidad queda bloqueada mientras tanto.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-4 w-full rounded-lg bg-gray-900 px-4 py-3 text-sm font-semibold uppercase tracking-wider text-white hover:bg-gray-800"
+              className="mt-4 w-full rounded-lg bg-gray-900 px-4 py-3 text-label font-semibold uppercase tracking-wider text-white hover:bg-gray-800"
             >
               Cerrar
             </button>
@@ -578,7 +578,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-sm text-gray-700">
+              <label className="text-label text-gray-700">
                 <span className="mb-2 block font-medium">Fecha ingreso *</span>
                 <input
                   type="date"
@@ -589,7 +589,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
                   className="w-full rounded-lg border border-gray-200 px-3 py-2 text-gray-900 focus:border-gray-900 focus:outline-none"
                 />
               </label>
-              <label className="text-sm text-gray-700">
+              <label className="text-label text-gray-700">
                 <span className="mb-2 block font-medium">Fecha salida *</span>
                 <input
                   type="date"
@@ -602,7 +602,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
               </label>
             </div>
 
-            <label className="block text-sm text-gray-700">
+            <label className="block text-label text-gray-700">
               <span className="mb-2 block font-medium">Nombre completo *</span>
               <input
                 type="text"
@@ -614,7 +614,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
               />
             </label>
 
-            <div className="text-sm text-gray-700">
+            <div className="text-label text-gray-700">
               <span className="mb-2 block font-medium">Teléfono *</span>
               <CountryPhoneInput
                 countries={countries}
@@ -634,7 +634,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-sm text-gray-700">
+              <label className="text-label text-gray-700">
                 <span className="mb-2 block font-medium">Adultos</span>
                 <select
                   value={adults}
@@ -646,7 +646,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
                   ))}
                 </select>
               </label>
-              <label className="text-sm text-gray-700">
+              <label className="text-label text-gray-700">
                 <span className="mb-2 block font-medium">Niños</span>
                 <select
                   value={children}
@@ -660,7 +660,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
               </label>
             </div>
 
-            <label className="block text-sm text-gray-700">
+            <label className="block text-label text-gray-700">
               <span className="mb-2 block font-medium">Mensaje</span>
               <textarea
                 rows={2}
@@ -674,11 +674,11 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-lg bg-gray-900 px-4 py-3 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-lg bg-gray-900 px-4 py-3 text-label font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? 'Enviando...' : 'Enviar solicitud'}
             </button>
-            <p className="text-center text-xs text-gray-400">
+            <p className="text-center text-label text-gray-400">
               La habitación queda bloqueada apenas se envía la solicitud, hasta que el hotel la confirme o la cancele.
             </p>
           </form>
@@ -789,8 +789,8 @@ export default function GalleryPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-14 text-center"
         >
-          <h1 className="mb-6 font-serif text-4xl text-gray-900 md:text-5xl">{galleryTitle}</h1>
-          <p className="mx-auto max-w-2xl text-lg text-gray-600">{galleryDescription}</p>
+          <h1 className="mb-6 font-serif text-title text-gray-900">{galleryTitle}</h1>
+          <p className="mx-auto max-w-2xl text-body text-gray-600">{galleryDescription}</p>
         </motion.div>
 
         {isLoading ? (
@@ -800,7 +800,7 @@ export default function GalleryPage() {
           </div>
         ) : sections.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="text-lg text-gray-400">Próximamente publicaremos nuestras habitaciones y departamentos.</p>
+            <p className="text-body text-gray-400">Próximamente publicaremos nuestras habitaciones y departamentos.</p>
           </div>
         ) : (
           <div className="space-y-16">
@@ -823,11 +823,11 @@ export default function GalleryPage() {
                         <section.Icon className="h-5 w-5" strokeWidth={1.6} />
                       </span>
                       <div>
-                        <h2 className="font-serif text-3xl text-gray-900">{section.label}</h2>
-                        <p className="mt-1 max-w-xl text-sm text-gray-500">{section.description}</p>
+                        <h2 className="font-serif text-subtitle text-gray-900">{section.label}</h2>
+                        <p className="mt-1 max-w-xl text-label text-gray-500">{section.description}</p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-gray-50 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-gray-500">
+                    <span className="rounded-full bg-gray-50 px-3 py-1 text-label font-medium uppercase tracking-[0.2em] text-gray-500">
                       {section.types.length} {section.types.length === 1 ? 'tipo' : 'tipos'} · {totalUnits}{' '}
                       {section.id === 'habitacion' ? 'habitaciones' : 'departamentos'}
                     </span>
@@ -861,8 +861,8 @@ export default function GalleryPage() {
         {galleryImages.length > 0 ? (
           <section className="mt-20">
             <div className="mb-7 flex items-end justify-between gap-4">
-              <h2 className="font-serif text-3xl text-gray-900">Instalaciones</h2>
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-gray-400">
+              <h2 className="font-serif text-subtitle text-gray-900">Instalaciones</h2>
+              <span className="text-label font-medium uppercase tracking-[0.2em] text-gray-400">
                 {galleryImages.length} imágenes
               </span>
             </div>
@@ -885,7 +885,7 @@ export default function GalleryPage() {
                   {item.title || item.category ? (
                     <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-4 text-white">
                       {item.title ? <p className="font-medium">{item.title}</p> : null}
-                      {item.category ? <p className="text-xs text-white/70">{item.category}</p> : null}
+                      {item.category ? <p className="text-label text-white/70">{item.category}</p> : null}
                     </figcaption>
                   ) : null}
                 </motion.figure>

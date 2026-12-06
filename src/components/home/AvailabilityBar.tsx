@@ -43,7 +43,7 @@ function FieldLabel({ icon: Icon, children }: { icon: typeof Calendar; children:
   return (
     <div className="flex items-center gap-2 mb-3">
       <Icon className="w-4 h-4 text-gray-400" />
-      <span className="text-xs font-semibold tracking-wider uppercase text-gray-400 whitespace-nowrap">
+      <span className="text-label font-semibold tracking-wider uppercase text-gray-400 whitespace-nowrap">
         {children}
       </span>
     </div>
@@ -65,7 +65,7 @@ function Counter({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-sm text-gray-600">{label}</span>
+      <span className="text-label text-gray-600">{label}</span>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -76,7 +76,7 @@ function Counter({
         >
           <Minus className="w-3.5 h-3.5" />
         </button>
-        <span className="w-6 text-center text-sm tabular-nums">{value}</span>
+        <span className="w-6 text-center text-label tabular-nums">{value}</span>
         <button
           type="button"
           aria-label={`Agregar ${label.toLowerCase()}`}
@@ -240,7 +240,7 @@ export default function AvailabilityBar() {
             <select
               value={roomType}
               onChange={(e) => setRoomType(e.target.value)}
-              className="w-full h-[52px] border border-gray-200 rounded-lg px-4 text-gray-900 text-base focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all font-serif bg-white"
+              className="w-full h-[52px] border border-gray-200 rounded-lg px-4 text-gray-900 text-body focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all font-serif bg-white"
             >
               {selectableTypes.length === 0 ? (
                 <option value="">Sin tipos disponibles</option>
@@ -263,7 +263,7 @@ export default function AvailabilityBar() {
                 onClick={() => setGuestsOpen((open) => !open)}
                 aria-haspopup="true"
                 aria-expanded={guestsOpen}
-                className="w-full h-[52px] flex items-center justify-between gap-2 border border-gray-200 rounded-lg px-4 text-gray-900 text-base font-serif bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
+                className="w-full h-[52px] flex items-center justify-between gap-2 border border-gray-200 rounded-lg px-4 text-gray-900 text-body font-serif bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
               >
                 <span className="truncate text-left">{guestsSummary}</span>
                 <ChevronDown
@@ -286,7 +286,7 @@ export default function AvailabilityBar() {
                     <button
                       type="button"
                       onClick={() => setGuestsOpen(false)}
-                      className="w-full mt-2 py-2 rounded-lg bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition-colors"
+                      className="w-full mt-2 py-2 rounded-lg bg-gray-900 text-white text-label font-medium hover:bg-gray-800 transition-colors"
                     >
                       Listo
                     </button>
@@ -299,14 +299,14 @@ export default function AvailabilityBar() {
           {/* Botón consultar */}
           <button
             onClick={handleConsult}
-            className="w-full lg:w-auto h-[52px] flex-shrink-0 bg-gray-900 text-white font-semibold text-sm tracking-wider uppercase px-8 rounded-lg hover:bg-gray-800 transition-all duration-300 hover:shadow-lg whitespace-nowrap sm:col-span-2 lg:col-span-1"
+            className="w-full lg:w-auto h-[52px] flex-shrink-0 bg-gray-900 text-white font-semibold text-label tracking-wider uppercase px-8 rounded-lg hover:bg-gray-800 transition-all duration-300 hover:shadow-lg whitespace-nowrap sm:col-span-2 lg:col-span-1"
           >
             Consultar
           </button>
         </div>
 
         {soldOut && typeFreeFrom ? (
-          <p className="mt-4 text-xs text-gray-500">
+          <p className="mt-4 text-label text-gray-500">
             Sin unidades libres para esas fechas · {roomType} vuelve a estar disponible desde el{' '}
             {typeFreeFrom.split('-').reverse().join('/')} · {checkoutTime}
           </p>

@@ -43,7 +43,7 @@ export default function ImageFolderPicker({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-3 text-sm text-gray-500">
+      <div className="flex items-center justify-center gap-2 py-3 text-label text-gray-500">
         <Loader2 className="w-4 h-4 animate-spin" />
         Buscando archivos en public/{source}...
       </div>
@@ -52,7 +52,7 @@ export default function ImageFolderPicker({
 
   if (items.length === 0) {
     return (
-      <p className="text-xs text-gray-400 py-1">
+      <p className="text-label text-gray-400 py-1">
         {emptyHint || `No hay archivos en public/${source}. Puedes seguir usando una URL manual.`}
       </p>
     );
@@ -78,7 +78,7 @@ export default function ImageFolderPicker({
             <div className="aspect-[4/3] bg-gray-100 flex items-center justify-center overflow-hidden">
               <MediaThumb item={item} />
             </div>
-            <span className="block px-1 py-1 text-[10px] text-gray-500 truncate bg-white">{item.name}</span>
+            <span className="block px-1 py-1 text-label text-gray-500 truncate bg-white">{item.name}</span>
             {isSelected && (
               <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-gray-900 text-white flex items-center justify-center">
                 <Check className="w-3 h-3" />
@@ -93,9 +93,9 @@ export default function ImageFolderPicker({
   return (
     <div className="space-y-3">
       <div className="flex items-baseline gap-2">
-        <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{title}</p>
-        <span className="text-[10px] text-gray-400 uppercase tracking-wider">public/{source}</span>
-        <span className="text-[10px] text-gray-400 ml-auto">{items.length}</span>
+        <p className="text-label font-medium text-gray-500 uppercase tracking-wider">{title}</p>
+        <span className="text-label text-gray-400 uppercase tracking-wider">public/{source}</span>
+        <span className="text-label text-gray-400 ml-auto">{items.length}</span>
       </div>
 
       {images.length > 0 && renderGroup(images)}
@@ -103,8 +103,8 @@ export default function ImageFolderPicker({
       {videos.length > 0 && (
         <div>
           <div className="flex items-baseline gap-2 mb-2">
-            <p className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Videos</p>
-            <span className="text-[10px] text-gray-400 ml-auto">{videos.length}</span>
+            <p className="text-label font-medium text-gray-400 uppercase tracking-wider">Videos</p>
+            <span className="text-label text-gray-400 ml-auto">{videos.length}</span>
           </div>
           {renderGroup(videos)}
         </div>

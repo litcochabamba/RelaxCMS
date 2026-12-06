@@ -40,7 +40,7 @@ function IconSelect({ value, onChange }: { value: string; onChange: (icon: strin
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 transition-colors hover:border-gray-400"
+        className="flex w-full items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-label text-gray-900 transition-colors hover:border-gray-400"
       >
         <Current className="h-4 w-4 shrink-0 text-gray-600" />
         <span className="flex-1 truncate text-left">{value}</span>
@@ -62,7 +62,7 @@ function IconSelect({ value, onChange }: { value: string; onChange: (icon: strin
                     onChange(option);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm ${
+                  className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-label ${
                     selected ? 'bg-gray-100 font-medium text-gray-900' : 'text-gray-700 hover:bg-gray-50'
                   }`}
                 >
@@ -111,7 +111,7 @@ export function RecordDialog({
   if (!open) return null;
 
   const controlClass =
-    'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10';
+    'w-full rounded-lg border border-gray-300 px-3 py-2 text-label text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10';
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-gray-900/40 p-4 sm:items-center">
@@ -122,8 +122,8 @@ export function RecordDialog({
       >
         <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">
           <div>
-            <h3 className="font-serif text-xl text-gray-900">{title}</h3>
-            <p className="mt-1 text-sm text-gray-500">{description}</p>
+            <h3 className="font-serif text-subtitle text-gray-900">{title}</h3>
+            <p className="mt-1 text-label text-gray-500">{description}</p>
           </div>
           <button
             type="button"
@@ -148,7 +148,7 @@ export function RecordDialog({
               const value = values[field.key];
               return (
                 <div key={field.key} className={field.wide ? 'sm:col-span-2' : ''}>
-                  <span className="mb-1 block text-sm font-medium text-gray-700">{field.label}</span>
+                  <span className="mb-1 block text-label font-medium text-gray-700">{field.label}</span>
                   {field.type === 'textarea' ? (
                     <textarea
                       rows={3}
@@ -221,7 +221,7 @@ export function RecordDialog({
                       ) : null}
                     </div>
                   ) : field.type === 'checkbox' ? (
-                    <label className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700">
+                    <label className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-label text-gray-700">
                       <input
                         type="checkbox"
                         checked={Boolean(value)}
@@ -240,7 +240,7 @@ export function RecordDialog({
                     />
                   )}
                   {field.hint && field.type !== 'checkbox' ? (
-                    <span className="mt-1 block text-xs text-gray-400">{field.hint}</span>
+                    <span className="mt-1 block text-label text-gray-400">{field.hint}</span>
                   ) : null}
                 </div>
               );
@@ -250,7 +250,7 @@ export function RecordDialog({
           {children ? <div className="border-t border-gray-100 pt-4">{children}</div> : null}
 
           {error ? (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+            <p className="rounded-lg bg-red-50 px-3 py-2 text-label text-red-700">{error}</p>
           ) : null}
 
           <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
@@ -258,14 +258,14 @@ export function RecordDialog({
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-50"
+              className="rounded-lg px-4 py-2 text-label font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-50"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-label font-medium text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               {submitLabel}

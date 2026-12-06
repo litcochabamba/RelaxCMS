@@ -33,7 +33,7 @@ function LoadingSpinner() {
     <div className="min-h-screen flex items-center justify-center bg-white">
       <div className="text-center">
         <div className="inline-block w-10 h-10 border-2 border-gray-200 border-t-gray-900 rounded-full animate-spin mb-4" />
-        <p className="text-sm text-gray-500">Cargando...</p>
+        <p className="text-label text-gray-500">Cargando...</p>
       </div>
     </div>
   );
@@ -144,11 +144,11 @@ export default function App() {
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#1a1a2e',
+              background: 'var(--brand-secondary)',
               color: '#fff',
               borderRadius: '12px',
               padding: '16px',
-              fontSize: '14px',
+              fontSize: 'var(--fs-label)',
             },
             success: {
               iconTheme: { primary: '#10B981', secondary: '#fff' },

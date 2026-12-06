@@ -45,7 +45,7 @@ function SlotMedia({ videoUrl, imageUrl }: { videoUrl?: string; imageUrl?: strin
   if (imageUrl) {
     return <img src={imageUrl} alt="Vista previa" className="w-full h-full object-cover" />;
   }
-  return <span className="text-[10px] text-gray-400">Sin medio</span>;
+  return <span className="text-label text-gray-400">Sin medio</span>;
 }
 
 /** Vista previa del medio que se verá en escritorio y en móvil. */
@@ -55,13 +55,13 @@ export function SlideMediaPreview({ values }: { values: HeroMediaValues }) {
   return (
     <div className="flex gap-3">
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Escritorio</p>
+        <p className="text-label uppercase tracking-wider text-gray-400 mb-1">Escritorio</p>
         <div className="relative aspect-video rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
           <SlotMedia videoUrl={values.video_url} imageUrl={values.image_url} />
         </div>
       </div>
       <div className="w-20 flex-shrink-0">
-        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-1">Móvil</p>
+        <p className="text-label uppercase tracking-wider text-gray-400 mb-1">Móvil</p>
         <div className="relative aspect-[9/16] rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
           {mobileUsesOwnMedia ? (
             <SlotMedia videoUrl={values.video_mobile_url} imageUrl={values.image_mobile_url} />
@@ -80,7 +80,7 @@ export default function HeroMediaPicker({ values, onSelect }: HeroMediaPickerPro
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-4 text-sm text-gray-500">
+      <div className="flex items-center justify-center gap-2 py-4 text-label text-gray-500">
         <Loader2 className="w-4 h-4 animate-spin" />
         Buscando archivos en public/hero...
       </div>
@@ -89,7 +89,7 @@ export default function HeroMediaPicker({ values, onSelect }: HeroMediaPickerPro
 
   if (visibleGroups.length === 0) {
     return (
-      <p className="text-xs text-gray-400 py-2">
+      <p className="text-label text-gray-400 py-2">
         No hay archivos en public/hero/images ni public/hero/videos. Puedes seguir usando una URL manual.
       </p>
     );
@@ -104,9 +104,9 @@ export default function HeroMediaPicker({ values, onSelect }: HeroMediaPickerPro
         return (
           <div key={group.field}>
             <div className="flex items-baseline gap-2 mb-2">
-              <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{group.title}</p>
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider">{group.hint}</span>
-              <span className="text-[10px] text-gray-400 ml-auto">{items.length}</span>
+              <p className="text-label font-medium text-gray-500 uppercase tracking-wider">{group.title}</p>
+              <span className="text-label text-gray-400 uppercase tracking-wider">{group.hint}</span>
+              <span className="text-label text-gray-400 ml-auto">{items.length}</span>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
@@ -132,7 +132,7 @@ export default function HeroMediaPicker({ values, onSelect }: HeroMediaPickerPro
                         </div>
                       )}
                     </div>
-                    <span className="block px-1 py-1 text-[10px] text-gray-500 truncate bg-white">{item.name}</span>
+                    <span className="block px-1 py-1 text-label text-gray-500 truncate bg-white">{item.name}</span>
                     {isSelected && (
                       <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-gray-900 text-white flex items-center justify-center">
                         <Check className="w-3 h-3" />

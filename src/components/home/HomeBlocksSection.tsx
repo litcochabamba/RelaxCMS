@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { HomeBlock, HomeBlockPlacement } from '../../types';
+import { toneColor } from '../../theme/tones';
 
 export const PLACEMENT_LABELS: Record<HomeBlockPlacement, string> = {
   showcase: 'Información',
@@ -63,8 +64,8 @@ export function parseHomeBlocks(value?: string | null): HomeBlock[] {
           text: typeof item.text === 'string' ? item.text : '',
           image_url: typeof item.image_url === 'string' ? item.image_url : '',
           height: Number.isFinite(height) ? Math.min(Math.max(height, 120), 1200) : 340,
-          bg: typeof item.bg === 'string' && item.bg ? item.bg : '#1a1a2e',
-          fg: typeof item.fg === 'string' && item.fg ? item.fg : '#ffffff',
+          bg: toneColor(typeof item.bg === 'string' && item.bg ? item.bg : '#1a1a2e'),
+          fg: toneColor(typeof item.fg === 'string' && item.fg ? item.fg : '#ffffff'),
           button_label: typeof item.button_label === 'string' ? item.button_label : '',
           button_href: typeof item.button_href === 'string' ? item.button_href : '',
           speed: Number.isFinite(speed) ? Math.min(Math.max(speed, 0), 120) : 0,
@@ -79,7 +80,7 @@ export function parseHomeBlocks(value?: string | null): HomeBlock[] {
 function BlockButton({ block }: { block: HomeBlock }) {
   if (!block.button_label.trim() || !block.button_href.trim()) return null;
   const className =
-    'inline-flex items-center justify-center rounded-lg px-7 py-3 text-sm font-semibold uppercase tracking-wider transition-opacity hover:opacity-85';
+    'inline-flex items-center justify-center rounded-lg px-7 py-3 text-label font-semibold uppercase tracking-wider transition-opacity hover:opacity-85';
   const style = { backgroundColor: block.fg, color: block.bg };
 
   if (/^https?:\/\//i.test(block.button_href)) {
@@ -113,7 +114,7 @@ function AvisoBlock({ block }: { block: HomeBlock }) {
           />
           <div
             className="absolute inset-0"
-            style={{ background: `linear-gradient(180deg, ${block.bg}99, ${block.bg}e6)` }}
+            style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${block.bg} 60%, transparent), color-mix(in srgb, ${block.bg} 90%, transparent))` }}
           />
         </>
       ) : null}
@@ -122,9 +123,9 @@ function AvisoBlock({ block }: { block: HomeBlock }) {
         className="relative mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-4 px-6 py-14 text-center"
         style={{ color: block.fg, minHeight: block.height }}
       >
-        {block.title ? <h2 className="font-serif text-3xl md:text-5xl">{block.title}</h2> : null}
+        {block.title ? <h2 className="font-serif text-title">{block.title}</h2> : null}
         {block.text ? (
-          <p className="max-w-2xl text-base leading-relaxed opacity-90 md:text-lg">{block.text}</p>
+          <p className="max-w-2xl text-body leading-relaxed opacity-90">{block.text}</p>
         ) : null}
         <BlockButton block={block} />
       </div>
@@ -139,7 +140,7 @@ function CintaBlock({ block }: { block: HomeBlock }) {
   if (block.speed <= 0) {
     return (
       <div
-        className="w-full px-6 py-3 text-center text-sm font-medium uppercase tracking-[0.18em]"
+        className="w-full px-6 py-3 text-center text-label font-medium uppercase tracking-[0.18em]"
         style={{ backgroundColor: block.bg, color: block.fg }}
       >
         {content}
@@ -157,7 +158,7 @@ function CintaBlock({ block }: { block: HomeBlock }) {
         <div
           key={copy}
           aria-hidden={copy === 1}
-          className="animate-marquee flex shrink-0 items-center gap-10 whitespace-nowrap pl-10 text-sm font-medium uppercase tracking-[0.18em]"
+          className="animate-marquee flex shrink-0 items-center gap-10 whitespace-nowrap pl-10 text-label font-medium uppercase tracking-[0.18em]"
           style={{ animationDuration: `${block.speed}s` }}
         >
           <span>{content}</span>

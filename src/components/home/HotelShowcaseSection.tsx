@@ -205,13 +205,13 @@ export default function HotelShowcaseSection({
               </svg>
             </div>
 
-            <h2 className="text-4xl lg:text-5xl xl:text-6xl font-serif text-gray-900 leading-[1.1] mb-8">
+            <h2 className="text-title font-serif text-gray-900 leading-[1.1] mb-8">
               {title}
             </h2>
 
             <div className="space-y-5">
               {description.split('\n\n').filter(Boolean).map((paragraph, i) => (
-                <p key={i} className="text-gray-500 leading-relaxed text-base lg:text-lg">
+                <p key={i} className="text-gray-500 leading-relaxed text-body">
                   {paragraph}
                 </p>
               ))}

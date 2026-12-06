@@ -149,7 +149,7 @@ export default function PromotionsSection() {
       <div className="rounded-xl border border-gray-200 bg-white p-10 text-center">
         <AlertCircle className="mx-auto mb-3 h-10 w-10 text-red-500" />
         <p className="text-gray-700">No se pudieron cargar las promociones</p>
-        <p className="mt-1 text-sm text-gray-500">{error.message}</p>
+        <p className="mt-1 text-label text-gray-500">{error.message}</p>
       </div>
     );
   }
@@ -173,7 +173,7 @@ export default function PromotionsSection() {
         <button
           type="button"
           onClick={openNew}
-          className="flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+          className="flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-label font-medium text-white transition-colors hover:bg-gray-800"
         >
           <Plus className="h-4 w-4" /> Nueva
         </button>
@@ -183,23 +183,23 @@ export default function PromotionsSection() {
         <div className="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700">Título *</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Título *</label>
               <input
                 type="text"
                 value={form.title}
                 onChange={(event) => setForm({ ...form, title: event.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
                 placeholder="Escapada de fin de semana"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Tipo</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Tipo</label>
               <select
                 value={form.type}
                 onChange={(event) =>
                   setForm({ ...form, type: event.target.value as Promotion['type'] })
                 }
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
               >
                 {PROMOTION_TYPES.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -209,27 +209,27 @@ export default function PromotionsSection() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Código</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Código</label>
               <input
                 type="text"
                 value={form.code}
                 onChange={(event) => setForm({ ...form, code: event.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
                 placeholder="RELAX10"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700">Descripción</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Descripción</label>
               <textarea
                 rows={3}
                 value={form.description}
                 onChange={(event) => setForm({ ...form, description: event.target.value })}
-                className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
                 placeholder="Qué incluye la promoción"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Descuento (%)</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Descuento (%)</label>
               <input
                 type="number"
                 min={0}
@@ -237,42 +237,42 @@ export default function PromotionsSection() {
                 step={0.5}
                 value={form.discount_percent}
                 onChange={(event) => setForm({ ...form, discount_percent: event.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
                 placeholder="15"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Monto fijo (Bs.)</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Monto fijo (Bs.)</label>
               <input
                 type="number"
                 min={0}
                 step={1}
                 value={form.discount_amount}
                 onChange={(event) => setForm({ ...form, discount_amount: event.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
                 placeholder="50"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Inicio *</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Inicio *</label>
               <input
                 type="date"
                 value={form.start_date}
                 onChange={(event) => setForm({ ...form, start_date: event.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Fin *</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Fin *</label>
               <input
                 type="date"
                 value={form.end_date}
                 onChange={(event) => setForm({ ...form, end_date: event.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700">Imagen (URL)</label>
+              <label className="mb-1 block text-label font-medium text-gray-700">Imagen (URL)</label>
               <div className="flex flex-wrap items-center gap-2">
                 <ImageUploadButton
                   label="Subir desde mi equipo"
@@ -280,13 +280,13 @@ export default function PromotionsSection() {
                   successMessage=""
                   onUploaded={(url) => setForm({ ...form, image_url: url })}
                 />
-                <span className="text-xs text-gray-400">o pegá una URL</span>
+                <span className="text-label text-gray-400">o pegá una URL</span>
               </div>
               <input
                 type="url"
                 value={form.image_url}
                 onChange={(event) => setForm({ ...form, image_url: event.target.value })}
-                className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gray-900 focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-2.5 text-label focus:border-gray-900 focus:outline-none"
                 placeholder="https://..."
               />
               {form.image_url ? (
@@ -299,7 +299,7 @@ export default function PromotionsSection() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-label text-gray-700">
             <input
               type="checkbox"
               checked={form.active}
@@ -309,14 +309,14 @@ export default function PromotionsSection() {
             Visible en la web
           </label>
 
-          {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+          {formError ? <p className="text-label text-red-600">{formError}</p> : null}
 
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => void handleSave()}
               disabled={createPromotion.isPending || updatePromotion.isPending}
-              className="flex items-center gap-2 rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg bg-gray-900 px-5 py-2.5 text-label font-medium text-white hover:bg-gray-800 disabled:opacity-50"
             >
               {createPromotion.isPending || updatePromotion.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -328,7 +328,7 @@ export default function PromotionsSection() {
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="rounded-lg bg-gray-100 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200"
+              className="rounded-lg bg-gray-100 px-5 py-2.5 text-label font-medium text-gray-700 hover:bg-gray-200"
             >
               Cancelar
             </button>
@@ -339,12 +339,12 @@ export default function PromotionsSection() {
       {list.length === 0 ? (
         <div className="rounded-xl border border-gray-200 bg-white p-12 text-center">
           <Tag className="mx-auto mb-3 h-10 w-10 text-gray-300" />
-          <p className="text-lg text-gray-900">No hay promociones registradas</p>
-          <p className="mt-1 text-sm text-gray-500">Creá la primera para que aparezca en /promociones.</p>
+          <p className="text-body text-gray-900">No hay promociones registradas</p>
+          <p className="mt-1 text-label text-gray-500">Creá la primera para que aparezca en /promociones.</p>
           <button
             type="button"
             onClick={() => openNew()}
-            className="mt-5 rounded-lg bg-gray-900 px-6 py-3 text-sm font-medium text-white hover:bg-gray-800"
+            className="mt-5 rounded-lg bg-gray-900 px-6 py-3 text-label font-medium text-white hover:bg-gray-800"
           >
             Crear promoción
           </button>
@@ -371,7 +371,7 @@ export default function PromotionsSection() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-gray-900">{promotion.title}</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-label text-gray-500">
                   {formatReservationDate(promotion.start_date)} →{' '}
                   {formatReservationDate(promotion.end_date)}
                   {promotion.discount_percent ? ` · ${promotion.discount_percent}%` : ''}
@@ -380,7 +380,7 @@ export default function PromotionsSection() {
                 </p>
               </div>
               <span
-                className={`rounded-full px-2 py-1 text-[11px] ${
+                className={`rounded-full px-2 py-1 text-label ${
                   promotion.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'
                 }`}
               >

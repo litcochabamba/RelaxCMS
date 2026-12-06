@@ -171,8 +171,8 @@ export default function PmsImportDialog({
       <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-4">
           <div>
-            <h3 className="font-serif text-xl text-gray-900">Importar desde RelaxPMS</h3>
-            <p className="mt-1 text-sm text-gray-500">
+            <h3 className="font-serif text-subtitle text-gray-900">Importar desde RelaxPMS</h3>
+            <p className="mt-1 text-label text-gray-500">
               Trae los tipos y habitaciones creados en el PMS. No borra nada y conserva fotos, precios,
               descripciones y servicios del CMS.
             </p>
@@ -189,23 +189,23 @@ export default function PmsImportDialog({
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {loading ? (
-            <div className="flex items-center justify-center py-10 text-sm text-gray-500">
+            <div className="flex items-center justify-center py-10 text-label text-gray-500">
               <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Consultando el PMS...
             </div>
           ) : error ? (
             <div className="rounded-xl border border-red-100 bg-red-50 p-4">
-              <p className="whitespace-pre-wrap break-words text-sm text-red-700">{error}</p>
+              <p className="whitespace-pre-wrap break-words text-label text-red-700">{error}</p>
               <button
                 type="button"
                 onClick={() => void load()}
-                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
+                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-label text-red-700 hover:bg-red-50"
               >
                 <RefreshCw className="h-4 w-4" /> Reintentar
               </button>
             </div>
           ) : preview ? (
             <div className="space-y-5">
-              <p className="text-xs uppercase tracking-wider text-gray-400">
+              <p className="text-label uppercase tracking-wider text-gray-400">
                 El PMS tiene {preview.pms.types} tipos y {preview.pms.rooms} habitaciones
                 {preview.pms.types_without_rooms
                   ? ` · ${preview.pms.types_without_rooms} sin habitaciones`
@@ -213,29 +213,29 @@ export default function PmsImportDialog({
               </p>
 
               {preview.pms.types_without_rooms ? (
-                <p className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs leading-relaxed text-gray-600">
+                <p className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-label leading-relaxed text-gray-600">
                   Los tipos sin habitaciones se importan igual, pero no se publican en la galería
                   hasta que el PMS les asigne al menos una unidad.
                 </p>
               ) : null}
 
               {nothingToDo ? (
-                <div className="rounded-xl border border-green-100 bg-green-50 p-4 text-sm text-green-800">
+                <div className="rounded-xl border border-green-100 bg-green-50 p-4 text-label text-green-800">
                   Todo al día: no hay tipos ni habitaciones nuevas para importar.
                 </div>
               ) : (
                 <div className="space-y-4">
                   {structuralChanges === 0 ? (
-                    <p className="text-xs text-gray-500">
+                    <p className="text-label text-gray-500">
                       No hay altas ni cambios de unidades. Solo quedan nombres de tipos distintos.
                     </p>
                   ) : null}
                   {newTypes.length > 0 ? (
                     <div className="rounded-xl border border-gray-200 p-4">
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-label font-medium text-gray-900">
                         {newTypes.length} tipo(s) nuevo(s)
                       </p>
-                      <ul className="mt-2 space-y-1 text-xs text-gray-600">
+                      <ul className="mt-2 space-y-1 text-label text-gray-600">
                         {newTypes.slice(0, 8).map((type) => (
                           <li key={type.pms_id}>
                             {type.name}{' '}
@@ -254,10 +254,10 @@ export default function PmsImportDialog({
 
                   {newUnits.length > 0 ? (
                     <div className="rounded-xl border border-gray-200 p-4">
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-label font-medium text-gray-900">
                         {newUnits.length} unidad(es) nueva(s)
                       </p>
-                      <p className="mt-1 text-xs text-gray-600">
+                      <p className="mt-1 text-label text-gray-600">
                         {newUnits.slice(0, 10).map((unit) =>
                           `${unit.name} (${unit.type_name})${unit.active === false ? ' · deshabilitada' : ''}`
                         ).join(', ')}
@@ -268,14 +268,14 @@ export default function PmsImportDialog({
 
                   {unusableUnits.length > 0 ? (
                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                      <p className="text-sm font-medium text-amber-900">
+                      <p className="text-label font-medium text-amber-900">
                         {unusableUnits.length} unidad(es) quedarán deshabilitadas
                       </p>
-                      <p className="mt-1 text-xs text-amber-800">
+                      <p className="mt-1 text-label text-amber-800">
                         Están en mantenimiento o fuera de servicio en RelaxPMS. No se publican en la galería;
                         podés volver a habilitarlas desde el inventario.
                       </p>
-                      <ul className="mt-2 space-y-1 text-xs text-amber-900">
+                      <ul className="mt-2 space-y-1 text-label text-amber-900">
                         {unusableUnits.slice(0, 8).map((unit) => (
                           <li key={`${unit.pms_id}-${unit.is_new ? 'new' : 'existing'}`}>
                             {unit.name} ({unit.type_name}){' '}
@@ -291,13 +291,13 @@ export default function PmsImportDialog({
 
                   {enabledUnits.length > 0 ? (
                     <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                      <p className="text-sm font-medium text-emerald-900">
+                      <p className="text-label font-medium text-emerald-900">
                         {enabledUnits.length} unidad(es) vuelven a publicarse
                       </p>
-                      <p className="mt-1 text-xs text-emerald-800">
+                      <p className="mt-1 text-label text-emerald-800">
                         El PMS ya las reporta utilizables: salieron de mantenimiento o fuera de servicio.
                       </p>
-                      <ul className="mt-2 space-y-1 text-xs text-emerald-900">
+                      <ul className="mt-2 space-y-1 text-label text-emerald-900">
                         {enabledUnits.slice(0, 8).map((unit) => (
                           <li key={unit.pms_id}>
                             {unit.name} ({unit.type_name})
@@ -312,10 +312,10 @@ export default function PmsImportDialog({
 
                   {updatedUnits.length > 0 ? (
                     <div className="rounded-xl border border-gray-200 p-4">
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-label font-medium text-gray-900">
                         {updatedUnits.length} unidad(es) con cambios
                       </p>
-                      <p className="mt-1 text-xs text-gray-600">
+                      <p className="mt-1 text-label text-gray-600">
                         Se actualizan {[...new Set(updatedUnits.flatMap((unit) => unit.changes))].join(', ')}.
                         Los nombres de tipo no se tocan salvo que lo pidas abajo.
                       </p>
@@ -330,8 +330,8 @@ export default function PmsImportDialog({
                         onChange={(event) => setOverwriteNames(event.target.checked)}
                         className="mt-0.5 h-4 w-4 accent-gray-900"
                       />
-                      <span className="text-xs leading-relaxed text-amber-900">
-                        <span className="block text-sm font-medium">
+                      <span className="text-label leading-relaxed text-amber-900">
+                        <span className="block text-label font-medium">
                           Actualizar también los nombres de los {renames.length} tipos existentes
                         </span>
                         El PMS usa abreviaturas («MATR. VIP») y el CMS nombres para el huésped. Si no lo
@@ -343,13 +343,13 @@ export default function PmsImportDialog({
               )}
 
               {skipped.length > 0 ? (
-                <p className="text-xs text-amber-700">
+                <p className="text-label text-amber-700">
                   {skipped.length} unidad(es) no se pueden importar: {skipped[0].reason}.
                 </p>
               ) : null}
 
               {missingTypes.length + missingUnits.length > 0 ? (
-                <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-500">
+                <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-label text-gray-500">
                   Solo en el CMS (no se tocan): {missingTypes.length} tipo(s) y {missingUnits.length}{' '}
                   unidad(es) que ya no están en el PMS.
                 </p>
@@ -362,7 +362,7 @@ export default function PmsImportDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100"
+            className="rounded-lg px-4 py-2 text-label font-medium text-gray-600 hover:bg-gray-100"
           >
             Cancelar
           </button>
@@ -370,7 +370,7 @@ export default function PmsImportDialog({
             type="button"
             onClick={() => void apply()}
             disabled={loading || !!error || !preview || !canApply || applying}
-            className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-label font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             Aplicar cambios

@@ -75,7 +75,7 @@ function ServiceCard({ name, description, icon, imageUrl, delay, isVisible }: Se
       initial={{ opacity: 0, y: 20 }}
       animate={isVisible ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay }}
-      className="group relative rounded-2xl border border-gray-200/80 bg-white px-6 pb-6 pt-9 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.45)]"
+      className="group relative rounded-2xl border border-gray-200/80 bg-white px-6 pb-6 pt-9 shadow-[0_2px_10px_rgb(var(--gray-900)/0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_20px_40px_-24px_rgb(var(--gray-900)/0.45)]"
     >
       <span className="absolute -top-5 left-6 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gray-900 text-white shadow-lg shadow-gray-900/25 ring-4 ring-white transition-colors duration-300 group-hover:bg-gray-700">
         <Icon className="h-5 w-5" strokeWidth={1.6} />
@@ -90,9 +90,9 @@ function ServiceCard({ name, description, icon, imageUrl, delay, isVisible }: Se
           />
         </div>
       ) : null}
-      <h4 className="mb-1.5 text-base font-semibold leading-snug text-gray-900">{name}</h4>
+      <h4 className="mb-1.5 text-body font-semibold leading-snug text-gray-900">{name}</h4>
       {description ? (
-        <p className="text-sm leading-relaxed text-gray-500">{description}</p>
+        <p className="text-label leading-relaxed text-gray-500">{description}</p>
       ) : null}
     </motion.div>
   );
@@ -146,10 +146,10 @@ export default function ServicesSection() {
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl md:text-5xl font-serif text-gray-900 mb-6">
+          <h2 className="text-title font-serif text-gray-900 mb-6">
             {getConfigValue(configs, 'services_title', DEFAULT_TITLE)}
           </h2>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+          <p className="text-gray-600 text-body max-w-2xl mx-auto">
             {getConfigValue(configs, 'services_description', DEFAULT_DESCRIPTION)}
           </p>
         </motion.div>
@@ -186,9 +186,9 @@ export default function ServicesSection() {
                   transition={{ duration: 0.6, delay: groupIndex * 0.1 }}
                   className="mb-8 flex items-center gap-4"
                 >
-                  <h3 className="text-xl font-semibold tracking-tight text-gray-900">{group.category}</h3>
+                  <h3 className="text-subtitle font-semibold tracking-tight text-gray-900">{group.category}</h3>
                   <span className="h-px flex-1 bg-gray-200" />
-                  <span className="text-[11px] uppercase tracking-[0.25em] text-gray-400">
+                  <span className="text-label uppercase tracking-[0.25em] text-gray-400">
                     {items.length} {items.length === 1 ? 'detalle' : 'detalles'}
                   </span>
                 </motion.div>

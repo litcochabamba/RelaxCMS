@@ -135,7 +135,7 @@ export default function RoomsSection() {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-10 text-center">
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-        <p className="text-sm text-gray-600">{error.message}</p>
+        <p className="text-label text-gray-600">{error.message}</p>
       </div>
     );
   }
@@ -143,7 +143,7 @@ export default function RoomsSection() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="rounded-full bg-white border border-gray-300 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-gray-500">
+        <span className="rounded-full bg-white border border-gray-300 px-3 py-1 text-label font-medium uppercase tracking-[0.15em] text-gray-500">
           {types.length} tipos · {totalUnits} unidades · {totalRooms} habitaciones ·{' '}
           {totalDepartments} departamentos
         </span>
@@ -154,7 +154,7 @@ export default function RoomsSection() {
                 type="button"
                 onClick={cancelEditingPrices}
                 disabled={savingPrices}
-                className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-label font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
               >
                 <X className="h-4 w-4" /> Cancelar
               </button>
@@ -162,7 +162,7 @@ export default function RoomsSection() {
                 type="button"
                 onClick={() => void savePrices()}
                 disabled={savingPrices}
-                className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-3 py-2 text-label font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
               >
                 {savingPrices ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                 Guardar precios
@@ -173,7 +173,7 @@ export default function RoomsSection() {
               type="button"
               onClick={startEditingPrices}
               disabled={types.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-label font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
             >
               <Edit className="h-4 w-4" /> Editar precios
             </button>
@@ -182,7 +182,7 @@ export default function RoomsSection() {
             type="button"
             onClick={() => setImportOpen(true)}
             disabled={!hotelId || editingPrices}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-label font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
           >
             <RefreshCw className="h-4 w-4" /> Importar desde RelaxPMS
           </button>
@@ -192,7 +192,7 @@ export default function RoomsSection() {
       {rows.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
           <Building2 className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-          <p className="text-sm text-gray-500">Todavía no hay unidades registradas.</p>
+          <p className="text-label text-gray-500">Todavía no hay unidades registradas.</p>
         </div>
       ) : (
         rows.map(({ group, types: groupTypes }) => {
@@ -200,8 +200,8 @@ export default function RoomsSection() {
           return (
             <div key={group.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
-                <h3 className="font-serif text-lg text-gray-900">{group.label}</h3>
-                <span className="text-xs text-gray-400">
+                <h3 className="font-serif text-subtitle text-gray-900">{group.label}</h3>
+                <span className="text-label text-gray-400">
                   {groupTypes.length} tipos · {groupUnits} unidades
                 </span>
               </div>
@@ -210,7 +210,7 @@ export default function RoomsSection() {
                   <thead>
                     <tr className="border-b border-gray-100">
                       {['Tipo', 'Unidades', 'Capacidad', 'Precio'].map((label) => (
-                        <th key={label} className="text-left px-6 py-3 text-sm font-medium text-gray-500">
+                        <th key={label} className="text-left px-6 py-3 text-label font-medium text-gray-500">
                           {label}
                         </th>
                       ))}
@@ -239,26 +239,26 @@ export default function RoomsSection() {
                                 </div>
                               )}
                               <div className="min-w-0">
-                                <p className="text-sm font-medium text-gray-900">{type.name}</p>
+                                <p className="text-label font-medium text-gray-900">{type.name}</p>
                                 <ImageUploadButton
                                   label="Cambiar foto"
                                   folder="relaxweb/tipos"
                                   successMessage=""
                                   disabled={imageSavingId === type.id}
-                                  className="mt-1 !px-2 !py-1 !text-[10px]"
+                                  className="mt-1 !px-2 !py-1 !text-label"
                                   onUploaded={(url) => void saveTypeImage(type, url)}
                                 />
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-3 text-sm text-gray-700">
+                          <td className="px-6 py-3 text-label text-gray-700">
                             <span className="block">{countByType.get(type.id) || 0}</span>
                             {(countByType.get(type.id) || 0) === 0 ? (
-                              <span className="block text-[11px] text-amber-700">sin habitaciones</span>
+                              <span className="block text-label text-amber-700">sin habitaciones</span>
                             ) : null}
                           </td>
-                          <td className="px-6 py-3 text-sm text-gray-700">{capacity}</td>
-                          <td className="px-6 py-3 text-sm text-gray-700">
+                          <td className="px-6 py-3 text-label text-gray-700">{capacity}</td>
+                          <td className="px-6 py-3 text-label text-gray-700">
                             {editingPrices ? (
                               <label className="flex items-center gap-2">
                                 <span className="text-gray-400">Bs.</span>
@@ -278,7 +278,7 @@ export default function RoomsSection() {
                                   disabled={savingPrices}
                                   placeholder="Consultar"
                                   aria-label={`Precio de ${type.name}`}
-                                  className="w-28 rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-gray-900 focus:outline-none disabled:opacity-60"
+                                  className="w-28 rounded-lg border border-gray-300 px-3 py-1.5 text-label focus:border-gray-900 focus:outline-none disabled:opacity-60"
                                 />
                               </label>
                             ) : type.price ? (

@@ -52,7 +52,7 @@ export default function CommentsSection() {
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl md:text-5xl font-serif text-gray-900 mb-6">
+          <h2 className="text-title font-serif text-gray-900 mb-6">
             {getConfigValue(configs, 'comments_title', 'Lo que dicen nuestros huéspedes')}
           </h2>
         </motion.div>
@@ -82,12 +82,12 @@ export default function CommentsSection() {
               </div>
               <p className="text-gray-600 leading-relaxed mb-6">{comment.content}</p>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-white text-sm font-bold">
+                <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-white text-label font-bold">
                   {comment.name.charAt(0)}
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900 text-sm">{comment.name}</p>
-                  <p className="text-gray-400 text-xs">{new Date(comment.created_at).toLocaleDateString('es-BO', { year: 'numeric', month: 'long' })}</p>
+                  <p className="font-semibold text-gray-900 text-label">{comment.name}</p>
+                  <p className="text-gray-400 text-label">{new Date(comment.created_at).toLocaleDateString('es-BO', { year: 'numeric', month: 'long' })}</p>
                 </div>
               </div>
             </motion.div>
@@ -102,20 +102,20 @@ export default function CommentsSection() {
           className="max-w-2xl mx-auto"
         >
           <div className="bg-gray-50 rounded-2xl p-8 lg:p-10 border border-gray-100">
-            <h3 className="text-2xl font-serif text-gray-900 mb-6 text-center">Deja tu comentario</h3>
+            <h3 className="text-subtitle font-serif text-gray-900 mb-6 text-center">Deja tu comentario</h3>
             {submitted ? (
               <div className="text-center py-8">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                 </div>
                 <p className="text-gray-600">¡Gracias! Tu comentario será revisado antes de publicarse.</p>
-                <button onClick={() => setSubmitted(false)} className="mt-4 text-sm text-gray-900 underline">Enviar otro comentario</button>
+                <button onClick={() => setSubmitted(false)} className="mt-4 text-label text-gray-900 underline">Enviar otro comentario</button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nombre *</label>
+                    <label className="block text-label font-medium text-gray-700 mb-2">Nombre *</label>
                     <input
                       type="text"
                       required
@@ -126,7 +126,7 @@ export default function CommentsSection() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Correo *</label>
+                    <label className="block text-label font-medium text-gray-700 mb-2">Correo *</label>
                     <input
                       type="email"
                       required
@@ -138,7 +138,7 @@ export default function CommentsSection() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Comentario *</label>
+                  <label className="block text-label font-medium text-gray-700 mb-2">Comentario *</label>
                   <textarea
                     rows={4}
                     required
@@ -150,7 +150,7 @@ export default function CommentsSection() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-4 bg-gray-900 text-white font-semibold text-sm tracking-wider uppercase hover:bg-gray-800 transition-all duration-300 rounded-lg"
+                  className="w-full py-4 bg-gray-900 text-white font-semibold text-label tracking-wider uppercase hover:bg-gray-800 transition-all duration-300 rounded-lg"
                 >
                   Enviar Comentario
                 </button>

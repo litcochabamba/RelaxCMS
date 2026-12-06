@@ -135,62 +135,62 @@ export default function ClientsSection() {
       />
       {showForm && (
         <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-3">
-          <h3 className="text-lg font-serif text-gray-900">Nuevo cliente</h3>
+          <h3 className="text-subtitle font-serif text-gray-900">Nuevo cliente</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
               placeholder="Nombre completo"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="text"
               value={form.username}
               onChange={(event) => setForm({ ...form, username: event.target.value })}
               placeholder="Nombre de usuario"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="email"
               value={form.email}
               onChange={(event) => setForm({ ...form, email: event.target.value })}
               placeholder="Correo (opcional)"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="tel"
               value={form.phone}
               onChange={(event) => setForm({ ...form, phone: event.target.value })}
               placeholder="Teléfono (opcional)"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <input
               type="password"
               value={form.password}
               onChange={(event) => setForm({ ...form, password: event.target.value })}
               placeholder="Contraseña"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
             />
           </div>
-          <p className="text-xs text-gray-400">
+          <p className="text-label text-gray-400">
             El cliente entra por el mismo login del sitio; no se le pide captcha al crearlo desde acá. Si
             cargás un correo, recibe ahí su usuario y contraseña.
           </p>
-          {formError && <p className="text-sm text-red-600">{formError}</p>}
+          {formError && <p className="text-label text-red-600">{formError}</p>}
           <div className="flex gap-2">
             <button
               type="button"
               onClick={handleCreate}
               disabled={saving}
-              className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+              className="px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
             >
               {saving ? 'Creando...' : 'Crear cliente'}
             </button>
             <button
               type="button"
               onClick={() => { setShowForm(false); setFormError(null); }}
-              className="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-4 py-2 bg-gray-100 text-gray-700 text-label font-medium rounded-lg hover:bg-gray-200 transition-colors"
             >
               Cancelar
             </button>
@@ -199,14 +199,14 @@ export default function ClientsSection() {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor="clients-country-filter" className="text-sm text-gray-500">
+        <label htmlFor="clients-country-filter" className="text-label text-gray-500">
           País
         </label>
         <select
           id="clients-country-filter"
           value={countryFilter}
           onChange={(event) => setCountryFilter(event.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
+          className="px-3 py-2 border border-gray-300 rounded-lg text-label text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
         >
           <option value="">Todos los países</option>
           {countryOptions.map((country) => (
@@ -217,7 +217,7 @@ export default function ClientsSection() {
           {hasClientsWithoutCountry && <option value={NO_COUNTRY}>Sin país</option>}
         </select>
         {countryFilter && (
-          <span className="text-xs text-gray-400">
+          <span className="text-label text-gray-400">
             Mostrando {visibleClients.length} de {clients.length}
           </span>
         )}
@@ -250,7 +250,7 @@ export default function ClientsSection() {
             key: 'active',
             label: 'Estado',
             render: (item: any) => (
-              <span className={`px-2 py-1 rounded-full text-xs ${item.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+              <span className={`px-2 py-1 rounded-full text-label ${item.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
                 {item.active ? 'Activo' : 'Inactivo'}
               </span>
             ),

@@ -239,7 +239,7 @@ export default function ServicesSection() {
         <div className="flex items-center justify-end">
           <button
             onClick={() => openNew()}
-            className="flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+            className="flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-label font-medium text-white transition-colors hover:bg-gray-800"
           >
             <Plus className="w-4 h-4" />
             Nuevo
@@ -257,19 +257,19 @@ export default function ServicesSection() {
           <div className="rounded-xl border border-gray-200 bg-white p-8">
             <div className="py-12 text-center">
               <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
-              <h3 className="mb-2 text-lg font-medium text-gray-900">Error al cargar servicios</h3>
-              <p className="text-sm text-gray-500">{error.message}</p>
+              <h3 className="mb-2 text-body font-medium text-gray-900">Error al cargar servicios</h3>
+              <p className="text-label text-gray-500">{error.message}</p>
             </div>
           </div>
         ) : displayGroups.length === 0 ? (
           <div className="rounded-xl border border-gray-200 bg-white p-12 text-center">
-            <h3 className="mb-2 text-lg font-medium text-gray-900">No hay servicios registrados</h3>
-            <p className="mb-6 text-sm text-gray-500">
+            <h3 className="mb-2 text-body font-medium text-gray-900">No hay servicios registrados</h3>
+            <p className="mb-6 text-label text-gray-500">
               Creá la primera servicio para mostrarla en la portada.
             </p>
             <button
               onClick={() => openNew()}
-              className="rounded-lg bg-gray-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
+              className="rounded-lg bg-gray-900 px-6 py-3 text-label font-semibold text-white transition-colors hover:bg-gray-800"
             >
               Crear servicio
             </button>
@@ -280,10 +280,10 @@ export default function ServicesSection() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-100">
-                    <th className="px-6 py-4 text-left text-sm font-medium text-gray-500">Nombre</th>
-                    <th className="px-6 py-4 text-left text-sm font-medium text-gray-500">Icono</th>
-                    <th className="px-6 py-4 text-left text-sm font-medium text-gray-500">Estado</th>
-                    <th className="px-6 py-4 text-center text-sm font-medium text-gray-500">
+                    <th className="px-6 py-4 text-left text-label font-medium text-gray-500">Nombre</th>
+                    <th className="px-6 py-4 text-left text-label font-medium text-gray-500">Icono</th>
+                    <th className="px-6 py-4 text-left text-label font-medium text-gray-500">Estado</th>
+                    <th className="px-6 py-4 text-center text-label font-medium text-gray-500">
                       Acciones
                     </th>
                   </tr>
@@ -314,23 +314,23 @@ export default function ServicesSection() {
                                 />
                               </button>
                               <span
-                                className={`text-sm font-medium ${
+                                className={`text-label font-medium ${
                                   group.visible ? 'text-gray-900' : 'text-gray-400'
                                 }`}
                               >
                                 {group.category}
                               </span>
-                              <span className="text-xs text-gray-400">
+                              <span className="text-label text-gray-400">
                                 {groupItems.length}{' '}
                                 {groupItems.length === 1 ? 'servicio' : 'servicios'}
                               </span>
                               {group.configured && !group.visible ? (
-                                <span className="rounded-full bg-gray-200/70 px-2 py-0.5 text-[10px] font-medium text-gray-600">
+                                <span className="rounded-full bg-gray-200/70 px-2 py-0.5 text-label font-medium text-gray-600">
                                   Oculto en la portada
                                 </span>
                               ) : null}
                               {group.configured ? null : (
-                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-label font-medium text-amber-800">
                                   Sin configurar
                                 </span>
                               )}
@@ -392,7 +392,7 @@ export default function ServicesSection() {
                                   onClick={() => addGroup(group.category)}
                                   disabled={upsertConfig.isPending}
                                   title="Agregar esta categoría a los grupos"
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-label font-medium text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
                                 >
                                   <Plus className="h-3 w-3" />
                                   Agregar a grupos
@@ -404,7 +404,7 @@ export default function ServicesSection() {
 
                         {collapsed ? null : groupItems.length === 0 ? (
                           <tr className="border-b border-gray-50">
-                            <td colSpan={4} className="px-12 py-3 text-xs text-gray-400">
+                            <td colSpan={4} className="px-12 py-3 text-label text-gray-400">
                               Todavía no tiene servicios. Asignale esta categoría a un servicio
                               para que aparezca en la portada.
                             </td>
@@ -417,8 +417,8 @@ export default function ServicesSection() {
                                 key={item.id}
                                 className="border-b border-gray-50 transition-colors hover:bg-gray-50"
                               >
-                                <td className="px-6 py-4 text-sm text-gray-900">{item.name}</td>
-                                <td className="px-6 py-4 text-sm text-gray-500">
+                                <td className="px-6 py-4 text-label text-gray-900">{item.name}</td>
+                                <td className="px-6 py-4 text-label text-gray-500">
                                   <span className="inline-flex items-center gap-2">
                                     <ServiceIcon className="h-4 w-4 text-gray-400" />
                                     {item.icon}
@@ -426,7 +426,7 @@ export default function ServicesSection() {
                                 </td>
                                 <td className="px-6 py-4">
                                   <span
-                                    className={`rounded-full px-2 py-1 text-xs ${
+                                    className={`rounded-full px-2 py-1 text-label ${
                                       item.active
                                         ? 'bg-green-100 text-green-800'
                                         : 'bg-gray-100 text-gray-800'
@@ -443,7 +443,7 @@ export default function ServicesSection() {
                                       onClick={() => setServiceToDelete(item)}
                                       disabled={deleteService.isPending}
                                       title="Eliminar"
-                                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-label font-medium text-gray-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                       Eliminar
@@ -473,19 +473,19 @@ export default function ServicesSection() {
                     }
                   }}
                   placeholder="Nuevo grupo (por ejemplo, Servicios)"
-                  className="min-w-[200px] flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                  className="min-w-[200px] flex-1 rounded-lg border border-gray-300 px-3 py-2 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                 />
                 <button
                   type="button"
                   onClick={() => addGroup()}
                   disabled={!newGroup.trim() || upsertConfig.isPending}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-label font-medium text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" />
                   Agregar grupo
                 </button>
               </div>
-              <p className="w-full text-xs text-gray-400">
+              <p className="w-full text-label text-gray-400">
                 El orden de los grupos es el que se ve en la portada. Un grupo se muestra solo si
                 tiene servicios activos asignados.
               </p>

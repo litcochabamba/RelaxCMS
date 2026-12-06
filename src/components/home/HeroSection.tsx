@@ -175,7 +175,7 @@ export default function HeroSection({ slides: propSlides }: HeroSectionProps) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.8 }}
-                className="text-5xl md:text-7xl lg:text-8xl font-serif text-white font-light leading-[1.1] mb-6"
+                className="text-hero font-serif text-white font-light leading-[1.1] mb-6"
               >
                 {slide.title}
               </motion.h1>
@@ -183,7 +183,7 @@ export default function HeroSection({ slides: propSlides }: HeroSectionProps) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6, duration: 0.8 }}
-                className="text-white/70 text-lg leading-relaxed mb-10 max-w-xl"
+                className="text-white/70 text-body leading-relaxed mb-10 max-w-xl"
               >
                 {slide.description}
               </motion.p>
@@ -194,7 +194,7 @@ export default function HeroSection({ slides: propSlides }: HeroSectionProps) {
               >
                 <a
                   href="#reservar"
-                  className="inline-block px-8 py-4 bg-white text-gray-900 font-semibold text-sm tracking-wider uppercase hover:bg-white/90 transition-all duration-300 hover:shadow-lg hover:shadow-white/20"
+                  className="inline-block px-8 py-4 bg-white text-gray-900 font-semibold text-label tracking-wider uppercase hover:bg-white/90 transition-all duration-300 hover:shadow-lg hover:shadow-white/20"
                 >
                   {slide.button_text}
                 </a>

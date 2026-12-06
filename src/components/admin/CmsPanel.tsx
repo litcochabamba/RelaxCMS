@@ -141,12 +141,12 @@ function SlideMediaField({
   const isVideo = accept === 'video/*';
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <label className="block text-label font-medium text-gray-700 mb-1">{label}</label>
       <input
         type="url"
         value={value || ''}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
         placeholder="https://..."
       />
       <div className="mt-1">
@@ -690,8 +690,8 @@ export default function CmsPanel() {
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-gray-100">
                 <div>
-                  <h2 className="text-lg font-serif text-gray-900">Panel CMS</h2>
-                  <p className="text-xs text-gray-500 mt-1">Edita el contenido del sitio</p>
+                  <h2 className="text-subtitle font-serif text-gray-900">Panel CMS</h2>
+                  <p className="text-label text-gray-500 mt-1">Edita el contenido del sitio</p>
                 </div>
                 <button
                   onClick={toggle}
@@ -707,14 +707,14 @@ export default function CmsPanel() {
                 {!activeSection ? (
                   <div className="p-6 space-y-3">
                     <div className="mb-4">
-                      <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Secciones</p>
-                      <p className="text-xs text-gray-400 mt-1">Página: {PAGE_LABELS[currentPage]}</p>
+                      <p className="text-label font-medium text-gray-500 uppercase tracking-wider">Secciones</p>
+                      <p className="text-label text-gray-400 mt-1">Página: {PAGE_LABELS[currentPage]}</p>
                     </div>
 
                     {pageSections.map(renderSectionButton)}
 
                     {pageSections.length === 0 && (
-                      <p className="rounded-xl border border-dashed border-gray-200 p-4 text-xs leading-relaxed text-gray-500">
+                      <p className="rounded-xl border border-dashed border-gray-200 p-4 text-label leading-relaxed text-gray-500">
                         Esta página no tiene secciones editables. Los avisos y cintas se editan desde
                         Inicio.
                       </p>
@@ -722,7 +722,7 @@ export default function CmsPanel() {
 
                     {globalSections.length > 0 && (
                       <>
-                        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider pt-4">
+                        <p className="text-label font-medium text-gray-400 uppercase tracking-wider pt-4">
                           Ajustes generales
                         </p>
                         {globalSections.map(renderSectionButton)}
@@ -733,13 +733,13 @@ export default function CmsPanel() {
                   <div className="p-6">
                     <button
                       onClick={() => setActiveSection(null)}
-                      className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 transition-colors mb-6"
+                      className="flex items-center gap-2 text-label text-gray-500 hover:text-gray-900 transition-colors mb-6"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                       Volver
                     </button>
 
-                    <h3 className="text-xl font-serif text-gray-900 mb-6">
+                    <h3 className="text-subtitle font-serif text-gray-900 mb-6">
                       Editar {sections.find(s => s.id === activeSection)?.label}
                     </h3>
 
@@ -752,7 +752,7 @@ export default function CmsPanel() {
                           { key: 'accent_color', label: 'Color de Acento', default: '#D4AF37' },
                         ].map(({ key, label, default: def }) => (
                           <div key={key}>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+                            <label className="block text-label font-medium text-gray-700 mb-2">{label}</label>
                             <div className="flex gap-3">
                               <input
                                 type="color"
@@ -772,7 +772,7 @@ export default function CmsPanel() {
 
                         {/* Muestra cómo quedan los colores en navbar y footer */}
                         <div className="rounded-xl border border-gray-200 p-3">
-                          <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+                          <p className="mb-2 text-label font-medium uppercase tracking-wider text-gray-500">
                             Vista previa
                           </p>
                           <div
@@ -780,7 +780,7 @@ export default function CmsPanel() {
                             style={{ backgroundColor: editingHotel.secondary_color || '#1a1a2e' }}
                           >
                             <span
-                              className="flex h-6 items-center rounded px-2 text-[10px] font-semibold uppercase tracking-wider text-white"
+                              className="flex h-6 items-center rounded px-2 text-label font-semibold uppercase tracking-wider text-white"
                               style={{ backgroundColor: editingHotel.primary_color || '#8B0000' }}
                             >
                               CMS
@@ -790,7 +790,7 @@ export default function CmsPanel() {
                               style={{ backgroundColor: editingHotel.accent_color || '#D4AF37' }}
                             />
                           </div>
-                          <p className="mt-2 text-[11px] text-gray-400">
+                          <p className="mt-2 text-label text-gray-400">
                             El secundario pinta el navbar y el footer, el primario la franja y los botones, y el
                             acento los enlaces activos y los íconos sociales. Se aplica al guardar.
                           </p>
@@ -802,7 +802,7 @@ export default function CmsPanel() {
                     {activeSection === 'settings' && (
                       <div className="space-y-5">
                         <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">
+                          <p className="mb-2 text-label font-medium uppercase tracking-wider text-gray-500">
                             Logo
                           </p>
                           <div className="flex items-center gap-3">
@@ -814,14 +814,14 @@ export default function CmsPanel() {
                                   className="max-h-14 w-auto max-w-[112px] object-contain"
                                 />
                               ) : (
-                                <span className="px-2 text-center text-[10px] uppercase tracking-wider text-gray-400">
+                                <span className="px-2 text-center text-label uppercase tracking-wider text-gray-400">
                                   Sin logo
                                 </span>
                               )}
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                               <label
-                                className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white ${
+                                className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-label font-medium text-white ${
                                   logoUploading ? 'bg-gray-400' : 'bg-gray-900 hover:bg-gray-800'
                                 }`}
                               >
@@ -847,7 +847,7 @@ export default function CmsPanel() {
                                   type="button"
                                   onClick={() => void handleLogoRemove()}
                                   disabled={logoUploading}
-                                  className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-red-500 hover:bg-red-50 disabled:opacity-50"
+                                  className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-label font-medium text-red-500 hover:bg-red-50 disabled:opacity-50"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                   Quitar
@@ -855,7 +855,7 @@ export default function CmsPanel() {
                               ) : null}
                             </div>
                           </div>
-                          <p className="mt-2 text-[11px] text-gray-400">
+                          <p className="mt-2 text-label text-gray-400">
                             PNG, JPG, WebP o SVG. Se guarda al subirlo y se muestra en el navbar y en el
                             footer.
                           </p>
@@ -871,7 +871,7 @@ export default function CmsPanel() {
                           { key: 'tiktok', label: 'TikTok', type: 'url', placeholder: 'https://tiktok.com/@...' },
                         ].map(({ key, label, type, placeholder }) => (
                           <div key={key}>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+                            <label className="block text-label font-medium text-gray-700 mb-2">{label}</label>
                             {type === 'textarea' ? (
                               <textarea
                                 rows={2}
@@ -903,7 +903,7 @@ export default function CmsPanel() {
                               />
                             )}
                             {key === 'whatsapp' ? (
-                              <p className="mt-1 text-[11px] text-gray-400">
+                              <p className="mt-1 text-label text-gray-400">
                                 Código de país + número, sin +, espacios ni guiones. Ej: 59162665925.
                                 A este número llegan las reservas y las consultas por promoción.
                               </p>
@@ -919,10 +919,10 @@ export default function CmsPanel() {
                         {/* Posición del contenido */}
                         <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                           <div className="flex items-center justify-between mb-3">
-                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <p className="text-label font-medium text-gray-500 uppercase tracking-wider">
                               Posición horizontal del contenido
                             </p>
-                            <span className="text-xs font-mono text-gray-600">
+                            <span className="text-label font-mono text-gray-600">
                               {parseHeroOffsetX(heroOffsetX)} px
                             </span>
                           </div>
@@ -944,19 +944,19 @@ export default function CmsPanel() {
                               step={4}
                               value={heroOffsetX}
                               onChange={(e) => setHeroOffsetX(e.target.value)}
-                              className="w-24 px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                              className="w-24 px-3 py-1.5 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                             />
-                            <span className="text-xs text-gray-400">px</span>
+                            <span className="text-label text-gray-400">px</span>
                             <button
                               onClick={() => setHeroOffsetX('0')}
-                              className="px-3 py-1.5 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors"
+                              className="px-3 py-1.5 text-label font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors"
                             >
                               Restablecer
                             </button>
                             <button
                               onClick={handleSaveHeroOffset}
                               disabled={upsertConfig.isPending}
-                              className="ml-auto flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                              className="ml-auto flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
                             >
                               {upsertConfig.isPending ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -966,7 +966,7 @@ export default function CmsPanel() {
                               Guardar posición
                             </button>
                           </div>
-                          <p className="mt-2 text-[11px] text-gray-400">
+                          <p className="mt-2 text-label text-gray-400">
                             Mueve todo el bloque de texto del hero (todos los slides). 0 es la posición original; en
                             móvil se limita automáticamente para no salirse de la pantalla.
                           </p>
@@ -975,7 +975,7 @@ export default function CmsPanel() {
                         {heroLoading ? (
                           <div className="flex items-center justify-center py-8">
                             <Loader2 className="animate-spin h-6 w-6 text-gray-400" />
-                            <span className="ml-2 text-sm text-gray-500">Cargando slides...</span>
+                            <span className="ml-2 text-label text-gray-500">Cargando slides...</span>
                           </div>
                         ) : (
                           <>
@@ -985,7 +985,7 @@ export default function CmsPanel() {
                               className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-gray-200 rounded-xl text-gray-500 hover:border-gray-900 hover:text-gray-900 transition-all"
                             >
                               <Plus className="w-4 h-4" />
-                              <span className="text-sm font-medium">Agregar slide</span>
+                              <span className="text-label font-medium">Agregar slide</span>
                             </button>
 
                             {/* New slide form */}
@@ -998,7 +998,7 @@ export default function CmsPanel() {
                                   className="overflow-hidden"
                                 >
                                   <div className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50">
-                                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Nuevo Slide</p>
+                                    <p className="text-label font-medium text-gray-500 uppercase tracking-wider">Nuevo Slide</p>
 
                                     <SlideMediaPreview values={newSlide} />
 
@@ -1036,43 +1036,43 @@ export default function CmsPanel() {
                                       onChange={(url) => setNewSlide({ ...newSlide, video_mobile_url: url })}
                                     />
                                     <div>
-                                      <label className="block text-sm font-medium text-gray-700 mb-1">Titulo *</label>
+                                      <label className="block text-label font-medium text-gray-700 mb-1">Titulo *</label>
                                       <input
                                         type="text"
                                         value={newSlide.title}
                                         onChange={(e) => setNewSlide({ ...newSlide, title: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                                         placeholder="Titulo principal del slide"
                                       />
                                     </div>
                                     <div>
-                                      <label className="block text-sm font-medium text-gray-700 mb-1">Descripcion</label>
+                                      <label className="block text-label font-medium text-gray-700 mb-1">Descripcion</label>
                                       <textarea
                                         rows={2}
                                         value={newSlide.description}
                                         onChange={(e) => setNewSlide({ ...newSlide, description: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
+                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
                                         placeholder="Texto descriptivo"
                                       />
                                     </div>
                                     <div>
-                                      <label className="block text-sm font-medium text-gray-700 mb-1">Texto del boton</label>
+                                      <label className="block text-label font-medium text-gray-700 mb-1">Texto del boton</label>
                                       <input
                                         type="text"
                                         value={newSlide.button_text}
                                         onChange={(e) => setNewSlide({ ...newSlide, button_text: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                                         placeholder="Reservar Ahora"
                                       />
                                     </div>
                                     <div>
-                                      <label className="block text-sm font-medium text-gray-700 mb-1">Duracion (segundos)</label>
+                                      <label className="block text-label font-medium text-gray-700 mb-1">Duracion (segundos)</label>
                                       <input
                                         type="number"
                                         min={3}
                                         max={30}
                                         value={6}
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                                         disabled
                                       />
                                     </div>
@@ -1080,14 +1080,14 @@ export default function CmsPanel() {
                                       <button
                                         onClick={handleCreateSlide}
                                         disabled={createHeroSlide.isPending || !newSlide.title.trim()}
-                                        className="flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                                        className="flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
                                       >
                                         {createHeroSlide.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                                         Crear
                                       </button>
                                       <button
                                         onClick={() => setShowNewSlideForm(false)}
-                                        className="flex items-center gap-1.5 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
+                                        className="flex items-center gap-1.5 px-4 py-2 bg-gray-100 text-gray-700 text-label font-medium rounded-lg hover:bg-gray-200 transition-colors"
                                       >
                                         <X className="w-4 h-4" />
                                         Cancelar
@@ -1102,12 +1102,12 @@ export default function CmsPanel() {
                             {heroSlides.length === 0 ? (
                               <div className="text-center py-8">
                                 <ImageIcon className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-                                <p className="text-sm text-gray-500">No hay slides configurados</p>
-                                <p className="text-xs text-gray-400 mt-1 mb-4">Carga datos de ejemplo o agrega un slide manualmente</p>
+                                <p className="text-label text-gray-500">No hay slides configurados</p>
+                                <p className="text-label text-gray-400 mt-1 mb-4">Carga datos de ejemplo o agrega un slide manualmente</p>
                                 <button
                                   onClick={handleSeedSlides}
                                   disabled={seedHeroSlides.isPending}
-                                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
                                 >
                                   {seedHeroSlides.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                                   Cargar datos de ejemplo
@@ -1156,55 +1156,55 @@ export default function CmsPanel() {
                                         onChange={(url) => setEditingSlide({ ...editingSlide, video_mobile_url: url })}
                                       />
                                       <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Titulo</label>
+                                        <label className="block text-label font-medium text-gray-700 mb-1">Titulo</label>
                                         <input
                                           type="text"
                                           value={editingSlide.title}
                                           onChange={(e) => setEditingSlide({ ...editingSlide, title: e.target.value })}
-                                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Descripcion</label>
+                                        <label className="block text-label font-medium text-gray-700 mb-1">Descripcion</label>
                                         <textarea
                                           rows={2}
                                           value={editingSlide.description}
                                           onChange={(e) => setEditingSlide({ ...editingSlide, description: e.target.value })}
-                                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
+                                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Texto del boton</label>
+                                        <label className="block text-label font-medium text-gray-700 mb-1">Texto del boton</label>
                                         <input
                                           type="text"
                                           value={editingSlide.button_text}
                                           onChange={(e) => setEditingSlide({ ...editingSlide, button_text: e.target.value })}
-                                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Duracion (segundos)</label>
+                                        <label className="block text-label font-medium text-gray-700 mb-1">Duracion (segundos)</label>
                                         <input
                                           type="number"
                                           min={3}
                                           max={30}
                                           value={editingSlide.duration || '6'}
                                           onChange={(e) => setEditingSlide({ ...editingSlide, duration: e.target.value })}
-                                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                                         />
                                       </div>
                                       <div className="flex gap-2 pt-1">
                                         <button
                                           onClick={handleSaveSlide}
                                           disabled={updateHeroSlide.isPending}
-                                          className="flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                                          className="flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-label font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
                                         >
                                           {updateHeroSlide.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                                           Guardar
                                         </button>
                                         <button
                                           onClick={() => setEditingSlideId(null)}
-                                          className="flex items-center gap-1.5 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
+                                          className="flex items-center gap-1.5 px-4 py-2 bg-gray-100 text-gray-700 text-label font-medium rounded-lg hover:bg-gray-200 transition-colors"
                                         >
                                           <X className="w-4 h-4" />
                                           Cancelar
@@ -1226,12 +1226,12 @@ export default function CmsPanel() {
                                       </div>
                                       {/* Info */}
                                       <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-medium text-gray-900 truncate">{slide.title}</p>
+                                        <p className="text-label font-medium text-gray-900 truncate">{slide.title}</p>
                                         <div className="flex items-center gap-2 mt-1">
-                                          <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] ${slide.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
+                                          <span className={`inline-block px-2 py-0.5 rounded-full text-label ${slide.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
                                             {slide.active ? 'Activo' : 'Inactivo'}
                                           </span>
-                                          <span className="text-[10px] text-gray-400">{slide.duration || 6}s</span>
+                                          <span className="text-label text-gray-400">{slide.duration || 6}s</span>
                                         </div>
                                       </div>
                                       {/* Actions */}
@@ -1263,7 +1263,7 @@ export default function CmsPanel() {
                             )}
 
                             {heroSlides.length > 0 && (
-                              <p className="text-xs text-gray-400 text-center pt-2">
+                              <p className="text-label text-gray-400 text-center pt-2">
                                 {heroSlides.length} slide{heroSlides.length !== 1 ? 's' : ''} · Los slides aparecen en el orden listado
                               </p>
                             )}
@@ -1276,7 +1276,7 @@ export default function CmsPanel() {
                     {activeSection === 'info' && (
                       <div className="space-y-5">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Título</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Título</label>
                           <textarea
                             rows={3}
                             value={editingSection.info_title || ''}
@@ -1286,7 +1286,7 @@ export default function CmsPanel() {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Descripción</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Descripción</label>
                           <textarea
                             rows={8}
                             value={editingSection.info_description || ''}
@@ -1294,18 +1294,18 @@ export default function CmsPanel() {
                             className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
                             placeholder="Texto de la sección"
                           />
-                          <p className="text-xs text-gray-400 mt-1">Dejá una línea en blanco entre párrafos</p>
+                          <p className="text-label text-gray-400 mt-1">Dejá una línea en blanco entre párrafos</p>
                         </div>
 
                         <div>
                           <div className="flex items-baseline justify-between mb-3">
-                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Imágenes y videos del carrusel</p>
-                            <span className="text-[10px] text-gray-400">
+                            <p className="text-label font-medium text-gray-500 uppercase tracking-wider">Imágenes y videos del carrusel</p>
+                            <span className="text-label text-gray-400">
                               {infoSets.length} conjunto{infoSets.length !== 1 ? 's' : ''}
                             </span>
                           </div>
 
-                          <p className="text-[11px] text-gray-400 -mt-1 mb-2">
+                          <p className="text-label text-gray-400 -mt-1 mb-2">
                             Cada espacio puede ser Imagen o Mapa. Para el mapa pegá la URL completa de Google
                             Maps o coordenadas (lat, lng). Los enlaces cortos maps.app.goo.gl no se pueden
                             leer.
@@ -1320,7 +1320,7 @@ export default function CmsPanel() {
                               return (
                                 <div key={set.id} className="border border-gray-100 rounded-xl p-3 space-y-3">
                                   <div className="flex items-center justify-between">
-                                    <p className="text-sm font-medium text-gray-900">Conjunto {index + 1}</p>
+                                    <p className="text-label font-medium text-gray-900">Conjunto {index + 1}</p>
                                     <button
                                       onClick={() => removeInfoSet(index)}
                                       className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center text-red-400 hover:bg-red-50 hover:text-red-600 transition-colors"
@@ -1342,11 +1342,11 @@ export default function CmsPanel() {
                                       return (
                                         <div key={target} className="min-w-0 space-y-2">
                                           <div className="flex items-center justify-between gap-1">
-                                            <p className="text-[10px] uppercase tracking-wider text-gray-400">
+                                            <p className="text-label uppercase tracking-wider text-gray-400">
                                               {slotLabel}
                                             </p>
                                             {isMap && (
-                                              <span className="inline-flex items-center gap-1 rounded-full bg-gray-900 px-1.5 py-0.5 text-[9px] font-medium text-white">
+                                              <span className="inline-flex items-center gap-1 rounded-full bg-gray-900 px-1.5 py-0.5 text-label font-medium text-white">
                                                 <MapPin className="w-2.5 h-2.5" />
                                                 Mapa
                                               </span>
@@ -1362,7 +1362,7 @@ export default function CmsPanel() {
                                                   interactive={false}
                                                 />
                                               ) : (
-                                                <span className="flex flex-col items-center gap-1 px-2 text-center text-[10px] text-gray-400">
+                                                <span className="flex flex-col items-center gap-1 px-2 text-center text-label text-gray-400">
                                                   <MapPin className="w-4 h-4" />
                                                   {mapLink.trim() ? 'Enlace no reconocido' : 'Sin enlace de mapa'}
                                                 </span>
@@ -1375,7 +1375,7 @@ export default function CmsPanel() {
                                                 showVideoBadge
                                               />
                                             ) : (
-                                              <span className="text-[10px] text-gray-400">Sin archivo</span>
+                                              <span className="text-label text-gray-400">Sin archivo</span>
                                             )}
                                           </div>
 
@@ -1383,7 +1383,7 @@ export default function CmsPanel() {
                                             <button
                                               type="button"
                                               onClick={() => updateInfoSetMap(index, target, null)}
-                                              className={`px-1 py-1 rounded-md text-[10px] font-medium transition-colors ${
+                                              className={`px-1 py-1 rounded-md text-label font-medium transition-colors ${
                                                 !isMap
                                                   ? 'bg-white text-gray-900 shadow-sm'
                                                   : 'text-gray-500 hover:text-gray-700'
@@ -1394,7 +1394,7 @@ export default function CmsPanel() {
                                             <button
                                               type="button"
                                               onClick={() => updateInfoSetMap(index, target, isMap ? mapLink : '')}
-                                              className={`px-1 py-1 rounded-md text-[10px] font-medium transition-colors ${
+                                              className={`px-1 py-1 rounded-md text-label font-medium transition-colors ${
                                                 isMap
                                                   ? 'bg-white text-gray-900 shadow-sm'
                                                   : 'text-gray-500 hover:text-gray-700'
@@ -1410,11 +1410,11 @@ export default function CmsPanel() {
                                                 type="text"
                                                 value={mapLink}
                                                 onChange={(e) => updateInfoSetMap(index, target, e.target.value)}
-                                                className="w-full px-2 py-2 border border-gray-200 rounded-lg text-[11px] focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                                className="w-full px-2 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                                                 placeholder="Enlace del hotel o lat, lng"
                                               />
                                               <p
-                                                className={`text-[10px] leading-snug ${
+                                                className={`text-label leading-snug ${
                                                   !mapLink.trim()
                                                     ? 'text-gray-400'
                                                     : resolved
@@ -1435,7 +1435,7 @@ export default function CmsPanel() {
                                                 type="url"
                                                 value={imageValue}
                                                 onChange={(e) => updateInfoSetImage(index, target, e.target.value)}
-                                                className="w-full px-2 py-2 border border-gray-200 rounded-lg text-[11px] focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                                className="w-full px-2 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                                                 placeholder={`URL ${slotLabel.toLowerCase()}`}
                                               />
                                               <ImageUploadButton
@@ -1450,7 +1450,7 @@ export default function CmsPanel() {
                                                 onClick={() =>
                                                   setInfoPickerSlot({ ...infoPickerSlot, [set.id]: target })
                                                 }
-                                                className={`w-full px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
+                                                className={`w-full px-2 py-1.5 rounded-lg text-label font-medium transition-colors ${
                                                   slot === target
                                                     ? 'bg-gray-900 text-white'
                                                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -1466,7 +1466,7 @@ export default function CmsPanel() {
                                   </div>
 
                                   {selectedIsMap ? (
-                                    <p className="text-[11px] text-gray-400">
+                                    <p className="text-label text-gray-400">
                                       El espacio {slot === 'main' ? 'principal' : 'secundario'} está en modo
                                       mapa. Cambialo a Imagen para asignar archivos de public/info.
                                     </p>
@@ -1487,7 +1487,7 @@ export default function CmsPanel() {
                               className="w-full flex items-center justify-center gap-2 p-3 border-2 border-dashed border-gray-200 rounded-xl text-gray-500 hover:border-gray-900 hover:text-gray-900 transition-all"
                             >
                               <Plus className="w-4 h-4" />
-                              <span className="text-sm font-medium">Agregar conjunto</span>
+                              <span className="text-label font-medium">Agregar conjunto</span>
                             </button>
                           </div>
                         </div>
@@ -1498,7 +1498,7 @@ export default function CmsPanel() {
                     {activeSection === 'booking' && (
                       <div className="space-y-5">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Titulo principal</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Titulo principal</label>
                           <textarea
                             rows={2}
                             value={editingSection.booking_title || ''}
@@ -1506,10 +1506,10 @@ export default function CmsPanel() {
                             className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
                             placeholder="Reserva una Habitacion"
                           />
-                          <p className="text-xs text-gray-400 mt-1">Usa enter para separar lineas</p>
+                          <p className="text-label text-gray-400 mt-1">Usa enter para separar lineas</p>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Descripcion</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
                           <textarea
                             rows={3}
                             value={editingSection.booking_description || ''}
@@ -1519,7 +1519,7 @@ export default function CmsPanel() {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                          <label className="block text-label font-medium text-gray-700 mb-2">
                             Duracion del carrusel de tipos (segundos)
                           </label>
                           <input
@@ -1530,7 +1530,7 @@ export default function CmsPanel() {
                             onChange={(e) => setEditingSection({ ...editingSection, booking_types_duration: e.target.value })}
                             className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                           />
-                          <p className="text-xs text-gray-400 mt-1">
+                          <p className="text-label text-gray-400 mt-1">
                             Cada cuanto cambia la tarjeta de tipo de habitacion en la seccion Reserva (minimo 2 s).
                           </p>
                         </div>
@@ -1541,7 +1541,7 @@ export default function CmsPanel() {
                     {activeSection === 'services' && (
                       <div className="space-y-5">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Titulo principal</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Titulo principal</label>
                           <input
                             type="text"
                             value={editingSection.services_title || ''}
@@ -1551,7 +1551,7 @@ export default function CmsPanel() {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Descripcion</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
                           <textarea
                             rows={3}
                             value={editingSection.services_description || ''}
@@ -1577,15 +1577,15 @@ export default function CmsPanel() {
                     {activeSection === 'rooms' && (
                       <div className="space-y-5">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Titulo</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Titulo</label>
                           <input type="text" value={editingSection.rooms_title || ''} onChange={(e) => setEditingSection({ ...editingSection, rooms_title: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10" />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Descripcion</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
                           <textarea rows={3} value={editingSection.rooms_description || ''} onChange={(e) => setEditingSection({ ...editingSection, rooms_description: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                          <label className="block text-label font-medium text-gray-700 mb-2">
                             Tipos visibles en Inicio
                           </label>
                           <input
@@ -1597,15 +1597,15 @@ export default function CmsPanel() {
                             onChange={(e) => setEditingSection({ ...editingSection, rooms_count: e.target.value })}
                             className="w-32 px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                           />
-                          <p className="text-xs text-gray-400 mt-1">
+                          <p className="text-label text-gray-400 mt-1">
                             Se muestran en filas de 3. Por defecto: 5.
                           </p>
                         </div>
 
                         {/* Cinta "Ver todas las habitaciones" */}
                         <div className="border-t border-gray-100 pt-5 space-y-3">
-                          <p className="text-sm font-medium text-gray-700">Cinta “Ver todas las habitaciones”</p>
-                          <p className="text-xs text-gray-400">
+                          <p className="text-label font-medium text-gray-700">Cinta “Ver todas las habitaciones”</p>
+                          <p className="text-label text-gray-400">
                             Fondo dorado a todo el ancho, sin flecha ni subrayado.
                           </p>
                           <div className="flex items-center gap-2">
@@ -1624,9 +1624,9 @@ export default function CmsPanel() {
                               onChange={(e) =>
                                 setEditingSection({ ...editingSection, rooms_cta_color: e.target.value })
                               }
-                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-label font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                             />
-                            <span className="text-xs text-gray-400">Fondo</span>
+                            <span className="text-label text-gray-400">Fondo</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <input
@@ -1644,9 +1644,9 @@ export default function CmsPanel() {
                               onChange={(e) =>
                                 setEditingSection({ ...editingSection, rooms_cta_text_color: e.target.value })
                               }
-                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-label font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                             />
-                            <span className="text-xs text-gray-400">Texto</span>
+                            <span className="text-label text-gray-400">Texto</span>
                           </div>
                         </div>
                       </div>
@@ -1656,12 +1656,12 @@ export default function CmsPanel() {
                     {activeSection === 'contact' && (
                       <div className="space-y-5">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Titulo</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Titulo</label>
                           <textarea rows={2} value={editingSection.contact_title || ''} onChange={(e) => setEditingSection({ ...editingSection, contact_title: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
-                          <p className="text-xs text-gray-400 mt-1">Usa enter para separar lineas</p>
+                          <p className="text-label text-gray-400 mt-1">Usa enter para separar lineas</p>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Descripcion</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
                           <textarea rows={3} value={editingSection.contact_description || ''} onChange={(e) => setEditingSection({ ...editingSection, contact_description: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
                         </div>
                       </div>
@@ -1671,17 +1671,17 @@ export default function CmsPanel() {
                     {activeSection === 'attractions' && (
                       <div className="space-y-5">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Titulo</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Titulo</label>
                           <input type="text" value={editingSection.attractions_title || ''} onChange={(e) => setEditingSection({ ...editingSection, attractions_title: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10" />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Descripcion</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
                           <textarea rows={3} value={editingSection.attractions_description || ''} onChange={(e) => setEditingSection({ ...editingSection, attractions_description: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
                         </div>
 
                         {/* Card translúcida sobre la imagen de fondo */}
                         <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-                          <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          <p className="text-label font-medium text-gray-500 uppercase tracking-wider">
                             Card del contenido
                           </p>
                           <div className="flex items-center gap-2">
@@ -1700,14 +1700,14 @@ export default function CmsPanel() {
                               onChange={(e) =>
                                 setEditingSection({ ...editingSection, attractions_card_color: e.target.value })
                               }
-                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-label font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                             />
-                            <span className="text-xs text-gray-400">Color de fondo</span>
+                            <span className="text-label text-gray-400">Color de fondo</span>
                           </div>
                           <div>
                             <div className="flex items-center justify-between mb-1">
-                              <label className="text-xs text-gray-600">Transparencia</label>
-                              <span className="text-xs font-mono text-gray-500">
+                              <label className="text-label text-gray-600">Transparencia</label>
+                              <span className="text-label font-mono text-gray-500">
                                 {editingSection.attractions_card_opacity || '82'}%
                               </span>
                             </div>
@@ -1726,8 +1726,8 @@ export default function CmsPanel() {
                           </div>
                           <div>
                             <div className="flex items-center justify-between mb-1">
-                              <label className="text-xs text-gray-600">Difuminado del fondo</label>
-                              <span className="text-xs font-mono text-gray-500">
+                              <label className="text-label text-gray-600">Difuminado del fondo</label>
+                              <span className="text-label font-mono text-gray-500">
                                 {editingSection.attractions_card_blur || '12'} px
                               </span>
                             </div>
@@ -1764,18 +1764,18 @@ export default function CmsPanel() {
                     {activeSection === 'comments' && (
                       <div className="space-y-5">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Titulo</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Titulo</label>
                           <input type="text" value={editingSection.comments_title || ''} onChange={(e) => setEditingSection({ ...editingSection, comments_title: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10" />
                         </div>
                         <div>
-                          <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">Comentarios aprobados</p>
+                          <p className="text-label font-medium text-gray-500 uppercase tracking-wider mb-3">Comentarios aprobados</p>
                           {dbComments.length === 0 ? (
-                            <p className="text-sm text-gray-500 text-center py-4">No hay comentarios</p>
+                            <p className="text-label text-gray-500 text-center py-4">No hay comentarios</p>
                           ) : (
                             dbComments.slice(0, 5).map((c) => (
                               <div key={c.id} className="p-3 border border-gray-100 rounded-lg mb-2">
-                                <p className="text-sm font-medium text-gray-900">{c.name}</p>
-                                <p className="text-xs text-gray-500 mt-1 line-clamp-2">{c.content}</p>
+                                <p className="text-label font-medium text-gray-900">{c.name}</p>
+                                <p className="text-label text-gray-500 mt-1 line-clamp-2">{c.content}</p>
                               </div>
                             ))
                           )}
@@ -1787,7 +1787,7 @@ export default function CmsPanel() {
                     {pageHeaderPrefix && (
                       <div className="space-y-5">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Título</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Título</label>
                           <input
                             type="text"
                             value={editingSection[`${pageHeaderPrefix}_title`] || ''}
@@ -1801,7 +1801,7 @@ export default function CmsPanel() {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Descripción</label>
+                          <label className="block text-label font-medium text-gray-700 mb-2">Descripción</label>
                           <textarea
                             rows={4}
                             value={editingSection[`${pageHeaderPrefix}_description`] || ''}
@@ -1814,7 +1814,7 @@ export default function CmsPanel() {
                             className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
                           />
                         </div>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-label text-gray-400">
                           Es el encabezado de la página. Se muestra solo el título y la descripción.
                         </p>
                       </div>
@@ -1838,7 +1838,7 @@ export default function CmsPanel() {
                       <button
                         onClick={() => handleSave(activeSection || '')}
                         disabled={updateHotel.isPending}
-                        className="w-full mt-8 py-3 bg-gray-900 text-white font-semibold text-sm tracking-wider uppercase rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                        className="w-full mt-8 py-3 bg-gray-900 text-white font-semibold text-label tracking-wider uppercase rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                       >
                         {updateHotel.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                         Guardar Cambios

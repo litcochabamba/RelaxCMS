@@ -4,12 +4,63 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Escala tipográfica global (4 niveles + hero). Cambia aquí y se aplica en todo el sistema.
+   En rem: se adapta al tamaño de letra base del navegador y del dispositivo. */
+:root {
+  --fs-hero: 2.25rem;      /* 36px en móvil */
+  --fs-title: 2.25rem;     /* 36px */
+  --fs-subtitle: 1.5rem;   /* 24px */
+  --fs-body: 1rem;         /* 16px */
+  --fs-label: 0.875rem;    /* 14px: labels, etiquetas, botones */
+}
+@media (min-width: 768px) {
+  :root { --fs-hero: 3rem; } /* 48px en tablet y escritorio */
+}
+
+@layer components {
+  .text-hero     { font-size: var(--fs-hero);     line-height: 1.1; }
+  .text-title    { font-size: var(--fs-title);    line-height: 1.15; }
+  .text-subtitle { font-size: var(--fs-subtitle); line-height: 1.3; }
+  .text-body     { font-size: var(--fs-body);     line-height: 1.6; }
+  .text-label    { font-size: var(--fs-label);    line-height: 1.4; }
+}
+
+
 @layer base {
   :root {
     /* Colores de marca: los sobrescribe useHotelBranding con los valores guardados. */
     --brand-primary: #8b0000;
     --brand-secondary: #1a1a2e;
     --brand-accent: #d4af37;
+
+    /* Tono «azul» (por defecto): la gama gray original de Tailwind. */
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 107 114 128;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+    --gray-950: 3 7 18;
+  }
+
+  /* Tono «grafito»: casi negro cálido. Se activa con data-tone en <html>. */
+  :root[data-tone='grafito'] {
+    --gray-50: 247 246 243;
+    --gray-100: 239 238 233;
+    --gray-200: 226 224 218;
+    --gray-300: 211 208 200;
+    --gray-400: 168 164 155;
+    --gray-500: 115 112 103;
+    --gray-600: 102 98 90;
+    --gray-700: 74 71 65;
+    --gray-800: 51 49 45;
+    --gray-900: 34 33 30;
+    --gray-950: 20 19 17;
+    --brand-secondary: #22211e;
   }
 
   html {
@@ -27,7 +78,7 @@
 
   body {
     font-family: 'Marcellus', Georgia, serif;
-    color: #1a1a2e;
+    color: rgb(var(--gray-900));
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -76,12 +127,12 @@
 
 @layer components {
   .btn-primary {
-    @apply px-8 py-4 bg-gray-900 text-white font-semibold text-sm tracking-wider uppercase
+    @apply px-8 py-4 bg-gray-900 text-white font-semibold text-label tracking-wider uppercase
            hover:bg-gray-800 transition-all duration-300 rounded-lg hover:shadow-lg;
   }
 
   .btn-outline {
-    @apply px-8 py-4 border border-gray-900 text-gray-900 font-semibold text-sm tracking-wider uppercase
+    @apply px-8 py-4 border border-gray-900 text-gray-900 font-semibold text-label tracking-wider uppercase
            hover:bg-gray-900 hover:text-white transition-all duration-300 rounded-lg;
   }
 
@@ -157,7 +208,7 @@
 
 /* Focus visible for accessibility */
 *:focus-visible {
-  outline: 2px solid #1a1a2e;
+  outline: 2px solid rgb(var(--gray-900));
   outline-offset: 2px;
 }
 

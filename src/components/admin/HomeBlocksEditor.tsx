@@ -154,7 +154,7 @@ export default function HomeBlocksEditor({
 
   return (
     <div className="space-y-4">
-      <p className="text-xs leading-relaxed text-gray-500">
+      <p className="text-label leading-relaxed text-gray-500">
         Bloques a todo el ancho que se insertan entre las secciones de la home. Los avisos llevan
         imagen de fondo, alto propio y botón; las cintas son franjas de texto que se desplazan.
         El espacio debajo del hero queda reservado: el primer lugar disponible es después de
@@ -164,14 +164,14 @@ export default function HomeBlocksEditor({
       <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3">
         <div className="flex items-center gap-2">
           <Megaphone className="h-4 w-4 text-gray-500" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-600">
+          <p className="text-label font-semibold uppercase tracking-wider text-gray-600">
             Cinta de promociones
           </p>
-          <span className="ml-auto text-[10px] text-gray-400">
+          <span className="ml-auto text-label text-gray-400">
             {ribbonPlacements.length} de {MAX_PROMO_RIBBONS}
           </span>
         </div>
-        <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
+        <p className="mt-1 text-label leading-relaxed text-gray-500">
           La cinta automática con las promociones vigentes se repite hasta 3 veces entre
           secciones. Elegí las ubicaciones; nunca aparece debajo de la hero.
         </p>
@@ -185,7 +185,7 @@ export default function HomeBlocksEditor({
                 onClick={() => toggleRibbonPlacement(placement)}
                 disabled={!selected && ribbonPlacements.length >= MAX_PROMO_RIBBONS}
                 aria-pressed={selected}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`rounded-full border px-2.5 py-1 text-label font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                   selected
                     ? 'border-gray-900 bg-gray-900 text-white'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
@@ -197,7 +197,7 @@ export default function HomeBlocksEditor({
           })}
         </div>
         {ribbonPlacements.length === 0 ? (
-          <p className="mt-2 text-[11px] text-amber-600">
+          <p className="mt-2 text-label text-amber-600">
             Sin ubicaciones seleccionadas: la cinta no se mostrará.
           </p>
         ) : null}
@@ -207,14 +207,14 @@ export default function HomeBlocksEditor({
         <button
           type="button"
           onClick={() => add('aviso')}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gray-900 px-3 py-2 text-xs font-medium text-white hover:bg-gray-800"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gray-900 px-3 py-2 text-label font-medium text-white hover:bg-gray-800"
         >
           <Plus className="h-3.5 w-3.5" /> Aviso
         </button>
         <button
           type="button"
           onClick={() => add('cinta')}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-label font-medium text-gray-700 hover:bg-gray-50"
         >
           <Plus className="h-3.5 w-3.5" /> Cinta
         </button>
@@ -223,8 +223,8 @@ export default function HomeBlocksEditor({
       {blocks.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-200 py-10 text-center">
           <Megaphone className="mx-auto mb-2 h-8 w-8 text-gray-300" />
-          <p className="text-sm text-gray-500">Todavía no hay bloques</p>
-          <p className="mt-1 text-xs text-gray-400">Agregá un aviso o una cinta para empezar</p>
+          <p className="text-label text-gray-500">Todavía no hay bloques</p>
+          <p className="mt-1 text-label text-gray-400">Agregá un aviso o una cinta para empezar</p>
         </div>
       ) : (
         <ul className="space-y-2">
@@ -233,7 +233,7 @@ export default function HomeBlocksEditor({
               {editingId === block.id ? (
                 <div className="space-y-3 p-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                    <p className="text-label font-medium uppercase tracking-wider text-gray-500">
                       {block.kind === 'aviso' ? 'Aviso' : 'Cinta'}
                     </p>
                     <button
@@ -247,7 +247,7 @@ export default function HomeBlocksEditor({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-600">Tipo</label>
+                    <label className="mb-1 block text-label font-medium text-gray-600">Tipo</label>
                     <div className="grid grid-cols-2 gap-2">
                       {(['aviso', 'cinta'] as const).map((kind) => (
                         <button
@@ -260,7 +260,7 @@ export default function HomeBlocksEditor({
                               speed: kind === 'cinta' && block.speed === 0 ? 22 : block.speed,
                             })
                           }
-                          className={`rounded-lg border px-3 py-2 text-xs font-medium ${
+                          className={`rounded-lg border px-3 py-2 text-label font-medium ${
                             block.kind === kind
                               ? 'border-gray-900 bg-gray-900 text-white'
                               : 'border-gray-200 text-gray-600 hover:bg-gray-50'
@@ -273,7 +273,7 @@ export default function HomeBlocksEditor({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-600">
+                    <label className="mb-1 block text-label font-medium text-gray-600">
                       Se muestra después de
                     </label>
                     <select
@@ -281,7 +281,7 @@ export default function HomeBlocksEditor({
                       onChange={(event) =>
                         update(block.id, { after: event.target.value as HomeBlockPlacement })
                       }
-                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
+                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-label focus:border-gray-900 focus:outline-none"
                     >
                       {PLACEMENTS.map((placement) => (
                         <option key={placement} value={placement}>
@@ -292,7 +292,7 @@ export default function HomeBlocksEditor({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-600">
+                    <label className="mb-1 block text-label font-medium text-gray-600">
                       {block.kind === 'aviso' ? 'Título' : 'Texto de la cinta'}
                     </label>
                     <input
@@ -306,7 +306,7 @@ export default function HomeBlocksEditor({
                             : { text: event.target.value }
                         )
                       }
-                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
+                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-label focus:border-gray-900 focus:outline-none"
                       placeholder={block.kind === 'aviso' ? 'Ofertas de temporada' : '2x1 en suites'}
                     />
                   </div>
@@ -314,20 +314,20 @@ export default function HomeBlocksEditor({
                   {block.kind === 'aviso' ? (
                     <>
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-gray-600">
+                        <label className="mb-1 block text-label font-medium text-gray-600">
                           Texto secundario
                         </label>
                         <textarea
                           rows={2}
                           value={block.text}
                           onChange={(event) => update(block.id, { text: event.target.value })}
-                          className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
+                          className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 text-label focus:border-gray-900 focus:outline-none"
                           placeholder="Descripción del aviso"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-gray-600">
+                        <label className="mb-1 block text-label font-medium text-gray-600">
                           Imagen de fondo
                         </label>
                         {block.image_url ? (
@@ -340,14 +340,14 @@ export default function HomeBlocksEditor({
                             <button
                               type="button"
                               onClick={() => update(block.id, { image_url: '' })}
-                              className="rounded-lg px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-50"
+                              className="rounded-lg px-2 py-1 text-label font-medium text-red-500 hover:bg-red-50"
                             >
                               Quitar
                             </button>
                           </div>
                         ) : null}
                         <div className="flex flex-wrap gap-2">
-                          <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                          <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-label font-medium text-gray-700 hover:bg-gray-50">
                             {uploading ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             ) : (
@@ -370,13 +370,13 @@ export default function HomeBlocksEditor({
                           type="url"
                           value={block.image_url}
                           onChange={(event) => update(block.id, { image_url: event.target.value })}
-                          className="mt-2 w-full rounded-lg border border-gray-200 px-3 py-2 text-xs focus:border-gray-900 focus:outline-none"
+                          className="mt-2 w-full rounded-lg border border-gray-200 px-3 py-2 text-label focus:border-gray-900 focus:outline-none"
                           placeholder="https://..."
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1 flex items-center justify-between text-xs font-medium text-gray-600">
+                        <label className="mb-1 flex items-center justify-between text-label font-medium text-gray-600">
                           <span>Alto del aviso</span>
                           <span className="font-mono text-gray-500">{block.height} px</span>
                         </label>
@@ -393,26 +393,26 @@ export default function HomeBlocksEditor({
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="mb-1 block text-xs font-medium text-gray-600">
+                          <label className="mb-1 block text-label font-medium text-gray-600">
                             Texto del botón
                           </label>
                           <input
                             type="text"
                             value={block.button_label}
                             onChange={(event) => update(block.id, { button_label: event.target.value })}
-                            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
+                            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-label focus:border-gray-900 focus:outline-none"
                             placeholder="Ir a promociones"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-medium text-gray-600">
+                          <label className="mb-1 block text-label font-medium text-gray-600">
                             Enlace del botón
                           </label>
                           <input
                             type="text"
                             value={block.button_href}
                             onChange={(event) => update(block.id, { button_href: event.target.value })}
-                            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
+                            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-label focus:border-gray-900 focus:outline-none"
                             placeholder="/promociones"
                           />
                         </div>
@@ -421,19 +421,19 @@ export default function HomeBlocksEditor({
                   ) : (
                     <>
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-gray-600">
+                        <label className="mb-1 block text-label font-medium text-gray-600">
                           Texto alterno (opcional)
                         </label>
                         <input
                           type="text"
                           value={block.title}
                           onChange={(event) => update(block.id, { title: event.target.value })}
-                          className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
+                          className="w-full rounded-lg border border-gray-200 px-3 py-2 text-label focus:border-gray-900 focus:outline-none"
                           placeholder="Se alterna con el texto principal"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 flex items-center justify-between text-xs font-medium text-gray-600">
+                        <label className="mb-1 flex items-center justify-between text-label font-medium text-gray-600">
                           <span>Velocidad</span>
                           <span className="font-mono text-gray-500">
                             {block.speed === 0 ? 'quieta' : `${block.speed} s por vuelta`}
@@ -454,7 +454,7 @@ export default function HomeBlocksEditor({
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-gray-600">Fondo</label>
+                      <label className="mb-1 block text-label font-medium text-gray-600">Fondo</label>
                       <div className="flex gap-2">
                         <input
                           type="color"
@@ -466,12 +466,12 @@ export default function HomeBlocksEditor({
                           type="text"
                           value={block.bg}
                           onChange={(event) => update(block.id, { bg: event.target.value })}
-                          className="w-full rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs focus:border-gray-900 focus:outline-none"
+                          className="w-full rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-label focus:border-gray-900 focus:outline-none"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-gray-600">Texto</label>
+                      <label className="mb-1 block text-label font-medium text-gray-600">Texto</label>
                       <div className="flex gap-2">
                         <input
                           type="color"
@@ -483,13 +483,13 @@ export default function HomeBlocksEditor({
                           type="text"
                           value={block.fg}
                           onChange={(event) => update(block.id, { fg: event.target.value })}
-                          className="w-full rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs focus:border-gray-900 focus:outline-none"
+                          className="w-full rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-label focus:border-gray-900 focus:outline-none"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2 text-sm text-gray-700">
+                  <label className="flex items-center gap-2 text-label text-gray-700">
                     <input
                       type="checkbox"
                       checked={block.active}
@@ -502,21 +502,21 @@ export default function HomeBlocksEditor({
               ) : (
                 <div className="flex items-center gap-2 p-3">
                   <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-semibold uppercase"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-label font-semibold uppercase"
                     style={{ backgroundColor: block.bg, color: block.fg }}
                   >
                     {block.kind === 'aviso' ? 'Aviso' : 'Cinta'}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-gray-900">
+                    <p className="truncate text-label font-medium text-gray-900">
                       {block.kind === 'aviso' ? block.title : block.text}
                       {!block.active ? (
-                        <span className="ml-2 text-[10px] uppercase tracking-wider text-gray-400">
+                        <span className="ml-2 text-label uppercase tracking-wider text-gray-400">
                           oculto
                         </span>
                       ) : null}
                     </p>
-                    <p className="truncate text-xs text-gray-500">
+                    <p className="truncate text-label text-gray-500">
                       Después de {PLACEMENT_LABELS[block.after]}
                       {block.kind === 'aviso' ? ` · ${block.height} px` : ''}
                     </p>
@@ -568,7 +568,7 @@ export default function HomeBlocksEditor({
         type="button"
         onClick={() => void handleSave()}
         disabled={upsertConfig.isPending || (!dirty && !ribbonDirty)}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 py-3 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 py-3 text-label font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
       >
         {upsertConfig.isPending ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -578,7 +578,7 @@ export default function HomeBlocksEditor({
         Guardar avisos
       </button>
       {dirty || ribbonDirty ? (
-        <p className="text-center text-[11px] text-amber-600">Hay cambios sin guardar</p>
+        <p className="text-center text-label text-amber-600">Hay cambios sin guardar</p>
       ) : null}
     </div>
   );

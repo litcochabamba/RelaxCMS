@@ -37,6 +37,7 @@ import {
   CakeSlice,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { toneColor } from '../../theme/tones';
 
 const amenityIconMap: Record<string, LucideIcon> = {
   wifi: Wifi,
@@ -167,7 +168,7 @@ export default function RoomsSection() {
 
   // Cinta "Ver todas las habitaciones" (color configurable en el CMS).
   const ctaColor = getConfigValue(configs, 'rooms_cta_color', '#D4AF37');
-  const ctaTextColor = getConfigValue(configs, 'rooms_cta_text_color', '#1a1a2e');
+  const ctaTextColor = toneColor(getConfigValue(configs, 'rooms_cta_text_color', '#1a1a2e'));
 
   const isLoading = typesLoading;
   // Even without hotelId, render the section header so it's always visible
@@ -183,10 +184,10 @@ export default function RoomsSection() {
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl md:text-5xl font-serif text-gray-900 mb-6">
+          <h2 className="text-title font-serif text-gray-900 mb-6">
             {getConfigValue(configs, 'rooms_title', 'Habitaciones & Departamentos')}
           </h2>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+          <p className="text-gray-600 text-body max-w-2xl mx-auto">
             {getConfigValue(configs, 'rooms_description', 'Descubre nuestras habitaciones diseñadas para ofrecerte la máxima comodidad y una experiencia inolvidable. Cada espacio ha sido cuidadosamente decorado para tu disfrute.')}
           </p>
         </motion.div>
@@ -221,8 +222,8 @@ export default function RoomsSection() {
                     {/* Price badge */}
                     {room.price ? (
                       <div className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-xl shadow-lg">
-                        <span className="text-lg font-bold text-gray-900">Bs. {room.price}</span>
-                        <span className="text-xs text-gray-500 ml-1">/noche</span>
+                        <span className="text-body font-bold text-gray-900">Bs. {room.price}</span>
+                        <span className="text-label text-gray-500 ml-1">/noche</span>
                       </div>
                     ) : null}
                   </div>
@@ -230,18 +231,18 @@ export default function RoomsSection() {
                   {/* Content */}
                   <div className="px-1">
                     {/* Grupo + unidades reales */}
-                    <span className="inline-block text-xs font-medium tracking-widest uppercase text-gray-400 mb-2">
+                    <span className="inline-block text-label font-medium tracking-widest uppercase text-gray-400 mb-2">
                       {room.groupLabel} · {room.unitCount} {room.unitCount === 1 ? 'unidad' : 'unidades'}
                       {room.capacity ? ` · hasta ${room.capacity} personas` : ''}
                     </span>
 
                     {/* Room name */}
-                    <h3 className="text-2xl font-serif font-semibold text-gray-900 mb-3">
+                    <h3 className="text-subtitle font-serif font-semibold text-gray-900 mb-3">
                       {room.name}
                     </h3>
 
                     {/* Description */}
-                    <p className="text-gray-500 text-sm leading-relaxed mb-5 line-clamp-2">
+                    <p className="text-gray-500 text-label leading-relaxed mb-5 line-clamp-2">
                       {room.description || 'Una habitación cómoda y elegante, diseñada para tu máximo confort y descanso.'}
                     </p>
 
@@ -267,7 +268,7 @@ export default function RoomsSection() {
         ) : (
           /* Fallback when no rooms data */
           <div className="text-center py-16">
-            <p className="text-gray-400 text-lg">Próximamente mostrar nuestras habitaciones disponibles.</p>
+            <p className="text-gray-400 text-body">Próximamente mostrar nuestras habitaciones disponibles.</p>
           </div>
         )}
 
@@ -284,7 +285,7 @@ export default function RoomsSection() {
           <Link
             to="/galeria"
             style={{ backgroundColor: ctaColor, color: ctaTextColor }}
-            className="flex w-full items-center justify-center px-6 py-4 text-sm font-semibold uppercase tracking-[0.25em] transition-opacity duration-300 hover:opacity-90"
+            className="flex w-full items-center justify-center px-6 py-4 text-label font-semibold uppercase tracking-[0.25em] transition-opacity duration-300 hover:opacity-90"
           >
             Ver todas las habitaciones
           </Link>

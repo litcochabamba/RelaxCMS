@@ -75,8 +75,8 @@ export default function PromotionsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-14 text-center"
         >
-          <h1 className="mb-6 font-serif text-4xl text-gray-900 md:text-5xl">{pageTitle}</h1>
-          <p className="mx-auto max-w-2xl text-lg text-gray-600">{pageDescription}</p>
+          <h1 className="mb-6 font-serif text-title text-gray-900">{pageTitle}</h1>
+          <p className="mx-auto max-w-2xl text-body text-gray-600">{pageDescription}</p>
         </motion.header>
 
         {isLoading ? (
@@ -86,14 +86,14 @@ export default function PromotionsPage() {
         ) : promotions.length === 0 ? (
           <div className="py-20 text-center">
             <Tag className="mx-auto mb-4 h-10 w-10 text-gray-300" />
-            <p className="text-lg text-gray-500">No hay promociones vigentes por ahora.</p>
-            <p className="mt-2 text-sm text-gray-400">
+            <p className="text-body text-gray-500">No hay promociones vigentes por ahora.</p>
+            <p className="mt-2 text-label text-gray-400">
               Escribinos por WhatsApp y te contamos las ofertas disponibles.
             </p>
             <button
               type="button"
               onClick={() => openInquiry(null)}
-              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-8 py-4 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
+              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-8 py-4 text-label font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
             >
               <MessageCircle className="h-4 w-4" />
               Consultar por WhatsApp
@@ -128,7 +128,7 @@ export default function PromotionsPage() {
                     )}
                     <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4">
                       <span
-                        className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur ${
+                        className={`rounded-full px-3 py-1 text-label font-semibold uppercase tracking-wider backdrop-blur ${
                           upcoming
                             ? 'bg-amber-50/95 text-amber-800'
                             : 'bg-white/90 text-gray-700'
@@ -138,7 +138,7 @@ export default function PromotionsPage() {
                       </span>
                       {discount ? (
                         <span
-                          className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white"
+                          className="rounded-full px-3 py-1 text-label font-bold uppercase tracking-wider text-white"
                           style={{ backgroundColor: 'var(--brand-primary)' }}
                         >
                           {discount}
@@ -148,22 +148,22 @@ export default function PromotionsPage() {
                   </div>
 
                   <div className="flex flex-1 flex-col p-5">
-                    <h2 className="font-serif text-2xl text-gray-900">{promotion.title}</h2>
+                    <h2 className="font-serif text-subtitle text-gray-900">{promotion.title}</h2>
                     {promotion.description ? (
-                      <p className="mt-2 flex-1 whitespace-pre-line text-sm leading-relaxed text-gray-600">
+                      <p className="mt-2 flex-1 whitespace-pre-line text-label leading-relaxed text-gray-600">
                         {promotion.description}
                       </p>
                     ) : (
                       <div className="flex-1" />
                     )}
 
-                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-gray-500">
                       <span className="inline-flex items-center gap-1.5">
                         <CalendarDays className="h-3.5 w-3.5" />
                         {promotionDateRangeLabel(promotion)}
                       </span>
                       {promotion.code ? (
-                        <span className="rounded border border-dashed border-gray-300 px-2 py-0.5 font-mono text-[11px] text-gray-700">
+                        <span className="rounded border border-dashed border-gray-300 px-2 py-0.5 font-mono text-label text-gray-700">
                           {promotion.code}
                         </span>
                       ) : null}
@@ -172,7 +172,7 @@ export default function PromotionsPage() {
                     <button
                       type="button"
                       onClick={() => openInquiry(promotion)}
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 py-3 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 py-3 text-label font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
                     >
                       <MessageCircle className="h-4 w-4" />
                       Consultar por WhatsApp

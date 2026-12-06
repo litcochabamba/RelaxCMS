@@ -322,7 +322,7 @@ export default function AttractionsSection() {
             <span className="text-gray-500">{item.location || '—'}</span>
           )},
           { key: 'active', label: 'Estado', render: (item: any) => (
-            <span className={`px-2 py-1 rounded-full text-xs ${item.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+            <span className={`px-2 py-1 rounded-full text-label ${item.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
               {item.active ? 'Activo' : 'Inactivo'}
             </span>
           )},
@@ -360,12 +360,12 @@ export default function AttractionsSection() {
       >
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-gray-500">
+            <span className="flex items-center gap-1.5 text-label font-medium uppercase tracking-wider text-gray-500">
               <ImagePlus className="h-3.5 w-3.5" /> Fotos y videos
               {mediaCount > 0 ? <span className="text-gray-400">· {mediaCount}</span> : null}
             </span>
             <label
-              className={`flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium ${
+              className={`flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-label font-medium ${
                 uploading
                   ? 'cursor-wait bg-gray-100 text-gray-400'
                   : 'bg-gray-900 text-white hover:bg-gray-800'
@@ -392,7 +392,7 @@ export default function AttractionsSection() {
           </div>
 
           {mediaCount === 0 ? (
-            <p className="rounded-lg border border-dashed border-gray-300 py-3 text-center text-[11px] text-gray-400">
+            <p className="rounded-lg border border-dashed border-gray-300 py-3 text-center text-label text-gray-400">
               Subí las fotos y videos ahora: se guardan junto con el atractivo.
             </p>
           ) : (
@@ -438,7 +438,7 @@ export default function AttractionsSection() {
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
-                  <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gray-900/70 px-1 py-0.5 text-[9px] text-white">
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gray-900/70 px-1 py-0.5 text-label text-white">
                     Sin guardar
                   </span>
                 </div>
@@ -456,7 +456,7 @@ export default function AttractionsSection() {
                   ) : (
                     <img src={file.url} alt="" className="h-full w-full object-cover" />
                   )}
-                  <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gray-900/70 px-1 py-0.5 text-[9px] text-white">
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gray-900/70 px-1 py-0.5 text-label text-white">
                     Carpeta
                   </span>
                 </div>
@@ -465,7 +465,7 @@ export default function AttractionsSection() {
           )}
 
           {folderMedia.length > 0 ? (
-            <p className="text-[11px] leading-relaxed text-gray-400">
+            <p className="text-label leading-relaxed text-gray-400">
               Los archivos con etiqueta «Carpeta» están en public/atractivos y se administran
               desde el panel flotante del sitio; acá se muestran como referencia de solo lectura.
             </p>

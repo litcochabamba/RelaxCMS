@@ -338,12 +338,12 @@ export default function BookingSection() {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="text-4xl md:text-5xl font-serif text-gray-900 leading-tight mb-6">
+            <h2 className="text-title font-serif text-gray-900 leading-tight mb-6">
               {getConfigValue(configs, 'booking_title', 'Reserva una<br />Habitación').replace('<br />', '\n').split('\n').map((line, i) => (
                 <span key={i}>{line}{i === 0 && <br />}</span>
               ))}
             </h2>
-            <p className="text-gray-600 text-lg leading-relaxed mb-8">
+            <p className="text-gray-600 text-body leading-relaxed mb-8">
               {getConfigValue(configs, 'booking_description', 'Consulta la disponibilidad de nuestras habitaciones. Nuestro equipo estará encantado de atenderte a través de WhatsApp para confirmar tu reserva.')}
             </p>
 
@@ -377,15 +377,15 @@ export default function BookingSection() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6">
                       <div>
-                        <p className="font-serif text-2xl text-white">{activeType.name}</p>
-                        <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/70">
+                        <p className="font-serif text-subtitle text-white">{activeType.name}</p>
+                        <p className="mt-1 text-label uppercase tracking-[0.2em] text-white/70">
                           {(activeType.max_capacity || activeType.min_capacity || 1)}{' '}
                           {(activeType.max_capacity || activeType.min_capacity || 1) === 1 ? 'persona' : 'personas'}
                           {activeType.price ? ` · Bs. ${activeType.price.toLocaleString('es-BO')} / noche` : ''}
                         </p>
                       </div>
                       <span
-                        className={`hidden sm:inline-flex shrink-0 rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                        className={`hidden sm:inline-flex shrink-0 rounded-full px-4 py-2 text-label font-semibold uppercase tracking-wider transition-colors ${
                           form.tipoHabitacion === activeType.name
                             ? 'bg-white text-gray-900'
                             : 'bg-white/15 text-white backdrop-blur'
@@ -410,15 +410,15 @@ export default function BookingSection() {
             {sent ? (
               <div className="bg-gray-50 rounded-2xl p-8 lg:p-10 shadow-sm border border-gray-100">
                 <div className="flex items-start gap-4">
-                  <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-lg text-green-700">
+                  <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-body text-green-700">
                     ✓
                   </div>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-[0.3em] text-gray-500">Solicitud recibida</p>
-                    <h3 className="mt-2 font-serif text-2xl text-gray-900">Gracias, {sent.name}</h3>
+                    <p className="text-label font-medium uppercase tracking-[0.3em] text-gray-500">Solicitud recibida</p>
+                    <h3 className="mt-2 font-serif text-subtitle text-gray-900">Gracias, {sent.name}</h3>
                   </div>
                 </div>
-                <dl className="mt-6 space-y-3 rounded-xl border border-gray-200 bg-white p-5 text-sm">
+                <dl className="mt-6 space-y-3 rounded-xl border border-gray-200 bg-white p-5 text-label">
                   <div className="flex justify-between gap-4">
                     <dt className="text-gray-500">Habitación</dt>
                     <dd className="text-right font-medium text-gray-900">{sent.type}</dd>
@@ -428,7 +428,7 @@ export default function BookingSection() {
                     <dd className="text-right font-medium text-gray-900">{sent.when}</dd>
                   </div>
                 </dl>
-                <p className="mt-5 text-sm leading-relaxed text-gray-600">
+                <p className="mt-5 text-label leading-relaxed text-gray-600">
                   Guardamos tu solicitud y el hotel va a confirmar la disponibilidad.
                   {isClient
                     ? ' Quedó asociada a tu cuenta, así que podés seguirla desde Mi cuenta.'
@@ -439,14 +439,14 @@ export default function BookingSection() {
                     href={`https://wa.me/${whatsappNumber}?text=${sent.waText}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex flex-1 items-center justify-center rounded-lg bg-gray-900 px-6 py-3 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
+                    className="inline-flex flex-1 items-center justify-center rounded-lg bg-gray-900 px-6 py-3 text-label font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
                   >
                     Continuar por WhatsApp
                   </a>
                   <button
                     type="button"
                     onClick={() => setSent(null)}
-                    className="inline-flex flex-1 items-center justify-center rounded-lg border border-gray-300 px-6 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-white"
+                    className="inline-flex flex-1 items-center justify-center rounded-lg border border-gray-300 px-6 py-3 text-label font-medium text-gray-700 transition-colors hover:bg-white"
                   >
                     Hacer otra solicitud
                   </button>
@@ -458,7 +458,7 @@ export default function BookingSection() {
               className="bg-gray-50 rounded-2xl p-8 lg:p-10 shadow-sm border border-gray-100"
             >
               {prefilled && (
-                <p className="mb-5 flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-600">
+                <p className="mb-5 flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-label text-gray-600">
                   <BadgeCheck className="h-4 w-4 shrink-0 text-green-600" />
                   Cargamos tu nombre, tu celular y tu país desde tu cuenta. Podés ajustarlos antes de
                   enviar.
@@ -468,7 +468,7 @@ export default function BookingSection() {
               <div className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nombre completo *</label>
+                    <label className="block text-label font-medium text-gray-700 mb-2">Nombre completo *</label>
                     <input
                       type="text"
                       required
@@ -479,7 +479,7 @@ export default function BookingSection() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Teléfono *</label>
+                    <label className="block text-label font-medium text-gray-700 mb-2">Teléfono *</label>
                     <CountryPhoneInput
                       countries={countries}
                       iso={countryIso}
@@ -501,7 +501,7 @@ export default function BookingSection() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Adultos</label>
+                    <label className="block text-label font-medium text-gray-700 mb-2">Adultos</label>
                     <select
                       value={form.adultos}
                       onChange={(e) => setForm({ ...form, adultos: Number(e.target.value) })}
@@ -513,7 +513,7 @@ export default function BookingSection() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Niños</label>
+                    <label className="block text-label font-medium text-gray-700 mb-2">Niños</label>
                     <select
                       value={form.ninos}
                       onChange={(e) => setForm({ ...form, ninos: Number(e.target.value) })}
@@ -528,7 +528,7 @@ export default function BookingSection() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Fecha ingreso *</label>
+                    <label className="block text-label font-medium text-gray-700 mb-2">Fecha ingreso *</label>
                     <input
                       type="date"
                       required
@@ -539,7 +539,7 @@ export default function BookingSection() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Fecha salida *</label>
+                    <label className="block text-label font-medium text-gray-700 mb-2">Fecha salida *</label>
                     <input
                       type="date"
                       required
@@ -553,7 +553,7 @@ export default function BookingSection() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Tipo de habitación *</label>
+                  <label className="block text-label font-medium text-gray-700 mb-2">Tipo de habitación *</label>
                   <select
                     required
                     aria-label="Tipo de habitación"
@@ -578,7 +578,7 @@ export default function BookingSection() {
                   </div>
 
                   <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Habitación *</label>
+                  <label className="block text-label font-medium text-gray-700 mb-2">Habitación *</label>
                   <div className="relative">
                   <select
                     required
@@ -645,7 +645,7 @@ export default function BookingSection() {
                       >
                         <Info className="h-3 w-3" strokeWidth={3} />
                       </span>
-                      <span className="pointer-events-none absolute bottom-full right-0 z-50 mb-2 hidden w-64 rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-normal leading-relaxed text-emerald-900 shadow-lg group-hover:block group-focus-within:block">
+                      <span className="pointer-events-none absolute bottom-full right-0 z-50 mb-2 hidden w-64 rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-label font-normal leading-relaxed text-emerald-900 shadow-lg group-hover:block group-focus-within:block">
                         {soonTypeUnits.map((entry) => (
                           <span key={entry.unit.id} className="block">
                             <strong className="font-semibold">{entry.label}</strong> estará reservable
@@ -659,7 +659,7 @@ export default function BookingSection() {
                   {busyTypeUnits.length > 0 ? (
                     <div className="mt-1 space-y-0.5">
                       {busyTypeUnits.map((entry) => (
-                        <p key={entry.unit.id} className="text-xs text-emerald-700">
+                        <p key={entry.unit.id} className="text-label text-emerald-700">
                           {entry.label} ·{' '}
                           {entry.freeFrom
                             ? `estará reservable desde el ${shortDay(entry.freeFrom)} · ${checkoutTime}`
@@ -669,7 +669,7 @@ export default function BookingSection() {
                     </div>
                   ) : null}
                   {selectedType ? (
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-label text-gray-500">
                       {rangeValid
                         ? `${freeTypeUnits} de ${typeUnits.length} ${
                             typeUnits.length === 1 ? 'unidad libre' : 'unidades libres'
@@ -684,7 +684,7 @@ export default function BookingSection() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Mensaje</label>
+                  <label className="block text-label font-medium text-gray-700 mb-2">Mensaje</label>
                   <textarea
                     rows={3}
                     value={form.mensaje}
@@ -697,7 +697,7 @@ export default function BookingSection() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-4 bg-gray-900 text-white font-semibold text-sm tracking-wider uppercase hover:bg-gray-800 transition-all duration-300 rounded-lg hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full py-4 bg-gray-900 text-white font-semibold text-label tracking-wider uppercase hover:bg-gray-800 transition-all duration-300 rounded-lg hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? 'Enviando...' : 'Consultar Disponibilidad'}
                 </button>

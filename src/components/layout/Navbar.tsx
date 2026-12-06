@@ -97,7 +97,7 @@ export default function Navbar() {
                     onFocus={() => prefetchLink(link.href)}
                     onTouchStart={() => prefetchLink(link.href)}
                     className={cn(
-                      'text-sm font-medium tracking-wider uppercase transition-colors duration-300',
+                      'text-label font-medium tracking-wider uppercase transition-colors duration-300',
                       isScrolledActive
                         ? 'text-gray-700 hover:text-gray-900'
                         : 'text-white/80 hover:text-white'
@@ -136,11 +136,11 @@ export default function Navbar() {
                     )}
                     style={isScrolledActive ? { backgroundColor: 'var(--brand-secondary)' } : undefined}
                   >
-                    <span className="text-lg font-serif font-bold text-white">H</span>
+                    <span className="text-body font-serif font-bold text-white">H</span>
                   </div>
                   <span
                     className={cn(
-                      'text-xl font-serif font-semibold tracking-wide',
+                      'text-subtitle font-serif font-semibold tracking-wide',
                       isScrolledActive ? 'text-gray-900' : 'text-white'
                     )}
                   >
@@ -158,13 +158,13 @@ export default function Navbar() {
                     <button
                       onClick={() => setUserMenuOpen(!userMenuOpen)}
                       className={cn(
-                        'flex items-center gap-2 text-sm font-medium transition-colors',
+                        'flex items-center gap-2 text-label font-medium transition-colors',
                         isScrolledActive ? 'text-gray-700 hover:text-gray-900' : 'text-white/80 hover:text-white'
                       )}
                     >
                       <div
                         className={cn(
-                          'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold',
+                          'w-8 h-8 rounded-full flex items-center justify-center text-label font-bold',
                           isScrolledActive ? 'text-white' : 'bg-white/20 text-white'
                         )}
                         style={isScrolledActive ? { backgroundColor: 'var(--brand-secondary)' } : undefined}
@@ -185,14 +185,14 @@ export default function Navbar() {
                             <Link
                               to={accountLink.to}
                               onClick={closeMenus}
-                              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                              className="block px-4 py-2 text-label text-gray-700 hover:bg-gray-50"
                             >
                               {accountLink.label}
                             </Link>
                           )}
                           <button
                             onClick={handleLogout}
-                            className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                            className="block w-full text-left px-4 py-2 text-label text-gray-700 hover:bg-gray-50"
                           >
                             Cerrar Sesión
                           </button>
@@ -204,7 +204,7 @@ export default function Navbar() {
                   <Link
                     to="/auth/login"
                     className={cn(
-                      'text-sm font-medium tracking-wider uppercase transition-colors duration-300',
+                      'text-label font-medium tracking-wider uppercase transition-colors duration-300',
                       isScrolledActive ? 'text-gray-700 hover:text-gray-900' : 'text-white/80 hover:text-white'
                     )}
                   >
@@ -216,7 +216,7 @@ export default function Navbar() {
                   <button
                     onClick={toggle}
                     className={cn(
-                      'px-4 py-2 text-xs font-semibold tracking-wider uppercase rounded transition-all',
+                      'px-4 py-2 text-label font-semibold tracking-wider uppercase rounded transition-all',
                       isScrolledActive
                         ? 'text-white hover:opacity-90'
                         : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur'
@@ -298,7 +298,7 @@ export default function Navbar() {
                     onMouseEnter={() => prefetchLink(link.href)}
                     onFocus={() => prefetchLink(link.href)}
                     onTouchStart={() => prefetchLink(link.href)}
-                    className="rounded-xl px-3 py-2.5 text-sm font-medium tracking-wider uppercase text-gray-800 transition-colors hover:bg-gray-50 hover:text-gray-900"
+                    className="rounded-xl px-3 py-2.5 text-label font-medium tracking-wider uppercase text-gray-800 transition-colors hover:bg-gray-50 hover:text-gray-900"
                   >
                     {link.label}
                   </Link>
@@ -313,7 +313,7 @@ export default function Navbar() {
                     {accountLink && (
                       <Link
                         to={accountLink.to}
-                        className="rounded-xl px-3 py-2.5 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+                        className="rounded-xl px-3 py-2.5 text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
                       >
                         {accountLink.label}
                       </Link>
@@ -324,14 +324,14 @@ export default function Navbar() {
                           closeMenus();
                           toggle();
                         }}
-                        className="rounded-xl px-3 py-2.5 text-left text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+                        className="rounded-xl px-3 py-2.5 text-left text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
                       >
                         CMS
                       </button>
                     )}
                     <button
                       onClick={handleLogout}
-                      className="rounded-xl px-3 py-2.5 text-left text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+                      className="rounded-xl px-3 py-2.5 text-left text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
                     >
                       Cerrar Sesión
                     </button>
@@ -339,7 +339,7 @@ export default function Navbar() {
                 ) : (
                   <Link
                     to="/auth/login"
-                    className="rounded-xl px-3 py-2.5 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+                    className="rounded-xl px-3 py-2.5 text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
                   >
                     Ingreso / Registro
                   </Link>

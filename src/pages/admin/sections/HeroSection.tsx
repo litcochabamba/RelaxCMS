@@ -118,7 +118,7 @@ export default function HeroSection() {
           )},
           { key: 'order', label: 'Orden' },
           { key: 'active', label: 'Estado', render: (item: any) => (
-            <span className={`px-2 py-1 rounded-full text-xs ${item.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+            <span className={`px-2 py-1 rounded-full text-label ${item.active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
               {item.active ? 'Activo' : 'Inactivo'}
             </span>
           )},

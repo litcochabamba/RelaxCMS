@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { useHotels } from './useQueries';
+import { useHotels, useHotelConfig } from './useQueries';
+import { applyTone, cachedTone, isToneId, TONE_CONFIG_KEY } from '../theme/tones';
 import { HOTEL_FALLBACKS, useHotelDataStore } from '../store/hotelStore';
-import type { Hotel } from '../types';
+import type { Hotel, HotelConfig } from '../types';
 
 /**
  * Sincroniza los datos del hotel (nombre, colores, contacto y redes) desde la
@@ -12,6 +13,11 @@ import type { Hotel } from '../types';
 export function useHotelBranding() {
   const { data: hotels } = useHotels();
   const setHotelData = useHotelDataStore((state) => state.setHotelData);
+  const firstHotel = (Array.isArray(hotels) ? hotels[0] : hotels) as Hotel | undefined;
+  const { data: configs } = useHotelConfig(firstHotel?.id || '');
+  const savedTone = (Array.isArray(configs) ? (configs as HotelConfig[]) : []).find(
+    (config) => config.key === TONE_CONFIG_KEY
+  )?.value;
 
   useEffect(() => {
     const hotel = (Array.isArray(hotels) ? hotels[0] : hotels) as Hotel | undefined;
@@ -36,7 +42,9 @@ export function useHotelBranding() {
 
     const root = document.documentElement;
     root.style.setProperty('--brand-primary', branding.primaryColor);
-    root.style.setProperty('--brand-secondary', branding.secondaryColor);
     root.style.setProperty('--brand-accent', branding.accentColor);
-  }, [hotels, setHotelData]);
+    // El tono decide el color secundario: con «azul» se usa el del hotel.
+    const tone = isToneId(savedTone) ? savedTone : configs ? 'azul' : cachedTone();
+    applyTone(tone, branding.secondaryColor);
+  }, [hotels, setHotelData, configs, savedTone]);
 }

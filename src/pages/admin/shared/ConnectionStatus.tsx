@@ -76,7 +76,7 @@ export default function ConnectionStatus() {
       onClick={() => void check(true)}
       title={title}
       aria-label={`${LABELS[state]}. Pulsa para verificar de nuevo.`}
-      className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-gray-400"
+      className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-label font-medium text-gray-700 transition-colors hover:border-gray-400"
     >
       <span className={`h-2 w-2 rounded-full ${DOT[state]}`} />
       <span className="hidden sm:inline">{LABELS[state]}</span>

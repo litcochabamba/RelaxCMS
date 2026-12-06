@@ -76,8 +76,8 @@ function Calendar({ month, onMonthChange, selected, minDate, onSelect, label }: 
           <ChevronLeft className="h-4 w-4" />
         </button>
         <div className="text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700/80">{label}</p>
-          <p className="text-sm font-medium capitalize text-gray-900">
+          <p className="text-label font-semibold uppercase tracking-[0.2em] text-amber-700/80">{label}</p>
+          <p className="text-label font-medium capitalize text-gray-900">
             {format(month, 'MMMM yyyy', { locale: es })}
           </p>
         </div>
@@ -93,7 +93,7 @@ function Calendar({ month, onMonthChange, selected, minDate, onSelect, label }: 
 
       <div className="grid grid-cols-7 gap-y-1 text-center">
         {WEEKDAYS.map((day) => (
-          <span key={day} className="pb-1 text-[10px] font-medium uppercase tracking-wider text-gray-400">
+          <span key={day} className="pb-1 text-label font-medium uppercase tracking-wider text-gray-400">
             {day}
           </span>
         ))}
@@ -109,7 +109,7 @@ function Calendar({ month, onMonthChange, selected, minDate, onSelect, label }: 
               onClick={() => onSelect(iso)}
               aria-label={formatDay(iso)}
               aria-pressed={isSelected}
-              className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm transition-colors ${
+              className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-label transition-colors ${
                 isSelected
                   ? 'bg-gray-900 font-semibold text-white'
                   : isDisabled
@@ -184,7 +184,7 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Fecha de entrada y salida"
-        className="flex h-[52px] w-full items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 text-left font-serif text-base text-gray-900 transition-all focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+        className="flex h-[52px] w-full items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 text-left font-serif text-body text-gray-900 transition-all focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
       >
         <span className="truncate tabular-nums">{summary}</span>
       </button>
@@ -222,7 +222,7 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
 
             <div className="mt-4 grid grid-cols-1 gap-3 border-t border-gray-100 pt-4 sm:grid-cols-2">
               <label className="flex items-center gap-3">
-                <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                <span className="flex items-center gap-1.5 text-label font-semibold uppercase tracking-wider text-gray-400">
                   <Clock className="h-3.5 w-3.5" />
                   Hora entrada
                 </span>
@@ -231,11 +231,11 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
                   step={60}
                   value={value.checkInTime}
                   onChange={(event) => onChange({ ...value, checkInTime: event.target.value })}
-                  className="ml-auto h-9 w-28 rounded-lg border border-gray-200 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                  className="ml-auto h-9 w-28 rounded-lg border border-gray-200 px-3 text-label text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                 />
               </label>
               <label className="flex items-center gap-3">
-                <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                <span className="flex items-center gap-1.5 text-label font-semibold uppercase tracking-wider text-gray-400">
                   <Clock className="h-3.5 w-3.5" />
                   Hora salida
                 </span>
@@ -244,7 +244,7 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
                   step={60}
                   value={value.checkOutTime}
                   onChange={(event) => onChange({ ...value, checkOutTime: event.target.value })}
-                  className="ml-auto h-9 w-28 rounded-lg border border-gray-200 px-3 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                  className="ml-auto h-9 w-28 rounded-lg border border-gray-200 px-3 text-label text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                 />
               </label>
             </div>
@@ -253,7 +253,7 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg bg-gray-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+                className="rounded-lg bg-gray-900 px-5 py-2 text-label font-medium text-white transition-colors hover:bg-gray-800"
               >
                 Listo
               </button>

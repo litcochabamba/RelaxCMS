@@ -46,12 +46,12 @@ export default function ContactSection() {
             animate={isVisible ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="text-4xl md:text-5xl font-serif text-gray-900 mb-6">
+            <h2 className="text-title font-serif text-gray-900 mb-6">
               {getConfigValue(configs, 'contact_title', 'Consulta sin<br />Compromiso').replace('<br />', '\n').split('\n').map((line, i) => (
                 <span key={i}>{line}{i === 0 && <br />}</span>
               ))}
             </h2>
-            <p className="text-gray-600 text-lg leading-relaxed mb-10">
+            <p className="text-gray-600 text-body leading-relaxed mb-10">
               {getConfigValue(configs, 'contact_description', 'Estamos aquí para ayudarte. Envíanos un mensaje y te responderemos lo antes posible.')}
             </p>
 
@@ -122,10 +122,10 @@ export default function ContactSection() {
               onSubmit={handleSubmit}
               className="bg-gray-50 rounded-2xl p-8 lg:p-10 shadow-sm border border-gray-100"
             >
-              <h3 className="text-2xl font-serif text-gray-900 mb-8">Envíanos un mensaje</h3>
+              <h3 className="text-subtitle font-serif text-gray-900 mb-8">Envíanos un mensaje</h3>
               <div className="space-y-5">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Nombre *</label>
+                  <label className="block text-label font-medium text-gray-700 mb-2">Nombre *</label>
                   <input
                     type="text"
                     required
@@ -136,7 +136,7 @@ export default function ContactSection() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Correo *</label>
+                  <label className="block text-label font-medium text-gray-700 mb-2">Correo *</label>
                   <input
                     type="email"
                     required
@@ -147,7 +147,7 @@ export default function ContactSection() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                  <label className="block text-label font-medium text-gray-700 mb-2">Teléfono</label>
                   <input
                     type="tel"
                     value={form.phone}
@@ -157,7 +157,7 @@ export default function ContactSection() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Mensaje *</label>
+                  <label className="block text-label font-medium text-gray-700 mb-2">Mensaje *</label>
                   <textarea
                     rows={5}
                     required
@@ -170,7 +170,7 @@ export default function ContactSection() {
                 <button
                   type="submit"
                   disabled={submitInquiry.isPending}
-                  className="w-full py-4 bg-gray-900 text-white font-semibold text-sm tracking-wider uppercase hover:bg-gray-800 transition-all duration-300 rounded-lg disabled:opacity-50"
+                  className="w-full py-4 bg-gray-900 text-white font-semibold text-label tracking-wider uppercase hover:bg-gray-800 transition-all duration-300 rounded-lg disabled:opacity-50"
                 >
                   {submitInquiry.isPending ? 'Enviando...' : 'Enviar Mensaje'}
                 </button>

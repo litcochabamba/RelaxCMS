@@ -391,8 +391,8 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
     return (
       <div className="space-y-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Atractivos</p>
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="text-label font-medium uppercase tracking-wider text-gray-500">Atractivos</p>
+          <p className="mt-1 text-label text-gray-400">
             Las fotos y videos subidos acá se guardan en Supabase Storage y tienen prioridad sobre
             la carpeta <code>public/atractivos/&lt;carpeta&gt;</code>, que queda como respaldo.
           </p>
@@ -401,14 +401,14 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
         <button
           type="button"
           onClick={add}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-200 p-3 text-sm font-medium text-gray-500 transition-colors hover:border-gray-900 hover:text-gray-900"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-200 p-3 text-label font-medium text-gray-500 transition-colors hover:border-gray-900 hover:text-gray-900"
         >
           <Plus className="h-4 w-4" />
           Agregar atractivo
         </button>
 
         {drafts.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-gray-200 py-6 text-center text-sm text-gray-500">
+          <p className="rounded-xl border border-dashed border-gray-200 py-6 text-center text-label text-gray-500">
             No hay atractivos todavía.
           </p>
         ) : null}
@@ -435,10 +435,10 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                   ) : null}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className={`truncate text-sm font-medium ${draft.active ? 'text-gray-900' : 'text-gray-400'}`}>
+                  <p className={`truncate text-label font-medium ${draft.active ? 'text-gray-900' : 'text-gray-400'}`}>
                     {draft.title || 'Sin nombre'}
                   </p>
-                  <p className="truncate text-[11px] text-gray-400">
+                  <p className="truncate text-label text-gray-400">
                     {uploadedMedia.length > 0
                       ? `${uploadedMedia.length} archivo${uploadedMedia.length === 1 ? '' : 's'} en la galería`
                       : matchedFolder
@@ -499,25 +499,25 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                     value={draft.title}
                     onChange={(event) => patch(draft.key, { title: event.target.value })}
                     placeholder="Nombre (ej. Cañón del Tunki)"
-                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                   />
                   <textarea
                     rows={3}
                     value={draft.description}
                     onChange={(event) => patch(draft.key, { description: event.target.value })}
                     placeholder="Descripción"
-                    className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                    className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                   />
                   <input
                     type="text"
                     value={draft.location}
                     onChange={(event) => patch(draft.key, { location: event.target.value })}
                     placeholder="Ubicación (ej. Colomi, Cochabamba)"
-                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                   />
 
                   <div className="rounded-lg border border-gray-200 bg-white p-2.5">
-                    <label className="mb-1 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+                    <label className="mb-1 flex items-center gap-1.5 text-label font-medium uppercase tracking-wider text-gray-500">
                       <MapPin className="h-3 w-3" />
                       Ubicación en el mapa
                     </label>
@@ -528,7 +528,7 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                         value={draft.latitude}
                         onChange={(event) => patch(draft.key, { latitude: event.target.value })}
                         placeholder="Latitud (ej. -17.38431)"
-                        className="w-1/2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                        className="w-1/2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                       />
                       <input
                         type="text"
@@ -536,16 +536,16 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                         value={draft.longitude}
                         onChange={(event) => patch(draft.key, { longitude: event.target.value })}
                         placeholder="Longitud (ej. -66.13495)"
-                        className="w-1/2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                        className="w-1/2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                       />
                     </div>
                     <div className="mt-1.5 flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-gray-400">Se usa para el mapa de la sección.</p>
+                      <p className="text-label text-gray-400">Se usa para el mapa de la sección.</p>
                       <button
                         type="button"
                         onClick={() => geocode(draft)}
                         disabled={geocodingKey === draft.key}
-                        className="flex items-center gap-1 rounded-lg bg-gray-100 px-2 py-1 text-[11px] font-medium text-gray-600 hover:bg-gray-200 disabled:opacity-50"
+                        className="flex items-center gap-1 rounded-lg bg-gray-100 px-2 py-1 text-label font-medium text-gray-600 hover:bg-gray-200 disabled:opacity-50"
                       >
                         {geocodingKey === draft.key ? (
                           <Loader2 className="h-3 w-3 animate-spin" />
@@ -559,12 +559,12 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
 
                   <div className="rounded-lg border border-gray-200 bg-white p-2.5">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+                      <p className="flex items-center gap-1.5 text-label font-medium uppercase tracking-wider text-gray-500">
                         <ImagePlus className="h-3 w-3" />
                         Fotos y videos
                       </p>
                       <label
-                        className={`flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium ${
+                        className={`flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-label font-medium ${
                           draft.id
                             ? 'bg-gray-900 text-white hover:bg-gray-800'
                             : 'cursor-not-allowed bg-gray-100 text-gray-400'
@@ -617,7 +617,7 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                                 />
                               )}
                               {isVideo ? (
-                                <span className="absolute bottom-1 left-1 flex items-center gap-0.5 rounded bg-black/60 px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-white">
+                                <span className="absolute bottom-1 left-1 flex items-center gap-0.5 rounded bg-black/60 px-1 py-0.5 text-label font-semibold uppercase tracking-wider text-white">
                                   <Film className="h-2.5 w-2.5" />
                                 </span>
                               ) : null}
@@ -639,7 +639,7 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                         })}
                       </div>
                     ) : (
-                      <p className="rounded-lg border border-dashed border-gray-200 bg-white py-3 text-center text-[11px] text-gray-400">
+                      <p className="rounded-lg border border-dashed border-gray-200 bg-white py-3 text-center text-label text-gray-400">
                         {draft.id
                           ? 'Todavía no subiste archivos. Mientras tanto se usa la carpeta del proyecto.'
                           : 'Guardá el atractivo y después subí sus fotos y videos.'}
@@ -648,7 +648,7 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
 
                     {uploadedMedia.length === 0 && matchedFolder && folderCount > 0 ? (
                       <div className="mt-2">
-                        <p className="mb-1 text-[10px] uppercase tracking-wider text-gray-400">
+                        <p className="mb-1 text-label uppercase tracking-wider text-gray-400">
                           Desde {matchedFolder.folder}
                         </p>
                         <div className="grid grid-cols-4 gap-1.5">
@@ -681,14 +681,14 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                   </div>
 
                   <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-gray-500">
+                    <label className="mb-1 flex items-center gap-1.5 text-label font-medium uppercase tracking-wider text-gray-500">
                       <FolderOpen className="h-3 w-3" />
                       Carpeta de medios
                     </label>
                     <select
                       value={draft.folder}
                       onChange={(event) => patch(draft.key, { folder: event.target.value })}
-                      className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                      className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                     >
                       <option value="">Automática (por nombre)</option>
                       {folders.map((folder) => (
@@ -697,7 +697,7 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                         </option>
                       ))}
                     </select>
-                    <p className="mt-1 text-[11px] text-gray-400">
+                    <p className="mt-1 text-label text-gray-400">
                       Respaldo en el proyecto: <code>public/atractivos/{suggestedFolder(draft.title) || 'nombre'}</code>
                     </p>
                   </div>
@@ -705,7 +705,7 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                   <button
                     type="button"
                     onClick={() => setEditingKey(null)}
-                    className="flex items-center gap-1 rounded-lg bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-gray-800"
+                    className="flex items-center gap-1 rounded-lg bg-gray-900 px-2.5 py-1.5 text-label font-medium text-white hover:bg-gray-800"
                   >
                     <Check className="h-3.5 w-3.5" />
                     Listo
@@ -717,7 +717,7 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
               <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50 px-3 py-2">
                 <label
                   htmlFor={`duracion-${draft.key}`}
-                  className="text-[10px] font-medium uppercase tracking-wider text-gray-500"
+                  className="text-label font-medium uppercase tracking-wider text-gray-500"
                 >
                   Duración
                 </label>
@@ -737,16 +737,16 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                     setDurationDrafts((prev) => ({ ...prev, [id]: event.target.value }));
                   }}
                   disabled={!draft.id}
-                  className="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-100 disabled:text-gray-400"
+                  className="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-100 disabled:text-gray-400"
                   aria-label={`Duración del cambio de imagen de ${draft.title || 'este atractivo'}`}
                 />
-                <span className="text-[11px] text-gray-400">seg</span>
+                <span className="text-label text-gray-400">seg</span>
                 {draft.id ? (
                   <button
                     type="button"
                     onClick={() => void saveDuration(draft)}
                     disabled={savingDurationKey === draft.key}
-                    className="ml-auto flex items-center gap-1 rounded-lg bg-gray-900 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
+                    className="ml-auto flex items-center gap-1 rounded-lg bg-gray-900 px-2.5 py-1 text-label font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
                   >
                     {savingDurationKey === draft.key ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -756,14 +756,14 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                     Guardar
                   </button>
                 ) : (
-                  <span className="ml-auto text-[10px] text-gray-400">Guardá el atractivo primero</span>
+                  <span className="ml-auto text-label text-gray-400">Guardá el atractivo primero</span>
                 )}
               </div>
             </div>
           );
         })}
 
-        <p className="text-center text-[11px] text-gray-400">
+        <p className="text-center text-label text-gray-400">
           Los cambios de texto y coordenadas se aplican con Guardar cambios. Los archivos se suben al
           instante.
         </p>
