@@ -58,7 +58,6 @@ const menuItems = [
 // Generic section component for data tables
 function DataSection({ 
   title, 
-  description, 
   isLoading, 
   error, 
   data, 
@@ -71,7 +70,6 @@ function DataSection({
   actionsAlign = 'right',
 }: {
   title: string;
-  description: string;
   isLoading: boolean;
   error: Error | null;
   data: unknown[];
@@ -121,12 +119,8 @@ function DataSection({
       animate={{ opacity: 1, y: 0 }}
       className="space-y-6"
     >
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-serif text-gray-900">{title}</h2>
-          <p className="text-gray-500">{description}</p>
-        </div>
-        {onAdd && (
+      {onAdd && (
+        <div className="flex justify-end">
           <button 
             onClick={onAdd}
             className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors flex items-center gap-2"
@@ -134,8 +128,8 @@ function DataSection({
             <Plus className="w-4 h-4" />
             {addLabel || 'Nuevo'}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {data && data.length > 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
@@ -681,7 +675,6 @@ function HeroSection() {
     <>
       <DataSection
         title="Carrusel Hero"
-        description="Gestiona las imágenes del carrusel principal."
         isLoading={isLoading}
         error={error}
         data={items}
@@ -744,6 +737,9 @@ function RoomsSection() {
   const updateType = useUpdateRoomType();
   const [importOpen, setImportOpen] = useState(false);
   const [imageSavingId, setImageSavingId] = useState<string | null>(null);
+  const [editingPrices, setEditingPrices] = useState(false);
+  const [savingPrices, setSavingPrices] = useState(false);
+  const [priceDraft, setPriceDraft] = useState<Record<string, string>>({});
 
   const saveTypeImage = async (type: RoomTypeInventory, url: string) => {
     setImageSavingId(type.id);
@@ -759,6 +755,69 @@ function RoomsSection() {
 
   const types = (Array.isArray(typesData) ? typesData : []) as RoomTypeInventory[];
   const units = (Array.isArray(unitsData) ? unitsData : []) as RoomUnit[];
+
+  const startEditingPrices = () => {
+    setPriceDraft(
+      Object.fromEntries(types.map((type) => [type.id, type.price != null ? String(type.price) : '']))
+    );
+    setEditingPrices(true);
+  };
+
+  const cancelEditingPrices = () => {
+    if (savingPrices) return;
+    setEditingPrices(false);
+    setPriceDraft({});
+  };
+
+  /**
+   * Guarda sólo los precios que cambiaron. Un campo vacío deja el tipo en
+   * «Consultar». El PMS no pisa estos valores: la importación sólo crea tipos
+   * nuevos (sin precio) y actualiza nombres.
+   */
+  const savePrices = async () => {
+    const invalid: string[] = [];
+    const changes: Array<{ type: RoomTypeInventory; next: number | null }> = [];
+
+    for (const type of types) {
+      const raw = (priceDraft[type.id] ?? '').trim().replace(',', '.');
+      let next: number | null = null;
+      if (raw !== '') {
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed) || parsed < 0) {
+          invalid.push(type.name);
+          continue;
+        }
+        next = Math.round(parsed * 100) / 100;
+      }
+      if (next !== (type.price ?? null)) changes.push({ type, next });
+    }
+
+    if (invalid.length > 0) {
+      toast.error(`Precio no válido en: ${invalid.slice(0, 3).join(', ')}${invalid.length > 3 ? '…' : ''}`);
+      return;
+    }
+    if (changes.length === 0) {
+      toast('No hay cambios de precio');
+      setEditingPrices(false);
+      setPriceDraft({});
+      return;
+    }
+
+    setSavingPrices(true);
+    const results = await Promise.allSettled(
+      changes.map(({ type, next }) => updateType.mutateAsync({ id: type.id, data: { price: next } }))
+    );
+    setSavingPrices(false);
+
+    const failed = results.filter((result) => result.status === 'rejected').length;
+    if (failed === 0) {
+      toast.success(changes.length === 1 ? 'Precio actualizado' : `${changes.length} precios actualizados`);
+      setEditingPrices(false);
+      setPriceDraft({});
+    } else {
+      toast.error(`No se pudieron guardar ${failed} de ${changes.length} precios. Revisá y volvé a intentar.`);
+    }
+  };
 
   const countByType = new Map<string, number>();
   units.forEach((unit) => countByType.set(unit.tipo_id, (countByType.get(unit.tipo_id) || 0) + 1));
@@ -799,20 +858,46 @@ function RoomsSection() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-serif text-gray-900">Tipos de habitación</h2>
-          <p className="text-gray-500">Cada tipo con sus unidades reales, capacidad y tarifa.</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="rounded-full bg-white border border-gray-200 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-gray-500">
+          {types.length} tipos · {totalUnits} unidades · {totalRooms} habitaciones ·{' '}
+          {totalDepartments} departamentos
+        </span>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-white border border-gray-200 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-gray-500">
-            {types.length} tipos · {totalUnits} unidades · {totalRooms} habitaciones ·{' '}
-            {totalDepartments} departamentos
-          </span>
+          {editingPrices ? (
+            <>
+              <button
+                type="button"
+                onClick={cancelEditingPrices}
+                disabled={savingPrices}
+                className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
+              >
+                <X className="h-4 w-4" /> Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => void savePrices()}
+                disabled={savingPrices}
+                className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
+              >
+                {savingPrices ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                Guardar precios
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={startEditingPrices}
+              disabled={types.length === 0}
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
+            >
+              <Edit className="h-4 w-4" /> Editar precios
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setImportOpen(true)}
-            disabled={!hotelId}
+            disabled={!hotelId || editingPrices}
             className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
           >
             <RefreshCw className="h-4 w-4" /> Importar desde RelaxPMS
@@ -890,7 +975,33 @@ function RoomsSection() {
                           </td>
                           <td className="px-6 py-3 text-sm text-gray-700">{capacity}</td>
                           <td className="px-6 py-3 text-sm text-gray-700">
-                            {type.price ? `Bs. ${type.price.toLocaleString('es-BO')}` : 'Consultar'}
+                            {editingPrices ? (
+                              <label className="flex items-center gap-2">
+                                <span className="text-gray-400">Bs.</span>
+                                <input
+                                  type="number"
+                                  inputMode="decimal"
+                                  min={0}
+                                  step="any"
+                                  value={priceDraft[type.id] ?? ''}
+                                  onChange={(event) =>
+                                    setPriceDraft((draft) => ({ ...draft, [type.id]: event.target.value }))
+                                  }
+                                  onKeyDown={(event) => {
+                                    if (event.key === 'Enter') void savePrices();
+                                    if (event.key === 'Escape') cancelEditingPrices();
+                                  }}
+                                  disabled={savingPrices}
+                                  placeholder="Consultar"
+                                  aria-label={`Precio de ${type.name}`}
+                                  className="w-28 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:border-gray-900 focus:outline-none disabled:opacity-60"
+                                />
+                              </label>
+                            ) : type.price ? (
+                              `Bs. ${type.price.toLocaleString('es-BO')}`
+                            ) : (
+                              'Consultar'
+                            )}
                           </td>
                         </tr>
                       );
@@ -1504,13 +1615,7 @@ function ServicesSection() {
   return (
     <>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-serif text-gray-900">Servicios del hotel</h2>
-            <p className="text-gray-500">
-              Gestiona los servicios del hotel y los grupos que se ven en la portada.
-            </p>
-          </div>
+        <div className="flex items-center justify-end">
           <button
             onClick={() => openNew()}
             className="flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
@@ -2032,13 +2137,7 @@ function GallerySection() {
           if (!deleteGalleryItem.isPending) setImageToDelete(null);
         }}
       />
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-serif text-gray-900">Galería</h2>
-          <p className="text-gray-500">
-            Habitaciones, departamentos e instalaciones tal como se publican en el sitio.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-4">
         <a
           href={`${import.meta.env.BASE_URL}galeria`}
           target="_blank"
@@ -2642,7 +2741,6 @@ function AttractionsSection() {
     <>
       <DataSection
         title="Atractivos Turísticos"
-        description="Gestiona los atractivos turísticos cercanos."
         isLoading={isLoading}
         error={error}
         data={items}
@@ -2852,7 +2950,6 @@ function CommentsSection() {
     <>
       <DataSection
       title="Comentarios"
-      description="Gestiona los comentarios y testimonios."
       isLoading={isLoading}
       error={error}
       data={comments || []}
@@ -2978,7 +3075,6 @@ function ReservationsSection() {
   return (
     <DataSection
       title="Reservas"
-      description="Solicitudes recibidas desde el formulario público."
       isLoading={isLoading}
       error={error}
       data={reservations || []}
@@ -3241,11 +3337,7 @@ function PromotionsSection() {
           if (!deletingId) setPromotionToDelete(null);
         }}
       />
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-serif text-gray-900">Promociones</h2>
-          <p className="text-gray-500">Ofertas visibles en la página de promociones.</p>
-        </div>
+      <div className="flex items-center justify-end gap-3">
         <button
           type="button"
           onClick={openNew}
@@ -3711,7 +3803,6 @@ function ClientsSection() {
 
       <DataSection
         title="Clientes"
-        description="Cuentas de clientes del hotel (distintas de los usuarios del sistema)."
         isLoading={isLoading}
         error={error ? new Error(error) : null}
         data={visibleClients}
@@ -4086,7 +4177,6 @@ function UsersSection() {
 
       <DataSection
         title="Usuarios"
-        description="Gestiona los usuarios del sistema."
         isLoading={isLoading}
         error={error}
         data={users || []}
@@ -4176,9 +4266,9 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="h-screen overflow-hidden bg-gray-50 flex">
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-gray-900 text-white transition-all duration-300 flex flex-col`}>
+      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} shrink-0 bg-gray-900 text-white transition-all duration-300 flex flex-col`}>
         {/* Logo */}
         <div className="h-16 flex items-center px-6 border-b border-white/10">
           {sidebarOpen ? (
@@ -4235,9 +4325,9 @@ export default function AdminDashboard() {
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         {/* Top bar */}
-        <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+        <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center justify-between px-6">
           <h1 className="text-lg font-serif text-gray-900">
             {menuItems.find(i => i.id === activeSection)?.label || 'Panel de Control'}
           </h1>
@@ -4261,7 +4351,7 @@ export default function AdminDashboard() {
         </header>
 
         {/* Content area */}
-        <main className="flex-1 p-6 overflow-y-auto">
+        <main className="flex-1 min-h-0 p-6 overflow-y-auto">
           <div>
             {activeSection === 'dashboard' && (
               <motion.div
