@@ -20,3 +20,5 @@ playwright-report
 
 # Respuestas guardadas por scripts/probar-pms.ps1
 scripts/salida-pms/
+
+*.md

@@ -184,7 +184,7 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Fecha de entrada y salida"
-        className="flex h-[52px] w-full items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 text-left font-serif text-body text-gray-900 transition-all focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+        className="flex h-[52px] w-full items-center gap-3 rounded-lg border border-transparent bg-white px-4 text-left font-serif text-body text-gray-900 transition-all focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
       >
         <span className="truncate tabular-nums">{summary}</span>
       </button>

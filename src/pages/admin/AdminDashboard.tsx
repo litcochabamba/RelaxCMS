@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../store/authStore';
+import { useHotelDataStore } from '../../store/hotelStore';
 import ConnectionStatus from './shared/ConnectionStatus';
 import CountryCodesEditor from '../../components/admin/CountryCodesEditor';
 import StayScheduleSettings from '../../components/admin/StayScheduleSettings';
 import ThemeToneSettings from '../../components/admin/ThemeToneSettings';
+import HotelSettingsForm from '../../components/admin/HotelSettingsForm';
 import { useHotels, adminPromotionsQueryOptions } from '../../hooks/useQueries';
 import { Loader2 } from 'lucide-react';
-import { menuItems } from './shared/menuItems';
+import { menuGroups, menuItems } from './shared/menuItems';
 
 const sectionLoaders = {
   dashboard: () => import('./sections/DashboardOverview'),
@@ -49,6 +51,8 @@ export default function AdminDashboard() {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const { user, logout } = useAuthStore();
+  // El título del menú es el nombre del hotel que se edita en Administración › Sistema.
+  const { hotelName, logoUrl } = useHotelDataStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: hotels } = useHotels();
@@ -70,58 +74,82 @@ export default function AdminDashboard() {
   return (
     <div className="h-screen overflow-hidden bg-gray-100 flex">
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} shrink-0 bg-gray-900 text-white transition-all duration-300 flex flex-col`}>
+      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} relative shrink-0 min-h-0 overflow-hidden bg-gray-900 text-white transition-all duration-300 flex flex-col`}>
         {/* Logo */}
-        <div className="h-16 flex items-center px-6 border-b border-white/10">
+        <div className={`h-16 flex items-center border-b border-white/10 ${sidebarOpen ? 'px-6' : 'justify-center'}`}>
           {sidebarOpen ? (
-            <span className="text-subtitle font-serif font-semibold">CMS Hotel</span>
+            <span className="text-subtitle font-serif font-semibold truncate" title={hotelName}>{hotelName}</span>
+          ) : logoUrl ? (
+            // Contraído: el logo del hotel (Administración › Sistema); sin logo, la inicial.
+            <img src={logoUrl} alt={hotelName} title={hotelName} className="h-10 w-10 rounded-lg object-cover" />
           ) : (
-            <span className="text-body font-serif font-semibold mx-auto">H</span>
+            <span className="text-body font-serif font-semibold" title={hotelName}>{hotelName.charAt(0).toUpperCase()}</span>
           )}
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-4">
-          {/* Ir a Web button */}
-          <a
-            href="/"
-            className="w-full flex items-center gap-3 px-6 py-3 text-label text-white/60 hover:text-white hover:bg-white/5 transition-all"
-          >
-            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
-            {sidebarOpen && <span>Ir a Web</span>}
-          </a>
-          {menuItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveSection(item.id)}
-              onMouseEnter={() => prefetchSection(item.id)}
-              onFocus={() => prefetchSection(item.id)}
-              className={`w-full flex items-center gap-3 px-6 py-3 text-label transition-all ${
-                activeSection === item.id
-                  ? 'bg-white/10 text-white border-r-2 border-white'
-                  : 'text-white/60 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
-              </svg>
-              {sidebarOpen && <span>{item.label}</span>}
-            </button>
+        {/* Nav: secciones agrupadas por tarea */}
+        <nav className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-3" aria-label="Secciones del panel">
+          {menuGroups.map((group, index) => (
+            <div key={group.label ?? 'top'} role="group" aria-label={group.label}>
+              {group.label &&
+                (sidebarOpen ? (
+                  <p className="px-6 pt-5 pb-2 text-label text-white/40">{group.label}</p>
+                ) : (
+                  <div className={`mx-auto w-8 border-t border-white/10 ${index === 0 ? '' : 'my-3'}`} aria-hidden="true" />
+                ))}
+              {group.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveSection(item.id)}
+                  onMouseEnter={() => prefetchSection(item.id)}
+                  onFocus={() => prefetchSection(item.id)}
+                  title={sidebarOpen ? undefined : item.label}
+                  aria-current={activeSection === item.id ? 'page' : undefined}
+                  className={`flex items-center text-label transition-all ${
+                    sidebarOpen ? 'w-full gap-3 px-6 py-2.5' : 'mx-auto my-0.5 h-11 w-11 justify-center rounded-lg'
+                  } ${
+                    activeSection === item.id
+                      ? `bg-white/10 text-white ${sidebarOpen ? 'border-r-2 border-white' : ''}`
+                      : 'text-white/60 hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
+                  </svg>
+                  {sidebarOpen ? <span>{item.label}</span> : <span className="sr-only">{item.label}</span>}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
 
-        {/* Toggle */}
-        <div className="p-4 border-t border-white/10">
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="w-full flex items-center justify-center gap-2 py-2 text-white/60 hover:text-white transition-colors text-label"
+        {/* Pie: salir a la web y contraer */}
+        <div className="p-2 border-t border-white/10">
+          <a
+            href="/"
+            title={sidebarOpen ? undefined : 'Ir a la web'}
+            className={`flex items-center rounded-md text-label text-white/60 hover:text-white hover:bg-white/5 transition-all ${
+              sidebarOpen ? 'w-full gap-3 px-4 py-2.5' : 'mx-auto h-11 w-11 justify-center'
+            }`}
           >
-            <svg className={`w-5 h-5 transition-transform ${sidebarOpen ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+            {sidebarOpen ? <span>Ir a la web</span> : <span className="sr-only">Ir a la web</span>}
+          </a>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-expanded={sidebarOpen}
+            className={`flex items-center rounded-md text-white/60 hover:text-white hover:bg-white/5 transition-colors text-label ${
+              sidebarOpen ? 'w-full gap-3 px-4 py-2.5' : 'mx-auto h-11 w-11 justify-center'
+            }`}
+          >
+            <svg className={`w-5 h-5 shrink-0 transition-transform ${sidebarOpen ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
             </svg>
-            {sidebarOpen && <span>Contraer</span>}
+            {sidebarOpen ? <span>Contraer</span> : <span className="sr-only">Expandir menú</span>}
           </button>
         </div>
       </aside>
@@ -168,20 +196,11 @@ export default function AdminDashboard() {
               </motion.div>
             )}
 
-            {activeSection === 'settings' && (
-              <motion.div
-                key="settings"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-              >
-                <div className="space-y-6">
-                  <ThemeToneSettings />
-                  <StayScheduleSettings />
-                  <CountryCodesEditor />
-                </div>
-              </motion.div>
-            )}
+            {/* Administración: cada ajuste tiene su propia sección */}
+            {activeSection === 'system' && <HotelSettingsForm />}
+            {activeSection === 'appearance' && <ThemeToneSettings />}
+            {activeSection === 'schedule' && <StayScheduleSettings />}
+            {activeSection === 'country-codes' && <CountryCodesEditor />}
 
             {activeSection === 'hero' && <HeroSection />}
             {activeSection === 'rooms' && <RoomsSection />}

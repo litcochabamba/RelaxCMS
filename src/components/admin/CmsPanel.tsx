@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { deleteMedia, storagePathFromUrl, uploadCloudinaryImage } from '../../api/client';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCmsPanelStore } from '../../store/cmsStore';
@@ -14,6 +13,7 @@ import {
 import HeroMediaPicker, { SlideMediaPreview, type HeroMediaField } from './HeroMediaPicker';
 import ImageFolderPicker from './ImageFolderPicker';
 import ImageUploadButton from './ImageUploadButton';
+import HotelSettingsForm from './HotelSettingsForm';
 import ServicesEditor, { type ServicesEditorHandle } from './ServicesEditor';
 import HomeBlocksEditor from './HomeBlocksEditor';
 import AttractionsEditor, { type AttractionsEditorHandle } from './AttractionsEditor';
@@ -51,7 +51,6 @@ import {
   Trash2,
   GripVertical,
   Image as ImageIcon,
-  Upload,
   ChevronUp,
   ChevronDown,
   Megaphone,
@@ -210,7 +209,6 @@ export default function CmsPanel() {
   const upsertConfig = useUpsertHotelConfig();
 
   const [editingHotel, setEditingHotel] = useState<Record<string, string>>({});
-  const [logoUploading, setLogoUploading] = useState(false);
 
   // Hero slides state
   const [editingSlideId, setEditingSlideId] = useState<string | null>(null);
@@ -327,33 +325,6 @@ export default function CmsPanel() {
     }
   };
 
-  const handleSaveSettings = async () => {
-    if (!hotelId) return;
-    const whatsapp = (editingHotel.whatsapp || '').replace(/[^0-9]/g, '');
-    if (whatsapp.length < 8) {
-      toast.error('El WhatsApp debe llevar el código de país, sin + ni espacios. Ej: 59162665925');
-      return;
-    }
-    try {
-      await updateHotel.mutateAsync({
-        id: hotelId,
-        data: {
-          name: editingHotel.name,
-          whatsapp,
-          email: editingHotel.email,
-          address: editingHotel.address,
-          facebook: editingHotel.facebook,
-          instagram: editingHotel.instagram,
-          tiktok: editingHotel.tiktok,
-          logo_url: editingHotel.logo_url || null,
-        },
-      });
-      toast.success('Configuracion actualizada');
-    } catch {
-      toast.error('Error al guardar configuracion');
-    }
-  };
-
   const handleSaveAttractionDurations = async (durations: Record<string, number>) => {
     if (!hotelId) throw new Error('Falta el hotel');
     await upsertConfig.mutateAsync({
@@ -364,44 +335,8 @@ export default function CmsPanel() {
     });
   };
 
-  const handleLogoUpload = async (file: File | undefined) => {
-    if (!file || !hotelId) return;
-    setLogoUploading(true);
-    const { upload, error } = await uploadCloudinaryImage(file, 'relaxweb/branding');
-    if (error || !upload) {
-      toast.error(error || 'No se pudo subir el logo');
-      setLogoUploading(false);
-      return;
-    }
-    try {
-      await updateHotel.mutateAsync({ id: hotelId, data: { logo_url: upload.url } });
-      setEditingHotel((prev) => ({ ...prev, logo_url: upload.url }));
-      toast.success('Logo actualizado');
-    } catch {
-      toast.error('No se pudo guardar el logo');
-    }
-    setLogoUploading(false);
-  };
-
-  const handleLogoRemove = async () => {
-    if (!hotelId) return;
-    const previous = editingHotel.logo_url;
-    setLogoUploading(true);
-    try {
-      await updateHotel.mutateAsync({ id: hotelId, data: { logo_url: null } });
-      setEditingHotel((prev) => ({ ...prev, logo_url: '' }));
-      const path = previous ? storagePathFromUrl(previous) : null;
-      if (path) await deleteMedia(path);
-      toast.success('Logo eliminado');
-    } catch {
-      toast.error('No se pudo quitar el logo');
-    }
-    setLogoUploading(false);
-  };
-
   const handleSave = async (section: string) => {
     if (section === 'colors') return handleSaveColors();
-    if (section === 'settings') return handleSaveSettings();
     if (['info', 'booking', 'services', 'rooms', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(section)) {
       return handleSaveSection(section);
     }
@@ -798,120 +733,8 @@ export default function CmsPanel() {
                       </div>
                     )}
 
-                    {/* Settings section */}
-                    {activeSection === 'settings' && (
-                      <div className="space-y-5">
-                        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                          <p className="mb-2 text-label font-medium uppercase tracking-wider text-gray-500">
-                            Logo
-                          </p>
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-16 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-white">
-                              {editingHotel.logo_url ? (
-                                <img
-                                  src={editingHotel.logo_url}
-                                  alt="Vista previa del logo"
-                                  className="max-h-14 w-auto max-w-[112px] object-contain"
-                                />
-                              ) : (
-                                <span className="px-2 text-center text-label uppercase tracking-wider text-gray-400">
-                                  Sin logo
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <label
-                                className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-label font-medium text-white ${
-                                  logoUploading ? 'bg-gray-400' : 'bg-gray-900 hover:bg-gray-800'
-                                }`}
-                              >
-                                {logoUploading ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <Upload className="h-3.5 w-3.5" />
-                                )}
-                                {editingHotel.logo_url ? 'Cambiar' : 'Subir logo'}
-                                <input
-                                  type="file"
-                                  accept="image/png,image/jpeg,image/webp,image/svg+xml,image/avif"
-                                  className="hidden"
-                                  disabled={logoUploading}
-                                  onChange={(event) => {
-                                    void handleLogoUpload(event.target.files?.[0]);
-                                    event.target.value = '';
-                                  }}
-                                />
-                              </label>
-                              {editingHotel.logo_url ? (
-                                <button
-                                  type="button"
-                                  onClick={() => void handleLogoRemove()}
-                                  disabled={logoUploading}
-                                  className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-label font-medium text-red-500 hover:bg-red-50 disabled:opacity-50"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                  Quitar
-                                </button>
-                              ) : null}
-                            </div>
-                          </div>
-                          <p className="mt-2 text-label text-gray-400">
-                            PNG, JPG, WebP o SVG. Se guarda al subirlo y se muestra en el navbar y en el
-                            footer.
-                          </p>
-                        </div>
-
-                        {[
-                          { key: 'name', label: 'Nombre del Hotel', type: 'text', placeholder: 'Nombre del hotel' },
-                          { key: 'whatsapp', label: 'WhatsApp', type: 'tel', placeholder: '59162665925' },
-                          { key: 'email', label: 'Correo', type: 'email', placeholder: 'info@hotel.com' },
-                          { key: 'address', label: 'Direccion', type: 'textarea', placeholder: 'Direccion completa' },
-                          { key: 'facebook', label: 'Facebook', type: 'url', placeholder: 'https://facebook.com/...' },
-                          { key: 'instagram', label: 'Instagram', type: 'url', placeholder: 'https://instagram.com/...' },
-                          { key: 'tiktok', label: 'TikTok', type: 'url', placeholder: 'https://tiktok.com/@...' },
-                        ].map(({ key, label, type, placeholder }) => (
-                          <div key={key}>
-                            <label className="block text-label font-medium text-gray-700 mb-2">{label}</label>
-                            {type === 'textarea' ? (
-                              <textarea
-                                rows={2}
-                                value={editingHotel[key] || ''}
-                                onChange={(e) => setEditingHotel({ ...editingHotel, [key]: e.target.value })}
-                                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 resize-none"
-                                placeholder={placeholder}
-                              />
-                            ) : (
-                              <input
-                                type={type}
-                                value={editingHotel[key] || ''}
-                                onChange={(e) =>
-                                  setEditingHotel({
-                                    ...editingHotel,
-                                    /*
-                                     * El WhatsApp se guarda solo con dígitos y código
-                                     * de país: es el número con el que se arma el
-                                     * enlace wa.me de reservas y consultas.
-                                     */
-                                    [key]:
-                                      key === 'whatsapp'
-                                        ? e.target.value.replace(/[^0-9]/g, '').slice(0, 15)
-                                        : e.target.value,
-                                  })
-                                }
-                                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900"
-                                placeholder={placeholder}
-                              />
-                            )}
-                            {key === 'whatsapp' ? (
-                              <p className="mt-1 text-label text-gray-400">
-                                Código de país + número, sin +, espacios ni guiones. Ej: 59162665925.
-                                A este número llegan las reservas y las consultas por promoción.
-                              </p>
-                            ) : null}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                    {/* Datos del hotel: mismo formulario que Administración › Sistema */}
+                    {activeSection === 'settings' && <HotelSettingsForm variant="panel" />}
 
                     {/* Hero slides section */}
                     {activeSection === 'hero' && (
@@ -1834,7 +1657,7 @@ export default function CmsPanel() {
                       />
                     )}
 
-                    {['colors', 'settings', 'info', 'booking', 'services', 'rooms', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(activeSection || '') && (
+                    {['colors', 'info', 'booking', 'services', 'rooms', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(activeSection || '') && (
                       <button
                         onClick={() => handleSave(activeSection || '')}
                         disabled={updateHotel.isPending}

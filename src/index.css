@@ -141,7 +141,7 @@
   }
 
   .container-wide {
-    width: calc(100% - 20px);
+    width: calc(100% - 160px);
     max-width: none;
     margin-left: auto;
     margin-right: auto;

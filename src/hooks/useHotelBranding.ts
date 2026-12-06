@@ -40,6 +40,10 @@ export function useHotelBranding() {
 
     setHotelData(branding);
 
+    // El título de la pestaña sigue al nombre del hotel (las páginas con título
+    // propio, como «Promociones · …», lo arman con el mismo nombre).
+    if (hotel?.name && !document.title.includes('·')) document.title = hotel.name;
+
     const root = document.documentElement;
     root.style.setProperty('--brand-primary', branding.primaryColor);
     root.style.setProperty('--brand-accent', branding.accentColor);

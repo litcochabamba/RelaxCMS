@@ -344,9 +344,7 @@ export default function UsersSection() {
               <div className="flex items-center gap-2">
                 <span className="font-medium text-gray-900">{item.name}</span>
                 {currentUser?.id === item.id && (
-                  <span className="px-2 py-0.5 rounded-full bg-gray-900 text-white text-label uppercase tracking-wider">
-                    Vos
-                  </span>
+                  <span className="text-label text-gray-500">(Actual)</span>
                 )}
               </div>
             ),

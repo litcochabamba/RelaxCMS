@@ -68,8 +68,6 @@ function ClientRoute({ children }: { children: React.ReactNode }) {
 function PublicLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user } = useAuthStore();
   const showCms = isAuthenticated && (user?.role === 'admin' || user?.role === 'moderator');
-  // Nombre, colores, contacto y redes del hotel vienen de la base de datos.
-  useHotelBranding();
 
   return (
     <>
@@ -93,6 +91,9 @@ function AppRoutes() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isAuthRoute = location.pathname.startsWith('/auth');
+  // Nombre, logo, colores y contacto del hotel vienen de la base de datos.
+  // Se cargan en toda la app: la web pública y también el panel (/admin).
+  useHotelBranding();
 
   return (
     <Suspense fallback={<LoadingSpinner />}>

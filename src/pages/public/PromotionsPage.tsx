@@ -63,9 +63,10 @@ export default function PromotionsPage() {
       });
   }, [promotionsData]);
 
+  const { hotelName } = useHotelDataStore();
   useEffect(() => {
-    document.title = 'Promociones · Hostal Relax II';
-  }, []);
+    document.title = `Promociones · ${hotelName}`;
+  }, [hotelName]);
 
   return (
     <div className="min-h-screen bg-white pt-24 pb-16">

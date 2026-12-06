@@ -42,8 +42,8 @@ function formatDateDisplay(dateStr: string) {
 function FieldLabel({ icon: Icon, children }: { icon: typeof Calendar; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 mb-3">
-      <Icon className="w-4 h-4 text-gray-400" />
-      <span className="text-label font-semibold tracking-wider uppercase text-gray-400 whitespace-nowrap">
+      <Icon className="w-4 h-4 text-white/60" />
+      <span className="text-label font-semibold tracking-wider uppercase text-white/70 whitespace-nowrap">
         {children}
       </span>
     </div>
@@ -226,7 +226,8 @@ export default function AvailabilityBar() {
       style={{ marginTop: topOffset }}
       className="relative z-20 max-w-6xl mx-auto px-4"
     >
-      <div className="bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] p-6 lg:p-8">
+      {/* El fondo sigue el color del sistema (Azul noche o Grafito cálido), como el navbar y el footer. */}
+      <div className="rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.18)] p-6 lg:p-8" style={{ backgroundColor: 'var(--brand-secondary)' }}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.85fr_0.95fr_1.35fr_auto] gap-5 items-end">
           {/* Fecha (entrada y salida) */}
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">
@@ -240,7 +241,7 @@ export default function AvailabilityBar() {
             <select
               value={roomType}
               onChange={(e) => setRoomType(e.target.value)}
-              className="w-full h-[52px] border border-gray-200 rounded-lg px-4 text-gray-900 text-body focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all font-serif bg-white"
+              className="w-full h-[52px] border border-transparent rounded-lg px-4 text-gray-900 text-body focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all font-serif bg-white"
             >
               {selectableTypes.length === 0 ? (
                 <option value="">Sin tipos disponibles</option>
@@ -263,7 +264,7 @@ export default function AvailabilityBar() {
                 onClick={() => setGuestsOpen((open) => !open)}
                 aria-haspopup="true"
                 aria-expanded={guestsOpen}
-                className="w-full h-[52px] flex items-center justify-between gap-2 border border-gray-200 rounded-lg px-4 text-gray-900 text-body font-serif bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
+                className="w-full h-[52px] flex items-center justify-between gap-2 border border-transparent rounded-lg px-4 text-gray-900 text-body font-serif bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
               >
                 <span className="truncate text-left">{guestsSummary}</span>
                 <ChevronDown
@@ -299,14 +300,14 @@ export default function AvailabilityBar() {
           {/* Botón consultar */}
           <button
             onClick={handleConsult}
-            className="w-full lg:w-auto h-[52px] flex-shrink-0 bg-gray-900 text-white font-semibold text-label tracking-wider uppercase px-8 rounded-lg hover:bg-gray-800 transition-all duration-300 hover:shadow-lg whitespace-nowrap sm:col-span-2 lg:col-span-1"
+            className="w-full lg:w-auto h-[52px] flex-shrink-0 bg-white text-gray-900 font-semibold text-label tracking-wider uppercase px-8 rounded-lg hover:bg-gray-100 transition-all duration-300 hover:shadow-lg whitespace-nowrap sm:col-span-2 lg:col-span-1 focus-visible:outline-white"
           >
             Consultar
           </button>
         </div>
 
         {soldOut && typeFreeFrom ? (
-          <p className="mt-4 text-label text-gray-500">
+          <p className="mt-4 text-label text-white/70">
             Sin unidades libres para esas fechas · {roomType} vuelve a estar disponible desde el{' '}
             {typeFreeFrom.split('-').reverse().join('/')} · {checkoutTime}
           </p>
