@@ -177,7 +177,7 @@ export default function HotelSettingsForm({ variant = 'page' }: { variant?: 'pag
         </div>
       </div>
       <p className="mt-2 text-label text-gray-500">
-        PNG, JPG, WebP o SVG. Se guarda al subirlo y se muestra en el navbar y en el footer.
+        Se guarda al subirlo y se muestra en el menú de la web y en el pie de página. Usa PNG o WebP con fondo transparente.
       </p>
     </div>
   );
@@ -244,7 +244,7 @@ export default function HotelSettingsForm({ variant = 'page' }: { variant?: 'pag
     <div className="space-y-6">
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <h3 className="text-subtitle font-serif text-gray-900 mb-1">Identidad</h3>
-        <p className="text-label text-gray-500 mb-4">El logo y el nombre aparecen en el menú y el pie de página de la web.</p>
+        <p className="text-label text-gray-500 mb-4">El logo aparece en el menú de la web y en el pie de página. El nombre se usa en el panel, la pestaña del navegador y los textos.</p>
         {logo}
       </div>
       <div className="bg-white rounded-xl border border-gray-200 p-6">

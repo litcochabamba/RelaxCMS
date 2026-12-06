@@ -16,14 +16,15 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           {/* Brand */}
           <div>
-            {logoUrl ? (
+            {/* El logo (Administración › Sistema) ya lleva el nombre: no se repite en texto. */}
+            <Link to="/" className="mb-6 inline-block" aria-label={`${hotelName}, ir al inicio`}>
               <img
-                src={logoUrl}
+                src={logoUrl || `${import.meta.env.BASE_URL}logo/relax.webp`}
                 alt={hotelName}
-                className="mb-4 h-12 w-auto max-w-[180px] rounded-lg bg-white/95 object-contain px-2 py-1"
+                loading="lazy"
+                className="h-auto w-full max-w-[260px] object-contain"
               />
-            ) : null}
-            <h4 className="text-subtitle font-serif mb-4">{hotelName}</h4>
+            </Link>
             <p className="text-white/60 leading-relaxed">
               Experiencia hospitalaria de clase mundial. Disfruta de una estancia inolvidable en el corazón de Cochabamba.
             </p>

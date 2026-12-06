@@ -1,38 +1,58 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useMediaQuery, useScrollPosition } from '../../hooks/useUtils';
+import { ChevronDown, LogIn, User } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useHotelDataStore } from '../../store/hotelStore';
 import { useCmsPanelStore } from '../../store/cmsStore';
 import { cn } from '../../utils/helpers';
 import { prefetchPromotionsPage } from '../../utils/prefetchPromotions';
 
+const BASE = import.meta.env.BASE_URL;
+
+// Páginas del sitio, con una miniatura liviana (public/menu, WebP de ~400 px).
 const navLinks = [
-  { label: 'Inicio', href: '/' },
-  { label: 'Galería', href: '/galeria' },
-  { label: 'Promociones', href: '/promociones' },
-  { label: 'Contacto', href: '/contacto' },
+  { label: 'Inicio', href: '/', description: 'Portada, habitaciones y reserva', image: `${BASE}menu/inicio.webp` },
+  { label: 'Galería', href: '/galeria', description: 'Habitaciones y departamentos en fotos', image: `${BASE}menu/galeria.webp` },
+  { label: 'Promociones', href: '/promociones', description: 'Ofertas y paquetes vigentes', image: `${BASE}menu/promociones.webp` },
+  { label: 'Contacto', href: '/contacto', description: 'Dirección, WhatsApp y mensaje', image: `${BASE}menu/contacto.webp` },
 ];
 
-// Ancho mínimo para que las pestañas no se metan debajo del logo centrado
-// (nombre del hotel incluido). Por debajo, el menú pasa al desplegable móvil.
-const DESKTOP_NAV_QUERY = '(min-width: 1200px)';
+const ROLE_LABEL: Record<string, string> = {
+  admin: 'Administrador',
+  moderator: 'Moderador',
+  client: 'Cliente',
+};
 
+/**
+ * Navbar en forma de píldora: cerrada muestra el logo y el botón «Menú»; al
+ * abrirse crece hasta ser una tarjeta con las páginas, el logo grande, la
+ * cuenta y, para el personal del hotel, el «Modo edición» que abre el CMS.
+ */
 export default function Navbar() {
-  const { isScrolled } = useScrollPosition();
-  const showDesktopNav = useMediaQuery(DESKTOP_NAV_QUERY);
   const { isAuthenticated, user, logout } = useAuthStore();
   const { hotelName, logoUrl } = useHotelDataStore();
+  // El logo sale de Administración › Sistema; sin logo cargado se usa el dorado de public/logo.
+  const logo = logoUrl || `${BASE}logo/relax.webp`;
   const hotelId = useHotelDataStore((state) => state.hotelId);
   const queryClient = useQueryClient();
-  const { toggle } = useCmsPanelStore();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const { isOpen: cmsOpen, toggle: toggleCms } = useCmsPanelStore();
+  const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const isStaff = user?.role === 'admin' || user?.role === 'moderator';
+  const initial = user?.name?.charAt(0).toUpperCase() || '';
+
+  // Un solo lugar decide a dónde lleva la cuenta: al panel para el personal del
+  // hotel y a la cuenta propia para los clientes.
+  const accountLink = isStaff
+    ? { to: '/admin', label: 'Panel de control' }
+    : user?.role === 'client'
+      ? { to: '/cuenta', label: 'Mi cuenta' }
+      : null;
 
   // Al pasar el mouse, enfocar o tocar "Promociones" se descarga el chunk de la
   // página y se piden sus datos; el clic ya no arranca nada desde cero.
@@ -40,315 +60,237 @@ export default function Navbar() {
     if (href === '/promociones') prefetchPromotionsPage(queryClient, hotelId);
   };
 
-  // Un solo lugar decide a dónde lleva la cuenta: al panel para el personal del
-  // hotel y a la cuenta propia para los clientes.
-  const accountLink = isStaff
-    ? { to: '/admin', label: 'Panel de Control' }
-    : user?.role === 'client'
-      ? { to: '/cuenta', label: 'Mi cuenta' }
-      : null;
-
+  // Se cierra al cambiar de página.
   useEffect(() => {
-    setMobileOpen(false);
-    setUserMenuOpen(false);
+    setOpen(false);
   }, [location]);
 
-  // Si la ventana crece mientras el menú móvil está abierto, se cierra.
+  // Se cierra al tocar fuera o con Escape (el foco vuelve al botón).
   useEffect(() => {
-    if (showDesktopNav) setMobileOpen(false);
-  }, [showDesktopNav]);
-
-  const closeMenus = () => {
-    setMobileOpen(false);
-    setUserMenuOpen(false);
-  };
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   const handleLogout = () => {
     logout();
-    closeMenus();
+    setOpen(false);
   };
 
-  const isHomePage = location.pathname === '/';
-  const isScrolledActive = isScrolled || !isHomePage;
+  const handleCms = () => {
+    toggleCms();
+    setOpen(false);
+  };
 
   return (
-    <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500',
-          isScrolledActive
-            ? 'bg-white/95 backdrop-blur-md shadow-lg shadow-black/5'
-            : 'bg-transparent'
-        )}
-      >
-        <div className="container-wide">
-          <div className="flex items-center justify-between h-20">
-            {/* Left nav links */}
-            {showDesktopNav && (
-              <div className="flex items-center gap-8">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    to={link.href}
-                    onMouseEnter={() => prefetchLink(link.href)}
-                    onFocus={() => prefetchLink(link.href)}
-                    onTouchStart={() => prefetchLink(link.href)}
-                    className={cn(
-                      'text-label font-medium tracking-wider uppercase transition-colors duration-300',
-                      isScrolledActive
-                        ? 'text-gray-700 hover:text-gray-900'
-                        : 'text-white/80 hover:text-white'
-                    )}
-                    style={
-                      location.pathname === link.href
-                        ? { color: isScrolledActive ? 'var(--brand-primary)' : 'var(--brand-accent)' }
-                        : undefined
-                    }
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            )}
+    // Capa fija que no intercepta clics: solo la píldora los recibe. En pantallas
+    // medianas o grandes usa .container-wide, así su borde derecho coincide con
+    // el del contenido de todas las secciones.
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-50">
+      <div className="flex justify-end px-3 md:container-wide md:px-[10px]">
+    <motion.nav
+      ref={navRef}
+      aria-label="Menú principal"
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className={cn(
+        'pointer-events-auto shrink-0 overflow-hidden border border-white/15 text-white shadow-2xl shadow-black/25',
+        'backdrop-blur-xl backdrop-saturate-150',
+        // Crece desde la esquina superior derecha: hacia la izquierda y hacia abajo.
+        'transition-[width,border-radius] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
+        open
+          ? 'w-[min(680px,calc(100vw-1.5rem))] rounded-[1.6rem] md:w-[min(680px,calc(100vw-6.5rem))]'
+          : 'w-[9.5rem] rounded-full'
+      )}
+      style={{
+        // El fondo sigue el color del sistema (Azul noche o Grafito cálido).
+        backgroundColor: open
+          ? 'color-mix(in srgb, var(--brand-secondary) 92%, transparent)'
+          : 'color-mix(in srgb, var(--brand-secondary) 62%, transparent)',
+      }}
+    >
+      {/* La píldora cerrada es solo el botón «Menú» */}
+      <div className="flex justify-end p-1.5">
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls="menu-principal"
+          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+          className={cn(
+            'flex min-h-[44px] items-center justify-between gap-2 rounded-full py-1 pl-4 pr-1 text-label font-semibold',
+            open ? 'border border-white/25' : 'w-full'
+          )}
+        >
+          <span className="flex items-center gap-2">
+            Menú
+            <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', open && 'rotate-180')} aria-hidden="true" />
+          </span>
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-label font-bold"
+            style={{ backgroundColor: 'var(--brand-accent)', color: '#1b160a' }}
+            aria-hidden="true"
+          >
+            {isAuthenticated && initial ? initial : <User className="h-4 w-4" />}
+          </span>
+        </button>
+      </div>
 
-            {/* Logo - centered */}
-            <Link to="/" className="absolute left-1/2 -translate-x-1/2 flex items-center gap-3">
-              {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={hotelName}
-                  className={cn(
-                    'w-auto object-contain transition-all duration-300',
-                    isScrolledActive
-                      ? 'h-10 max-w-[180px]'
-                      : 'h-10 max-w-[160px] rounded-md bg-white/90 px-2 py-1 shadow-sm backdrop-blur-sm'
-                  )}
+      {/* Tarjeta abierta */}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id="menu-principal"
+            key="menu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="grid max-h-[calc(100svh-6rem)] gap-4 overflow-y-auto px-3.5 pb-4 pt-1">
+              <p className="text-label text-white/55">Explorar</p>
+              <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {navLinks.map((link) => {
+                  const active = location.pathname === link.href;
+                  return (
+                    <li key={link.href}>
+                      <Link
+                        to={link.href}
+                        aria-current={active ? 'page' : undefined}
+                        onMouseEnter={() => prefetchLink(link.href)}
+                        onFocus={() => prefetchLink(link.href)}
+                        onTouchStart={() => prefetchLink(link.href)}
+                        className={cn(
+                          'group relative isolate flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-2xl p-2.5 sm:aspect-[3/4]',
+                          active && 'ring-2'
+                        )}
+                        style={active ? ({ '--tw-ring-color': 'var(--brand-accent)' } as CSSProperties) : undefined}
+                      >
+                        <img
+                          src={link.image}
+                          alt=""
+                          loading="lazy"
+                          className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        />
+                        <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/30 to-black/0" />
+                        <span className="font-serif text-body">{link.label}</span>
+                        <span className="text-label leading-snug text-white/75">{link.description}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <Link to="/" aria-label={`${hotelName}, ir al inicio`} className="my-1 block rounded-2xl">
+                <motion.img
+                  src={logo}
+                  alt=""
+                  loading="lazy"
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: 0.2, duration: 0.5 }}
+                  className="mx-auto block h-auto max-h-72 w-full object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.35)]"
                 />
-              ) : (
-                <div className="flex items-center gap-2">
-                  <div
-                    className={cn(
-                      'w-8 h-8 rounded-sm flex items-center justify-center',
-                      isScrolledActive ? '' : 'bg-white/20'
-                    )}
-                    style={isScrolledActive ? { backgroundColor: 'var(--brand-secondary)' } : undefined}
-                  >
-                    <span className="text-body font-serif font-bold text-white">H</span>
-                  </div>
-                  <span
-                    className={cn(
-                      'text-subtitle font-serif font-semibold tracking-wide',
-                      isScrolledActive ? 'text-gray-900' : 'text-white'
-                    )}
-                  >
-                    {hotelName}
+              </Link>
+
+              <p className="text-label text-white/55">Tu cuenta</p>
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/[0.06] p-3">
+                <span
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-label font-bold"
+                  style={{ backgroundColor: 'var(--brand-accent)', color: '#1b160a' }}
+                  aria-hidden="true"
+                >
+                  {isAuthenticated && initial ? initial : <User className="h-5 w-5" />}
+                </span>
+                <span className="grid min-w-0 flex-1">
+                  <span className="truncate font-semibold">{isAuthenticated ? user?.name : 'Visitante'}</span>
+                  <span className="text-label text-white/60">
+                    {isAuthenticated ? ROLE_LABEL[user?.role || ''] || 'Usuario' : 'Ingresa para reservar más rápido'}
                   </span>
+                </span>
+                <span className="flex flex-wrap gap-2">
+                  {isAuthenticated ? (
+                    <>
+                      {accountLink && (
+                        <Link
+                          to={accountLink.to}
+                          className="inline-flex min-h-[40px] items-center rounded-full bg-white px-4 text-label font-semibold text-gray-900"
+                        >
+                          {accountLink.label}
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="inline-flex min-h-[40px] items-center rounded-full border border-white/25 px-4 text-label transition-colors hover:border-white/60"
+                      >
+                        Cerrar sesión
+                      </button>
+                    </>
+                  ) : (
+                    <Link
+                      to="/auth/login"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-4 text-label font-semibold text-gray-900"
+                    >
+                      <LogIn className="h-4 w-4" aria-hidden="true" />
+                      Ingreso / Registro
+                    </Link>
+                  )}
+                </span>
+              </div>
+
+              {/* Personal del hotel: el CMS se enciende como un modo, no como un botón más */}
+              {isStaff && (
+                <div
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-dashed p-3.5"
+                  style={{ borderColor: 'color-mix(in srgb, var(--brand-accent) 60%, transparent)' }}
+                >
+                  <span className="grid">
+                    <span id="modo-edicion" className="font-semibold">
+                      Modo edición
+                    </span>
+                    <span className="text-label text-white/60">Abre el panel CMS para editar el contenido de esta página.</span>
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={cmsOpen}
+                    aria-labelledby="modo-edicion"
+                    onClick={handleCms}
+                    className="relative h-[30px] w-[52px] shrink-0 rounded-full transition-colors"
+                    style={{ backgroundColor: cmsOpen ? 'var(--brand-accent)' : 'rgba(255,255,255,0.2)' }}
+                  >
+                    <span
+                      className={cn(
+                        'absolute left-[3px] top-[3px] h-6 w-6 rounded-full bg-white transition-transform',
+                        cmsOpen && 'translate-x-[22px]'
+                      )}
+                    />
+                  </button>
                 </div>
               )}
-            </Link>
-
-            {/* Right side */}
-            {showDesktopNav && (
-              <div className="flex items-center gap-6">
-                {isAuthenticated ? (
-                  <div className="relative">
-                    <button
-                      onClick={() => setUserMenuOpen(!userMenuOpen)}
-                      className={cn(
-                        'flex items-center gap-2 text-label font-medium transition-colors',
-                        isScrolledActive ? 'text-gray-700 hover:text-gray-900' : 'text-white/80 hover:text-white'
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          'w-8 h-8 rounded-full flex items-center justify-center text-label font-bold',
-                          isScrolledActive ? 'text-white' : 'bg-white/20 text-white'
-                        )}
-                        style={isScrolledActive ? { backgroundColor: 'var(--brand-secondary)' } : undefined}
-                      >
-                        {user?.name?.charAt(0) || 'U'}
-                      </div>
-                      <span className="hidden lg:inline max-w-[140px] truncate">{user?.name}</span>
-                    </button>
-                    <AnimatePresence>
-                      {userMenuOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: 8 }}
-                          className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 py-2"
-                        >
-                          {accountLink && (
-                            <Link
-                              to={accountLink.to}
-                              onClick={closeMenus}
-                              className="block px-4 py-2 text-label text-gray-700 hover:bg-gray-50"
-                            >
-                              {accountLink.label}
-                            </Link>
-                          )}
-                          <button
-                            onClick={handleLogout}
-                            className="block w-full text-left px-4 py-2 text-label text-gray-700 hover:bg-gray-50"
-                          >
-                            Cerrar Sesión
-                          </button>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                ) : (
-                  <Link
-                    to="/auth/login"
-                    className={cn(
-                      'text-label font-medium tracking-wider uppercase transition-colors duration-300',
-                      isScrolledActive ? 'text-gray-700 hover:text-gray-900' : 'text-white/80 hover:text-white'
-                    )}
-                  >
-                    Ingreso
-                  </Link>
-                )}
-                {/* CMS Panel Toggle (admin only) */}
-                {isStaff && (
-                  <button
-                    onClick={toggle}
-                    className={cn(
-                      'px-4 py-2 text-label font-semibold tracking-wider uppercase rounded transition-all',
-                      isScrolledActive
-                        ? 'text-white hover:opacity-90'
-                        : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur'
-                    )}
-                    style={isScrolledActive ? { backgroundColor: 'var(--brand-secondary)' } : undefined}
-                  >
-                    CMS
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Mobile menu button */}
-            {!showDesktopNav && (
-              <button
-                onClick={() => setMobileOpen(!mobileOpen)}
-                className={cn(
-                  'ml-auto p-2 rounded transition-colors',
-                  isScrolledActive ? 'text-gray-900' : 'text-white'
-                )}
-                aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-                aria-expanded={mobileOpen}
-              >
-                <div className="w-6 h-5 flex flex-col justify-between">
-                  <span
-                    className={cn(
-                      'w-full h-0.5 transition-all duration-300 origin-left',
-                      isScrolledActive ? 'bg-gray-900' : 'bg-white',
-                      mobileOpen && 'rotate-45'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'w-full h-0.5 transition-all duration-300',
-                      isScrolledActive ? 'bg-gray-900' : 'bg-white',
-                      mobileOpen && 'opacity-0'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'w-full h-0.5 transition-all duration-300 origin-left',
-                      isScrolledActive ? 'bg-gray-900' : 'bg-white',
-                      mobileOpen && '-rotate-45'
-                    )}
-                  />
-                </div>
-              </button>
-            )}
-          </div>
-        </div>
-      </motion.nav>      {/*
-       * Menú móvil: panel desplegable anclado bajo el navbar. Antes era una
-       * capa a pantalla completa que tapaba la página entera; así el visitante
-       * mantiene el contexto de lo que estaba viendo.
-       */}
-      <AnimatePresence>
-        {!showDesktopNav && mobileOpen && (
-          <>
-            {/* Capa invisible: cierra el panel al tocar fuera, sin oscurecer. */}
-            <button
-              type="button"
-              aria-label="Cerrar menú"
-              onClick={closeMenus}
-              className="fixed inset-0 z-40 cursor-default"
-              tabIndex={-1}
-            />
-            <motion.div
-              initial={{ opacity: 0, y: -8, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.98 }}
-              transition={{ type: 'tween', duration: 0.2, ease: 'easeOut' }}
-              className="fixed right-4 top-[5.25rem] z-50 w-[min(18rem,calc(100vw-2rem))] origin-top-right overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 shadow-2xl shadow-black/15"
-            >
-              <nav className="flex flex-col">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    to={link.href}
-                    onMouseEnter={() => prefetchLink(link.href)}
-                    onFocus={() => prefetchLink(link.href)}
-                    onTouchStart={() => prefetchLink(link.href)}
-                    className="rounded-xl px-3 py-2.5 text-label font-medium tracking-wider uppercase text-gray-800 transition-colors hover:bg-gray-50 hover:text-gray-900"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-
-              <div className="my-1.5 h-px bg-gray-100" />
-
-              <div className="flex flex-col">
-                {isAuthenticated ? (
-                  <>
-                    {accountLink && (
-                      <Link
-                        to={accountLink.to}
-                        className="rounded-xl px-3 py-2.5 text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
-                      >
-                        {accountLink.label}
-                      </Link>
-                    )}
-                    {isStaff && (
-                      <button
-                        onClick={() => {
-                          closeMenus();
-                          toggle();
-                        }}
-                        className="rounded-xl px-3 py-2.5 text-left text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
-                      >
-                        CMS
-                      </button>
-                    )}
-                    <button
-                      onClick={handleLogout}
-                      className="rounded-xl px-3 py-2.5 text-left text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
-                    >
-                      Cerrar Sesión
-                    </button>
-                  </>
-                ) : (
-                  <Link
-                    to="/auth/login"
-                    className="rounded-xl px-3 py-2.5 text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
-                  >
-                    Ingreso / Registro
-                  </Link>
-                )}
-              </div>
-            </motion.div>
-          </>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </motion.nav>
+      </div>
+    </div>
   );
 }
