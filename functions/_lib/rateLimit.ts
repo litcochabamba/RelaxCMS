@@ -36,13 +36,18 @@ function clientIp(request: Request): string {
   return (request.headers.get('CF-Connecting-IP') || forwardedIp || 'desconocida').trim();
 }
 
-async function registerAttempt(env: Env, key: string, limit: number): Promise<AttemptResult> {
+async function registerAttempt(
+  env: Env,
+  key: string,
+  limit: number,
+  windowMinutes: number = WINDOW_MINUTES
+): Promise<AttemptResult> {
   const result = await serviceRequest<Array<{ allowed: boolean; retry_after_seconds: number }>>(
     env,
     'rpc/check_registration_attempt',
     {
       method: 'POST',
-      body: JSON.stringify({ p_key: key, p_limit: limit, p_window_minutes: WINDOW_MINUTES }),
+      body: JSON.stringify({ p_key: key, p_limit: limit, p_window_minutes: windowMinutes }),
     }
   );
 
@@ -69,6 +74,65 @@ export async function checkRegistrationAttempts(
   if (!aliasAttempt.allowed) return aliasAttempt;
 
   return registerAttempt(env, `ip:${ipHash}`, IP_LIMIT);
+}
+
+/**
+ * Límite de intentos del login. Tres contadores en `intentos_registro`, cada
+ * uno con ventana de 15 minutos (la clave del usuario va hasheada):
+ *
+ *  - usuario + IP: 5 intentos. Es el que frena la fuerza bruta normal y no
+ *    deja que un tercero bloquee la cuenta real desde otra IP.
+ *  - IP: 20 intentos, para quien prueba muchos usuarios desde un mismo lugar.
+ *    Es alto a propósito: en un hostal varias personas comparten la IP.
+ *  - usuario (cualquier IP): 50 intentos, contra ataques repartidos entre muchas IP.
+ *
+ * Un ingreso correcto reinicia el contador usuario + IP. Si el limitador
+ * falla, el login sigue: el captcha continúa siendo la barrera principal.
+ */
+const LOGIN_WINDOW_MINUTES = 15;
+const LOGIN_PAIR_LIMIT = 5;
+const LOGIN_IP_LIMIT = 20;
+const LOGIN_USER_LIMIT = 50;
+
+async function loginKeys(request: Request, username: string) {
+  const ipHash = await sha256Hex(clientIp(request));
+  const userHash = await sha256Hex(username.trim().toLowerCase());
+  return {
+    pair: `login:user:${userHash}|ip:${ipHash}`,
+    ip: `login:ip:${ipHash}`,
+    user: `login:user:${userHash}`,
+  };
+}
+
+export async function checkLoginAttempts(
+  env: Env,
+  request: Request,
+  username: string
+): Promise<AttemptResult> {
+  const keys = await loginKeys(request, username);
+
+  const pair = await registerAttempt(env, keys.pair, LOGIN_PAIR_LIMIT, LOGIN_WINDOW_MINUTES);
+  if (!pair.allowed) return pair;
+
+  const ip = await registerAttempt(env, keys.ip, LOGIN_IP_LIMIT, LOGIN_WINDOW_MINUTES);
+  if (!ip.allowed) return ip;
+
+  return registerAttempt(env, keys.user, LOGIN_USER_LIMIT, LOGIN_WINDOW_MINUTES);
+}
+
+/** Ingreso correcto: se reinicia el contador usuario + IP. */
+export async function clearLoginAttempts(env: Env, request: Request, username: string): Promise<void> {
+  const keys = await loginKeys(request, username);
+  await serviceRequest(env, `intentos_registro?attempt_key=eq.${encodeURIComponent(keys.pair)}`, {
+    method: 'DELETE',
+    prefer: 'return=minimal',
+  });
+}
+
+/** Contacto público: 5 mensajes por IP cada 30 minutos. */
+export async function checkInquiryAttempts(env: Env, request: Request): Promise<AttemptResult> {
+  const ipHash = await sha256Hex(clientIp(request));
+  return registerAttempt(env, `inquiry:ip:${ipHash}`, 5, WINDOW_MINUTES);
 }
 
 /** Borra contadores viejos cada tanto para que la tabla no crezca sin límite. */

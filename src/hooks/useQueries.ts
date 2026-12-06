@@ -537,8 +537,15 @@ export function useSubmitComment() {
 export function useSubmitInquiry() {
   return useMutation({
     mutationFn: async (inquiry: { hotel_id: string; name: string; email: string; phone?: string; message: string }) => {
-      const { error } = await db.insert('consultas', inquiry);
-      if (error) throw new Error(error);
+      // Endpoint público (valida, limita por IP e inserta con la clave secreta):
+      // el CRUD del CMS exige sesión y un visitante no la tiene.
+      const response = await fetch(`${import.meta.env.BASE_URL}api/public/inquiry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(inquiry),
+      });
+      const body = (await response.json().catch(() => null)) as { error?: string | null } | null;
+      if (!response.ok) throw new Error(body?.error || 'No se pudo enviar el mensaje');
     },
   });
 }

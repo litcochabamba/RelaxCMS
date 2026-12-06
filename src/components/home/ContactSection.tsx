@@ -31,8 +31,8 @@ export default function ContactSection() {
       });
       toast.success('¡Mensaje enviado! Te responderemos pronto.');
       setForm({ name: '', email: '', phone: '', message: '' });
-    } catch {
-      toast.error('Error al enviar el mensaje');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Error al enviar el mensaje');
     }
   };
 

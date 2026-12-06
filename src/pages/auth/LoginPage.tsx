@@ -42,7 +42,9 @@ export default function LoginPage() {
 
   const { login, register, isLoading } = useAuthStore();
   const navigate = useNavigate();
-  const { data: countries = [], isLoading: loadingCountries } = useCountryCodes();
+  // Solo se piden los países al abrir la pestaña de registro: entrar a la página
+  // para iniciar sesión no necesita esa lista.
+  const { data: countries = [], isLoading: loadingCountries } = useCountryCodes(mode === 'register');
 
   const selectedCountry = useMemo(
     () => countries.find((country) => country.iso === countryIso && country.dial === dialCode) || null,

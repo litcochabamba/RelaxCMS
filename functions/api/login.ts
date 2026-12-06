@@ -14,6 +14,7 @@ import {
   verifyClientPassword,
   verifyPassword,
 } from '../_lib/supabase';
+import { checkLoginAttempts, clearLoginAttempts, pruneOldAttempts } from '../_lib/rateLimit';
 import { verifyTurnstile } from '../_lib/turnstile';
 
 const UNAVAILABLE = 'El ingreso no está disponible en este momento. Probá más tarde.';
@@ -57,6 +58,23 @@ export async function handleLogin(request: Request, env: Env): Promise<Response>
     return json({ error: captcha.error || 'Captcha inválido' }, captcha.status || 400);
   }
 
+  // El límite va después del captcha: así quien no lo resuelve no puede gastar
+  // los contadores ni bloquear la cuenta de otra persona.
+  const attempts = await checkLoginAttempts(env, request, username);
+  if (!attempts.allowed) {
+    const minutes = Math.max(1, Math.ceil(attempts.retryAfterSeconds / 60));
+    return json(
+      {
+        error: `Demasiados intentos de ingreso. Esperá ${minutes} minuto${
+          minutes === 1 ? '' : 's'
+        } y probá de nuevo.`,
+      },
+      429,
+      { 'Retry-After': String(attempts.retryAfterSeconds) }
+    );
+  }
+  void pruneOldAttempts(env);
+
   // ---------- Usuario del sistema ----------
   const userCheck = await verifyPassword(env, username, password);
   if (userCheck.unavailable) {
@@ -76,6 +94,8 @@ export async function handleLogin(request: Request, env: Env): Promise<Response>
 
     // `expiresAt` viaja al navegador para que caduque su copia local al mismo
     // tiempo que la cookie HttpOnly, en vez de quedar una sesión zombi.
+    await clearLoginAttempts(env, request, username);
+
     const expiresAt = Date.now() + SESSION_TTL_MS;
     const token = await createSessionToken(env, {
       sub: user.id,
@@ -104,6 +124,8 @@ export async function handleLogin(request: Request, env: Env): Promise<Response>
       body: JSON.stringify({ last_login: new Date().toISOString() }),
       prefer: 'return=minimal',
     });
+
+    await clearLoginAttempts(env, request, username);
 
     const expiresAt = Date.now() + SESSION_TTL_MS;
     const token = await createSessionToken(env, {

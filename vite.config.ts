@@ -13,6 +13,7 @@ import { handleDb } from "./functions/api/admin/db";
 import { handleMedia } from "./functions/api/admin/media";
 import { handleCloudinarySignature } from "./functions/api/admin/cloudinary-signature";
 import { handlePublicComment } from "./functions/api/public/comment";
+import { handlePublicInquiry } from "./functions/api/public/inquiry";
 import { handlePublicReservation } from "./functions/api/public/reservation";
 import { handlePublicPromotionInquiry } from "./functions/api/public/promotion-inquiry";
 import { handlePublicAvailability } from "./functions/api/public/availability";
@@ -274,6 +275,7 @@ function devApiPlugin(loadEnvVars: () => Record<string, string>): Plugin {
           else if (pathname === "/api/admin/cloudinary-signature")
             response = await handleCloudinarySignature(request, typedEnv);
           else if (pathname === "/api/public/comment") response = await handlePublicComment(request, typedEnv);
+          else if (pathname === "/api/public/inquiry") response = await handlePublicInquiry(request, typedEnv);
           else if (pathname === "/api/public/reservation") response = await handlePublicReservation(request, typedEnv);
           else if (pathname === "/api/public/promotion-inquiry")
             response = await handlePublicPromotionInquiry(request, typedEnv);
