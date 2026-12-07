@@ -160,7 +160,6 @@ export interface Service {
   description: string | null;
   /** Foto opcional de el servicio; se muestra dentro de la tarjeta. */
   image_url: string | null;
-  category: string;
   value: string | null;
   order: number;
   active: boolean;

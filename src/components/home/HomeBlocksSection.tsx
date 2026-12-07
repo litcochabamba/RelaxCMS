@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 import type { HomeBlock, HomeBlockPlacement } from '../../types';
 import { toneColor } from '../../theme/tones';
 
+/** El tono del tema se guarda como el azul original y se pinta con el tono elegido. */
+const THEME_TONE_HEX = '#1a1a2e';
+
 export const PLACEMENT_LABELS: Record<HomeBlockPlacement, string> = {
   showcase: 'Información',
   services: 'Servicios del hotel',
@@ -20,12 +23,12 @@ export function defaultBlock(kind: HomeBlock['kind'], after: HomeBlockPlacement)
     title: kind === 'aviso' ? 'Ofertas de temporada' : 'Novedades del hotel',
     text:
       kind === 'aviso'
-        ? 'Descubrí las promociones vigentes y reservá con precio especial.'
-        : 'Descuentos y paquetes vigentes · Consultá en recepción',
+        ? 'Descubre las promociones vigentes y reserva con precio especial.'
+        : 'Descuentos y paquetes vigentes · Consulta en recepción',
     image_url: '',
     height: kind === 'aviso' ? 340 : 56,
-    bg: kind === 'aviso' ? '#1a1a2e' : '#d4af37',
-    fg: kind === 'aviso' ? '#ffffff' : '#1a1a2e',
+    bg: kind === 'aviso' ? THEME_TONE_HEX : '#d4af37',
+    fg: kind === 'aviso' ? '#ffffff' : THEME_TONE_HEX,
     button_label: 'Ir a promociones',
     button_href: '/promociones',
     speed: kind === 'cinta' ? 22 : 0,
@@ -33,11 +36,28 @@ export function defaultBlock(kind: HomeBlock['kind'], after: HomeBlockPlacement)
   };
 }
 
+/** Orden de la página: los bloques se listan y se guardan en ese orden. */
+export function sortHomeBlocks(blocks: HomeBlock[]): HomeBlock[] {
+  return blocks
+    .map((block, index) => ({ block, index }))
+    .sort((a, b) => PLACEMENTS.indexOf(a.block.after) - PLACEMENTS.indexOf(b.block.after) || a.index - b.index)
+    .map(({ block }) => block);
+}
+
 /**
  * Lee `home_blocks` de la configuración. Tolera valores viejos o corruptos:
  * cualquier bloque inválido se descarta en lugar de romper la página.
+ *
+ * Para el sitio (`forSite`), el azul original se cambia por el tono del tema.
+ * El editor recibe colores hexadecimales, que es lo que acepta el selector de
+ * color; si ya se había guardado el tono como variable, vuelve a ser el azul.
  */
-export function parseHomeBlocks(value?: string | null): HomeBlock[] {
+export function parseHomeBlocks(value?: string | null, forSite = true): HomeBlock[] {
+  const color = (raw: unknown, fallback: string) => {
+    const text = typeof raw === 'string' && raw.trim() ? raw.trim() : fallback;
+    if (forSite) return toneColor(text);
+    return text === 'var(--brand-secondary)' ? THEME_TONE_HEX : text;
+  };
   if (!value) return [];
   try {
     const parsed: unknown = JSON.parse(value);
@@ -69,8 +89,8 @@ export function parseHomeBlocks(value?: string | null): HomeBlock[] {
           text: typeof item.text === 'string' ? item.text : '',
           image_url: typeof item.image_url === 'string' ? item.image_url : '',
           height: Number.isFinite(height) ? Math.min(Math.max(height, 120), 1200) : 340,
-          bg: toneColor(typeof item.bg === 'string' && item.bg ? item.bg : '#1a1a2e'),
-          fg: toneColor(typeof item.fg === 'string' && item.fg ? item.fg : '#ffffff'),
+          bg: color(item.bg, THEME_TONE_HEX),
+          fg: color(item.fg, '#ffffff'),
           button_label: typeof item.button_label === 'string' ? item.button_label : '',
           button_href: typeof item.button_href === 'string' ? item.button_href : '',
           speed: Number.isFinite(speed) ? Math.min(Math.max(speed, 0), 120) : 0,

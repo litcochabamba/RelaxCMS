@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import ImageUploadButton from '../../../components/admin/ImageUploadButton';
+import Media from '../../../components/common/Media';
 import { SERVICE_ICON_OPTIONS, DEFAULT_SERVICE_ICON, getServiceIcon } from '../../../utils/serviceIcons';
 import { ChevronDown, Loader2, Check, X } from 'lucide-react';
 
@@ -12,13 +13,12 @@ export type RecordValues = Record<string, string | boolean>;
 export type RecordField = {
   key: string;
   label: string;
-  type?: 'text' | 'textarea' | 'number' | 'select' | 'icon' | 'image' | 'checkbox';
+  type?: 'text' | 'textarea' | 'number' | 'icon' | 'image' | 'checkbox';
   placeholder?: string;
   hint?: string;
-  options?: string[];
   wide?: boolean;
-  /** En un select, deja escribir un valor que no está en la lista. */
-  allowCustom?: boolean;
+  /** En un campo de imagen, permite también subir un video. */
+  video?: boolean;
 };
 
 export function toNumber(value: string | boolean | undefined, fallback = 0) {
@@ -162,38 +162,6 @@ export function RecordDialog({
                       value={String(value ?? '') || DEFAULT_SERVICE_ICON}
                       onChange={(icon) => onChange(field.key, icon)}
                     />
-                  ) : field.type === 'select' ? (
-                    <div className="space-y-2">
-                      <select
-                        value={
-                          field.allowCustom && !(field.options || []).includes(String(value ?? ''))
-                            ? '__new__'
-                            : String(value ?? '')
-                        }
-                        onChange={(event) =>
-                          onChange(field.key, event.target.value === '__new__' ? '' : event.target.value)
-                        }
-                        className={controlClass}
-                      >
-                        {(field.options || []).map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                        {field.allowCustom ? <option value="__new__">Otro grupo…</option> : null}
-                      </select>
-                      {field.allowCustom &&
-                      !(field.options || []).includes(String(value ?? '')) ? (
-                        <input
-                          type="text"
-                          value={String(value ?? '')}
-                          placeholder={field.placeholder || 'Nombre del grupo'}
-                          onChange={(event) => onChange(field.key, event.target.value)}
-                          className={controlClass}
-                          autoFocus
-                        />
-                      ) : null}
-                    </div>
                   ) : field.type === 'image' ? (
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -209,15 +177,14 @@ export function RecordDialog({
                           label="Subir"
                           successMessage=""
                           disabled={busy}
+                          accept={field.video ? 'image/*,video/*' : 'image/*'}
                           onUploaded={(url) => onChange(field.key, url)}
                         />
                       </div>
                       {String(value ?? '') ? (
-                        <img
-                          src={String(value)}
-                          alt=""
-                          className="h-20 w-32 rounded-lg border border-gray-200 object-cover"
-                        />
+                        <div className="relative h-20 w-32 overflow-hidden rounded-lg border border-gray-200">
+                          <Media src={String(value)} alt="" showVideoBadge />
+                        </div>
                       ) : null}
                     </div>
                   ) : field.type === 'checkbox' ? (

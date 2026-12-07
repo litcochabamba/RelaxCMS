@@ -17,12 +17,12 @@ import HotelSettingsForm from './HotelSettingsForm';
 import ServicesEditor, { type ServicesEditorHandle } from './ServicesEditor';
 import HomeBlocksEditor from './HomeBlocksEditor';
 import AttractionsEditor, { type AttractionsEditorHandle } from './AttractionsEditor';
+import NearbyPlacesEditor, { type NearbyPlacesEditorHandle } from './NearbyPlacesEditor';
+import { NEARBY_PLACES_KEY } from '../../utils/nearbyPlaces';
 import RoomInventoryEditor from './RoomInventoryEditor';
 import HeaderImagePicker from './HeaderImagePicker';
 import { DEFAULT_PAGE_HEADER_IMAGE, PAGE_HEADER_STYLE_KEY } from '../layout/PageHeader';
 import Media from '../common/Media';
-import MapEmbed from '../common/MapEmbed';
-import { resolveMapEmbed } from '../../utils/mapEmbed';
 import {
   DEFAULT_INFO_TITLE,
   DEFAULT_INFO_DESCRIPTION,
@@ -42,7 +42,6 @@ import {
   BedDouble,
   Phone,
   Map,
-  MapPin,
   MessageSquare,
   Settings,
   Loader2,
@@ -116,8 +115,6 @@ function serializeInfoSets(sets: ShowcaseImageSet[]): string {
       id: set.id,
       main: set.images[0],
       secondary: set.images[1],
-      mainMap: set.maps?.[0] ?? null,
-      secondaryMap: set.maps?.[1] ?? null,
     }))
   );
 }
@@ -187,11 +184,10 @@ export default function CmsPanel() {
   const { data: services = [], isLoading: servicesLoading } = useServices(hotelId, true);
   const { data: heroSlides = [], isLoading: heroLoading } = useHeroSlides(hotelId);
   const { data: hotelConfigs = [] } = useHotelConfig(hotelId);
-  const servicesGroupsConfig =
-    (hotelConfigs as ConfigEntry[]).find((config) => config.key === 'services_groups')?.value || '';
   const servicesEditorRef = useRef<ServicesEditorHandle>(null);
   const { data: attractionsAll = [], isLoading: attractionsLoading } = useAttractionsWithImages(hotelId, true);
   const attractionsEditorRef = useRef<AttractionsEditorHandle>(null);
+  const nearbyEditorRef = useRef<NearbyPlacesEditorHandle>(null);
   const attractionsFolderOverrides =
     (hotelConfigs as ConfigEntry[]).find((config) => config.key === 'attractions_media_folders')?.value || '';
   const attractionsDurations = parseAttractionDurations(
@@ -363,8 +359,9 @@ export default function CmsPanel() {
           value: serializeInfoSets(infoSets),
           group: 'sections',
         });
+        await nearbyEditorRef.current?.save();
       }
-      // Servicios del hotel: grupos, orden, visibilidad e ítems viven en su propio editor.
+      // Servicios del hotel: lista, orden y visibilidad viven en su propio editor.
       if (section === 'services') {
         await servicesEditorRef.current?.save();
       }
@@ -426,29 +423,10 @@ export default function CmsPanel() {
     );
   };
 
-  // Cada espacio de un conjunto puede ser imagen/video (null) o mapa (string
-  // con el enlace pegado; vacío = modo mapa todavía sin enlace).
-  const updateInfoSetMap = (
-    index: number,
-    slot: 'main' | 'secondary',
-    link: string | null
-  ) => {
-    setInfoSets((prev) =>
-      prev.map((set, position) => {
-        if (position !== index) return set;
-        const maps: [string | null, string | null] = set.maps
-          ? [set.maps[0], set.maps[1]]
-          : [null, null];
-        maps[slot === 'main' ? 0 : 1] = link;
-        return { ...set, maps };
-      })
-    );
-  };
-
   const addInfoSet = () => {
     setInfoSets((prev) => [
       ...prev,
-      { id: `info-${Date.now()}`, images: ['', ''], maps: [null, null] },
+      { id: `info-${Date.now()}`, images: ['', ''] },
     ]);
   };
 
@@ -1093,23 +1071,20 @@ export default function CmsPanel() {
 
                         <div>
                           <div className="flex items-baseline justify-between mb-3">
-                            <p className="text-label font-medium text-gray-500 uppercase tracking-wider">Imágenes y videos del carrusel</p>
+                            <p className="text-label font-medium text-gray-500 uppercase tracking-wider">Fotos y videos</p>
                             <span className="text-label text-gray-400">
                               {infoSets.length} conjunto{infoSets.length !== 1 ? 's' : ''}
                             </span>
                           </div>
 
                           <p className="text-label text-gray-400 -mt-1 mb-2">
-                            Cada espacio puede ser Imagen o Mapa. Para el mapa pegá la URL completa de Google
-                            Maps o coordenadas (lat, lng). Los enlaces cortos maps.app.goo.gl no se pueden
-                            leer.
+                            Se muestran a los costados del mapa «Cerca de todo» y se van turnando de a una, en el
+                            orden de los conjuntos. Un espacio vacío simplemente no se muestra.
                           </p>
 
                           <div className="space-y-3">
                             {infoSets.map((set, index) => {
                               const slot = infoPickerSlot[set.id] || 'main';
-                              const maps = set.maps || [null, null];
-                              const selectedIsMap = maps[slot === 'main' ? 0 : 1] !== null;
 
                               return (
                                 <div key={set.id} className="border border-gray-100 rounded-xl p-3 space-y-3">
@@ -1127,41 +1102,15 @@ export default function CmsPanel() {
                                   <div className="grid grid-cols-2 gap-2">
                                     {(['main', 'secondary'] as const).map((target) => {
                                       const slotIndex = target === 'main' ? 0 : 1;
-                                      const mapLink = maps[slotIndex];
-                                      const isMap = mapLink !== null;
-                                      const resolved = isMap ? resolveMapEmbed(mapLink) : null;
                                       const slotLabel = target === 'main' ? 'Principal' : 'Secundaria';
                                       const imageValue = set.images[slotIndex];
 
                                       return (
                                         <div key={target} className="min-w-0 space-y-2">
-                                          <div className="flex items-center justify-between gap-1">
-                                            <p className="text-label uppercase tracking-wider text-gray-400">
-                                              {slotLabel}
-                                            </p>
-                                            {isMap && (
-                                              <span className="inline-flex items-center gap-1 rounded-full bg-gray-900 px-1.5 py-0.5 text-label font-medium text-white">
-                                                <MapPin className="w-2.5 h-2.5" />
-                                                Mapa
-                                              </span>
-                                            )}
-                                          </div>
+                                          <p className="text-label uppercase tracking-wider text-gray-400">{slotLabel}</p>
 
                                           <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
-                                            {isMap ? (
-                                              resolved ? (
-                                                <MapEmbed
-                                                  link={mapLink}
-                                                  title={`Mapa ${slotLabel} del conjunto ${index + 1}`}
-                                                  interactive={false}
-                                                />
-                                              ) : (
-                                                <span className="flex flex-col items-center gap-1 px-2 text-center text-label text-gray-400">
-                                                  <MapPin className="w-4 h-4" />
-                                                  {mapLink.trim() ? 'Enlace no reconocido' : 'Sin enlace de mapa'}
-                                                </span>
-                                              )
-                                            ) : imageValue ? (
+                                            {imageValue ? (
                                               <Media
                                                 src={imageValue}
                                                 alt={`Contenido ${slotLabel.toLowerCase()}`}
@@ -1173,105 +1122,44 @@ export default function CmsPanel() {
                                             )}
                                           </div>
 
-                                          <div className="grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-0.5">
-                                            <button
-                                              type="button"
-                                              onClick={() => updateInfoSetMap(index, target, null)}
-                                              className={`px-1 py-1 rounded-md text-label font-medium transition-colors ${
-                                                !isMap
-                                                  ? 'bg-white text-gray-900 shadow-sm'
-                                                  : 'text-gray-500 hover:text-gray-700'
-                                              }`}
-                                            >
-                                              Imagen
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={() => updateInfoSetMap(index, target, isMap ? mapLink : '')}
-                                              className={`px-1 py-1 rounded-md text-label font-medium transition-colors ${
-                                                isMap
-                                                  ? 'bg-white text-gray-900 shadow-sm'
-                                                  : 'text-gray-500 hover:text-gray-700'
-                                              }`}
-                                            >
-                                              Mapa
-                                            </button>
-                                          </div>
-
-                                          {isMap ? (
-                                            <>
-                                              <input
-                                                type="text"
-                                                value={mapLink}
-                                                onChange={(e) => updateInfoSetMap(index, target, e.target.value)}
-                                                className="w-full px-2 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
-                                                placeholder="Enlace del hotel o lat, lng"
-                                              />
-                                              <p
-                                                className={`text-label leading-snug ${
-                                                  !mapLink.trim()
-                                                    ? 'text-gray-400'
-                                                    : resolved
-                                                      ? 'text-green-600'
-                                                      : 'text-amber-600'
-                                                }`}
-                                              >
-                                                {!mapLink.trim()
-                                                  ? 'Pegá un enlace o coordenadas'
-                                                  : resolved
-                                                    ? 'Mapa listo (Google Maps)'
-                                                    : 'Enlace no reconocido: usá la URL completa o lat, lng'}
-                                              </p>
-                                            </>
-                                          ) : (
-                                            <>
-                                              <input
-                                                type="url"
-                                                value={imageValue}
-                                                onChange={(e) => updateInfoSetImage(index, target, e.target.value)}
-                                                className="w-full px-2 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
-                                                placeholder={`URL ${slotLabel.toLowerCase()}`}
-                                              />
-                                              <ImageUploadButton
-                                                folder="relaxweb/images_info"
-                                                label="Subir imagen"
-                                                successMessage="Imagen subida a la nube"
-                                                onUploaded={(url) => updateInfoSetImage(index, target, url)}
-                                                className="w-full"
-                                              />
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  setInfoPickerSlot({ ...infoPickerSlot, [set.id]: target })
-                                                }
-                                                className={`w-full px-2 py-1.5 rounded-lg text-label font-medium transition-colors ${
-                                                  slot === target
-                                                    ? 'bg-gray-900 text-white'
-                                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                                }`}
-                                              >
-                                                {slot === target ? 'Elegir archivo abajo' : 'Asignar archivo'}
-                                              </button>
-                                            </>
-                                          )}
+                                          <input
+                                            type="url"
+                                            value={imageValue}
+                                            onChange={(e) => updateInfoSetImage(index, target, e.target.value)}
+                                            className="w-full px-2 py-2 border border-gray-200 rounded-lg text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                                            placeholder={`URL ${slotLabel.toLowerCase()}`}
+                                          />
+                                          <ImageUploadButton
+                                            folder="relaxweb/images_info"
+                                            label="Subir imagen"
+                                            successMessage="Imagen subida a la nube"
+                                            onUploaded={(url) => updateInfoSetImage(index, target, url)}
+                                            className="w-full"
+                                          />
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setInfoPickerSlot({ ...infoPickerSlot, [set.id]: target })
+                                            }
+                                            className={`w-full px-2 py-1.5 rounded-lg text-label font-medium transition-colors ${
+                                              slot === target
+                                                ? 'bg-gray-900 text-white'
+                                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                            }`}
+                                          >
+                                            {slot === target ? 'Elegir archivo abajo' : 'Asignar archivo'}
+                                          </button>
                                         </div>
                                       );
                                     })}
                                   </div>
 
-                                  {selectedIsMap ? (
-                                    <p className="text-label text-gray-400">
-                                      El espacio {slot === 'main' ? 'principal' : 'secundario'} está en modo
-                                      mapa. Cambialo a Imagen para asignar archivos de public/info.
-                                    </p>
-                                  ) : (
-                                    <ImageFolderPicker
-                                      source="info"
-                                      selectedUrl={slot === 'main' ? set.images[0] : set.images[1]}
-                                      onSelect={(url) => updateInfoSetImage(index, slot, url)}
-                                      emptyHint="No hay archivos en public/info/images ni public/info/videos. Podés subir una imagen a Cloudinary o pegar una URL manual."
-                                    />
-                                  )}
+                                  <ImageFolderPicker
+                                    source="info"
+                                    selectedUrl={slot === 'main' ? set.images[0] : set.images[1]}
+                                    onSelect={(url) => updateInfoSetImage(index, slot, url)}
+                                    emptyHint="No hay archivos en public/info/images ni public/info/videos. Podés subir una imagen al servidor o pegar una URL manual."
+                                  />
                                 </div>
                               );
                             })}
@@ -1284,6 +1172,14 @@ export default function CmsPanel() {
                               <span className="text-label font-medium">Agregar conjunto</span>
                             </button>
                           </div>
+                        </div>
+
+                        <div className="border-t border-gray-100 pt-5">
+                          <NearbyPlacesEditor
+                            ref={nearbyEditorRef}
+                            hotelId={hotelId}
+                            value={(hotelConfigs as ConfigEntry[]).find((config) => config.key === NEARBY_PLACES_KEY)?.value}
+                          />
                         </div>
                       </div>
                     )}
@@ -1347,7 +1243,6 @@ export default function CmsPanel() {
                             ref={servicesEditorRef}
                             hotelId={hotelId}
                             services={services}
-                            groupsConfig={servicesGroupsConfig}
                             isLoading={servicesLoading}
                           />
                         </div>

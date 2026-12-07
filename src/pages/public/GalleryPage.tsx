@@ -513,7 +513,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
               </p>
             ) : from ? (
               <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-label text-amber-900">
-                Esta habitación se libera hoy. Puedes reservarla desde hoy; recepción te confirmará que esté lista.
+                Esta habitación se libera hoy. Puedes reservarla desde hoy; recepción te confirmará cuando esté lista.
               </p>
             ) : null}
             <div className="grid grid-cols-2 gap-3">

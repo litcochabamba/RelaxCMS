@@ -516,15 +516,16 @@ export default function BookingSection() {
           ) : null}
         </div>
 
-        <div className="grid items-end gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,.85fr)]">
+        {/* Habitaciones y datos: dos paneles del mismo alto */}
+        <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,.85fr)]">
           {/* Unidades */}
           {selectedType && !fits ? (
-            <p className={`${GLASS} p-4 text-body`}>
+            <p className={`${GLASS} h-full p-4 text-body`}>
               Este tipo es para hasta {capacity} {capacity === 1 ? 'persona' : 'personas'} y son {guests}: pasa al
               siguiente con la flecha.
             </p>
           ) : selectedType ? (
-            <div className={`${GLASS} grid gap-3 p-4`}>
+            <div className={`${GLASS} grid h-full content-start gap-3 p-4`}>
               <div className="flex flex-wrap items-center justify-between gap-2 text-label">
                 <span className="text-body">Elige tu habitación</span>
                 <StatusLegend />
@@ -552,7 +553,7 @@ export default function BookingSection() {
           ) : null}
 
           {/* Datos de contacto */}
-          <div className={`${GLASS} grid gap-3 p-4`}>
+          <div className={`${GLASS} grid h-full content-start gap-3 p-4`}>
             {prefilled ? (
               <p className="flex items-center gap-2 text-label text-white/85">
                 <BadgeCheck className="h-4 w-4 shrink-0" />
@@ -587,6 +588,8 @@ export default function BookingSection() {
                 }}
                 placeholder="Número de celular"
                 className="bg-white/90 text-gray-900"
+                showCountryName={false}
+                dropUp
               />
             </div>
             <label className="grid gap-1 text-label text-white/80">

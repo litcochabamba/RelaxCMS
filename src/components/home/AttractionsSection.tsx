@@ -185,7 +185,7 @@ export default function AttractionsSection() {
   } as React.CSSProperties;
 
   return (
-    <section className="relative isolate overflow-hidden py-12 lg:py-16">
+    <section id="atractivos" className="relative isolate overflow-hidden py-12 lg:py-16 scroll-mt-20">
       {/* Fondo: medio del atractivo activo, cubriendo toda la sección */}
       <div className="absolute inset-0 -z-10 bg-gray-900">
         <AnimatePresence mode="sync">

@@ -18,7 +18,9 @@ import {
   PLACEMENT_LABELS,
   defaultBlock,
   parseHomeBlocks,
+  sortHomeBlocks,
 } from '../home/HomeBlocksSection';
+import { toneColor } from '../../theme/tones';
 import {
   MAX_PROMO_RIBBONS,
   PROMO_RIBBON_PLACEMENTS,
@@ -45,7 +47,8 @@ export default function HomeBlocksEditor({
   ribbonConfig,
 }: HomeBlocksEditorProps) {
   const upsertConfig = useUpsertHotelConfig();
-  const parsed = useMemo(() => parseHomeBlocks(configValue), [configValue]);
+  // El editor trabaja con colores hexadecimales y en el orden de la página.
+  const parsed = useMemo(() => sortHomeBlocks(parseHomeBlocks(configValue, false)), [configValue]);
   const parsedRibbon = useMemo(() => parsePromoRibbonPlacements(ribbonConfig), [ribbonConfig]);
   const [blocks, setBlocks] = useState<HomeBlock[]>(parsed);
   const [ribbonPlacements, setRibbonPlacements] = useState<PromoRibbonPlacement[]>(parsedRibbon);
@@ -54,8 +57,8 @@ export default function HomeBlocksEditor({
 
   // Se resincroniza cuando llega la configuración desde la base.
   useEffect(() => {
-    setBlocks(parseHomeBlocks(configValue));
-  }, [configValue]);
+    setBlocks(parsed);
+  }, [parsed]);
 
   useEffect(() => {
     setRibbonPlacements(parsePromoRibbonPlacements(ribbonConfig));
@@ -82,15 +85,18 @@ export default function HomeBlocksEditor({
     });
   };
 
+  // Cambiar la ubicación reordena la lista para que siga el orden de la página.
   const update = (id: string, patch: Partial<HomeBlock>) =>
-    setBlocks((current) => current.map((block) => (block.id === id ? { ...block, ...patch } : block)));
+    setBlocks((current) =>
+      sortHomeBlocks(current.map((block) => (block.id === id ? { ...block, ...patch } : block)))
+    );
 
   const add = (kind: HomeBlock['kind']) => {
     newBlockCounter += 1;
     const after: HomeBlockPlacement = 'services';
     const block = defaultBlock(kind, after);
     block.id = `${block.id}-${newBlockCounter}`;
-    setBlocks((current) => [...current, block]);
+    setBlocks((current) => sortHomeBlocks([...current, block]));
     setEditingId(block.id);
   };
 
@@ -99,11 +105,21 @@ export default function HomeBlocksEditor({
     if (editingId === id) setEditingId(null);
   };
 
+  /**
+   * Las flechas ordenan los bloques que comparten ubicación: son los únicos
+   * cuyo orden se ve en la página. Para pasar a otra sección se cambia
+   * «Se muestra después de».
+   */
+  const neighbor = (list: HomeBlock[], index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    return target >= 0 && target < list.length && list[target].after === list[index].after ? target : -1;
+  };
+
   const move = (id: string, direction: -1 | 1) => {
     setBlocks((current) => {
       const index = current.findIndex((block) => block.id === id);
-      const target = index + direction;
-      if (index < 0 || target < 0 || target >= current.length) return current;
+      const target = index < 0 ? -1 : neighbor(current, index, direction);
+      if (target < 0) return current;
       const next = [...current];
       [next[index], next[target]] = [next[target], next[index]];
       return next;
@@ -158,7 +174,8 @@ export default function HomeBlocksEditor({
         Bloques a todo el ancho que se insertan entre las secciones de la home. Los avisos llevan
         imagen de fondo, alto propio y botón; las cintas son franjas de texto que se desplazan.
         El espacio debajo del hero queda reservado: el primer lugar disponible es después de
-        Información.
+        Información. La lista sigue el orden de la página; las flechas ordenan los bloques de
+        una misma ubicación.
       </p>
 
       <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3">
@@ -173,7 +190,7 @@ export default function HomeBlocksEditor({
         </div>
         <p className="mt-1 text-label leading-relaxed text-gray-500">
           La cinta automática con las promociones vigentes se repite hasta 3 veces entre
-          secciones. Elegí las ubicaciones; nunca aparece debajo de la hero.
+          secciones. Elige las ubicaciones; nunca aparece debajo del hero.
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {PROMO_RIBBON_PLACEMENTS.map((placement) => {
@@ -224,7 +241,7 @@ export default function HomeBlocksEditor({
         <div className="rounded-xl border border-dashed border-gray-200 py-10 text-center">
           <Megaphone className="mx-auto mb-2 h-8 w-8 text-gray-300" />
           <p className="text-label text-gray-500">Todavía no hay bloques</p>
-          <p className="mt-1 text-label text-gray-400">Agregá un aviso o una cinta para empezar</p>
+          <p className="mt-1 text-label text-gray-400">Agrega un aviso o una cinta para empezar</p>
         </div>
       ) : (
         <ul className="space-y-2">
@@ -503,7 +520,7 @@ export default function HomeBlocksEditor({
                 <div className="flex items-center gap-2 p-3">
                   <span
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-label font-semibold uppercase"
-                    style={{ backgroundColor: block.bg, color: block.fg }}
+                    style={{ backgroundColor: toneColor(block.bg), color: toneColor(block.fg) }}
                   >
                     {block.kind === 'aviso' ? 'Aviso' : 'Cinta'}
                   </span>
@@ -525,18 +542,20 @@ export default function HomeBlocksEditor({
                     <button
                       type="button"
                       onClick={() => move(block.id, -1)}
-                      disabled={index === 0}
+                      disabled={neighbor(blocks, index, -1) < 0}
                       className="rounded p-1 text-gray-400 hover:bg-gray-100 disabled:opacity-30"
                       aria-label="Subir"
+                      title="Subir dentro de la misma ubicación"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => move(block.id, 1)}
-                      disabled={index === blocks.length - 1}
+                      disabled={neighbor(blocks, index, 1) < 0}
                       className="rounded p-1 text-gray-400 hover:bg-gray-100 disabled:opacity-30"
                       aria-label="Bajar"
+                      title="Bajar dentro de la misma ubicación"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>

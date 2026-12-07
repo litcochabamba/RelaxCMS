@@ -13,6 +13,10 @@ interface CountryPhoneInputProps {
   placeholder?: string;
   /** Clases extra para el campo (por ejemplo, para igualar el fondo del formulario). */
   className?: string;
+  /** Muestra «País: …» debajo del campo. Sobra donde el selector ya lo deja claro. */
+  showCountryName?: boolean;
+  /** Abre la lista hacia arriba, para campos al pie de una sección. */
+  dropUp?: boolean;
 }
 
 /**
@@ -32,6 +36,8 @@ export default function CountryPhoneInput({
   disabled = false,
   placeholder = 'Celular',
   className = '',
+  showCountryName = true,
+  dropUp = false,
 }: CountryPhoneInputProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -106,12 +112,12 @@ export default function CountryPhoneInput({
         />
       </div>
 
-      {selected && (
+      {selected && showCountryName && (
         <p className="mt-1 text-label text-gray-400">País: {selected.name}</p>
       )}
 
       {open && (
-        <div className="absolute z-30 mt-1 w-full min-w-[260px] rounded-xl border border-gray-100 bg-white shadow-xl">
+        <div className={`absolute z-30 w-full min-w-[260px] ${dropUp ? 'bottom-full mb-1' : 'mt-1'} rounded-xl border border-gray-100 bg-white shadow-xl`}>
           <div className="flex items-center gap-2 px-3 py-2 border-b border-gray-100">
             <Search className="w-4 h-4 text-gray-400" />
             <input

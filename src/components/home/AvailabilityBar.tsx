@@ -130,9 +130,9 @@ export default function AvailabilityBar() {
 
   /*
    * Tarjeta emergente: vive escondida en la costura entre el hero y la sección
-   * «Tu descanso ideal…». Al detectar movimiento sobre el hero (mouse, dedo o
-   * desplazamiento) crece desde la esquina inferior derecha hacia arriba y a la
-   * izquierda; tras unos segundos sin actividad vuelve a esconderse.
+   * «Tu descanso ideal…». Cuando el mouse entra en su zona (el rectángulo que
+   * ocupa abierta) crece desde la esquina inferior derecha hacia arriba y a la
+   * izquierda, y vuelve a esconderse cuando sale.
    *
    * Fases del recorte (clip-path): closed → open (anima) → opened (sin recorte,
    * para que los calendarios y el selector de huéspedes puedan salir de la
@@ -174,35 +174,56 @@ export default function AvailabilityBar() {
 
   const show = useCallback(() => {
     window.clearTimeout(hideTimer.current);
-    hideTimer.current = window.setTimeout(hide, 5000);
     if (phaseRef.current === 'closed' || phaseRef.current === 'closing') {
       go(reducedMotion() ? 'opened' : 'open');
     }
-  }, [go, hide]);
+  }, [go]);
 
+  /** Cierra tras una pausa corta, para que rozar el borde de la zona no la haga parpadear. */
+  const hideSoon = useCallback(
+    (delay: number) => {
+      window.clearTimeout(hideTimer.current);
+      hideTimer.current = window.setTimeout(hide, delay);
+    },
+    [hide]
+  );
+
+  /*
+   * Zona activa: el rectángulo que ocupa la tarjeta abierta (su mismo ancho y
+   * alto, en la esquina inferior derecha del hero). La tarjeta se abre cuando
+   * el mouse entra en esa zona y se cierra cuando sale; moverlo por el resto
+   * del hero no la abre. En pantallas táctiles, tocar la zona la abre y tocar
+   * fuera la cierra. Con el teclado se abre al recibir el foco.
+   */
   useEffect(() => {
     const seam = seamRef.current;
     if (!seam) return;
-    // La costura es el borde inferior de la tarjeta: todo lo que está por encima es el hero.
-    const seamLine = () => seam.getBoundingClientRect().bottom;
-    const onPointer = (event: PointerEvent) => {
-      const line = seamLine();
-      if (line > 0 && event.clientY < line) show();
+    const inside = (event: PointerEvent) => {
+      const rect = seam.getBoundingClientRect();
+      return (
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+      );
     };
-    const onScroll = () => {
-      const line = seamLine();
-      if (window.scrollY > 8 && line > 0 && line <= window.innerHeight + 1) show();
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      if (inside(event)) show();
+      else if (phaseRef.current !== 'closed') hideSoon(250);
     };
-    window.addEventListener('pointermove', onPointer, { passive: true });
-    window.addEventListener('pointerdown', onPointer, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const onDown = (event: PointerEvent) => {
+      if (inside(event)) show();
+      else if (phaseRef.current !== 'closed') hideSoon(0);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
     return () => {
-      window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('pointerdown', onPointer);
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
       window.clearTimeout(hideTimer.current);
     };
-  }, [show]);
+  }, [show, hideSoon]);
 
   const CLIP: Record<Phase, string> = {
     closed: 'inset(100% 0 0 100%)',
@@ -313,8 +334,10 @@ export default function AvailabilityBar() {
           role="region"
           aria-label="Consultar disponibilidad"
           onFocus={show}
-          onPointerEnter={() => window.clearTimeout(hideTimer.current)}
-          onPointerLeave={show}
+          onBlur={(event) => {
+            // Al salir con el teclado (Tab fuera de la tarjeta) se cierra.
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hideSoon(250);
+          }}
           className="relative rounded-t-[40px] bg-white p-6 sm:p-8 md:ml-10 md:rounded-tr-none"
         >
           {/* Esquinas cóncavas: arriba a la derecha contra la foto y abajo a la izquierda contra la sección */}

@@ -783,3 +783,32 @@ export async function listCloudinaryImages(
     return { images: [], error: 'No se pudo conectar con el servidor de administración' };
   }
 }
+
+/**
+ * Ruta por calle para «Cerca de todo» (solo personal). La calcula el servidor
+ * con OSRM; el CMS la guarda junto al lugar.
+ */
+export async function computeNearbyRoute(params: {
+  from: { lat: number; lng: number };
+  to: { lat: number; lng: number };
+  via: { lat: number; lng: number } | null;
+  mode: 'car' | 'walk';
+}): Promise<{ route: Array<[number, number]> | null; error: string | null }> {
+  try {
+    const response = await sessionFetch(`${import.meta.env.BASE_URL}api/admin/route`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    const body = (await response.json().catch(() => null)) as
+      | { data?: { route?: Array<[number, number]> } | null; error?: string | null }
+      | null;
+    const route = body?.data?.route;
+    if (!response.ok || !Array.isArray(route)) {
+      return { route: null, error: body?.error || `HTTP ${response.status}` };
+    }
+    return { route, error: null };
+  } catch {
+    return { route: null, error: 'No se pudo conectar con el servidor de administración' };
+  }
+}

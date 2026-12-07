@@ -1,38 +1,27 @@
-import { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useHotels, useHotelConfig } from '../../hooks/useQueries';
 import Media from '../common/Media';
-import MapEmbed from '../common/MapEmbed';
-import { resolveMapEmbed } from '../../utils/mapEmbed';
+import NearbyMap, { NearbyTabs } from './NearbyMap';
+import { DEFAULT_NEARBY, NEARBY_PLACES_KEY, parseNearbyConfig } from '../../utils/nearbyPlaces';
 import type { Hotel, HotelConfig } from '../../types';
+
+/**
+ * Sección de Información de Inicio («Tu descanso ideal…»): el texto del hotel
+ * y «Cerca de todo», el mapa con las rutas reales desde el hostal. Las fotos
+ * y videos de los conjuntos del CMS quedan a los costados del mapa y se van
+ * turnando de a uno.
+ */
 
 export interface ShowcaseImageSet {
   id: string;
-  images: [string, string]; // [mainImage (top-left), overlappingImage (bottom-right)]
-  /**
-   * Si el espacio es un mapa, acá va el enlace pegado en el CMS. `null`
-   * significa que ese espacio sigue mostrando imagen o video.
-   */
-  maps?: [string | null, string | null];
-}
-
-interface HotelShowcaseSectionProps {
-  title?: string;
-  description?: string;
-  imageSets?: ShowcaseImageSet[];
-  intervalMs?: number;
+  /** [principal, secundaria]; un espacio vacío es "". */
+  images: [string, string];
 }
 
 export const DEFAULT_INFO_TITLE = 'El hotel más seguro y mejor valorado de Cochabamba.';
 
 export const DEFAULT_INFO_DESCRIPTION = `Su seguridad y comodidad son nuestra prioridad, por lo que nuestro meticuloso proceso de selección garantiza que cada hotel cumpla con estrictos estándares de calidad. Ya sea que nos visite por negocios o por placer, confíe en nosotros para brindarle una estadía que combine la máxima seguridad y un servicio excepcional.\n\nDescubra Cochabamba como nunca antes con nuestra cuidada selección de alojamientos que cuentan con ubicaciones privilegiadas y medidas de seguridad inigualables. Desde encantadores hoteles boutique hasta lujosas opciones en el centro de la ciudad, hemos hecho el trabajo preliminar para presentarle una variedad de opciones que le garantizan una estadía sin preocupaciones.`;
-
-/**
- * Ubicación del hostal: es el mapa que se muestra por defecto en el espacio
- * principal de Información. El panel puede reemplazarlo por otro enlace.
- */
-export const DEFAULT_INFO_MAP_URL =
-  'https://www.google.com/maps/place/hostal+relax+II/data=!4m2!3m1!1s0x93e3731b276ca867:0x3f683d35c71f1b72?sa=X&ved=1t:242&ictx=111';
 
 export const DEFAULT_INFO_IMAGE_SETS: ShowcaseImageSet[] = [
   {
@@ -41,15 +30,17 @@ export const DEFAULT_INFO_IMAGE_SETS: ShowcaseImageSet[] = [
       'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80',
       'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&q=80',
     ],
-    // El espacio grande arranca con el mapa del hotel; el secundario sigue
-    // siendo una foto para que la composición no quede vacía.
-    maps: [DEFAULT_INFO_MAP_URL, null],
   },
 ];
 
 /**
  * Lee los conjuntos de imágenes guardados como JSON en la configuración.
  * Devuelve null cuando no hay nada válido para usar los valores por defecto.
+ *
+ * Antes un espacio podía ser un mapa (`mainMap` / `secondaryMap`). Ese modo
+ * ya no existe porque la sección tiene su propio mapa; si un espacio estaba
+ * en modo mapa, la imagen que quedó guardada debajo no se mostraba, así que
+ * se lee como vacío y no reaparece de golpe.
  */
 export function parseInfoImageSets(raw?: string | null): ShowcaseImageSet[] | null {
   if (!raw) return null;
@@ -67,15 +58,14 @@ export function parseInfoImageSets(raw?: string | null): ShowcaseImageSet[] | nu
           mainMap?: unknown;
           secondaryMap?: unknown;
         };
-        const main = typeof record.main === 'string' ? record.main.trim() : '';
-        const secondary = typeof record.secondary === 'string' ? record.secondary.trim() : '';
-        const mainMap = typeof record.mainMap === 'string' ? record.mainMap : null;
-        const secondaryMap = typeof record.secondaryMap === 'string' ? record.secondaryMap : null;
-        if (!main && !secondary && mainMap === null && secondaryMap === null) return null;
+        const read = (value: unknown, map: unknown) =>
+          typeof map === 'string' ? '' : typeof value === 'string' ? value.trim() : '';
+        const main = read(record.main, record.mainMap);
+        const secondary = read(record.secondary, record.secondaryMap);
+        if (!main && !secondary) return null;
         return {
           id: typeof record.id === 'string' && record.id ? record.id : `info-${index + 1}`,
-          images: [main || secondary, secondary || main] as [string, string],
-          maps: [mainMap, secondaryMap],
+          images: [main, secondary],
         };
       })
       .filter((set): set is ShowcaseImageSet => set !== null);
@@ -90,133 +80,196 @@ function getConfigValue(configs: HotelConfig[], key: string): string {
   return configs.find((config) => config.key === key)?.value || '';
 }
 
-/** Cada espacio del conjunto puede ser imagen/video o un mapa cargado en el CMS. */
-function ShowcaseSlot({ set, slot, alt }: { set: ShowcaseImageSet; slot: 0 | 1; alt: string }) {
-  const mapLink = set.maps?.[slot] ?? null;
-  // Si el enlace guardado no se puede interpretar, el visitante sigue viendo
-  // la imagen del espacio; el aviso de error queda en el CMS.
-  if (mapLink && mapLink.trim() && resolveMapEmbed(mapLink)) {
-    return <MapEmbed link={mapLink} title={alt} />;
-  }
-  return <Media src={set.images[slot]} alt={alt} />;
+/** Cuántos espacios de foto hay a cada lado del mapa según cuántas fotos haya. */
+function slotLayout(count: number): [number, number] {
+  if (count >= 4) return [2, 2];
+  if (count === 3) return [2, 1];
+  if (count === 2) return [1, 1];
+  return [count, 0];
 }
 
-export default function HotelShowcaseSection({
-  title: titleProp,
-  description: descriptionProp,
-  imageSets: imageSetsProp,
-  intervalMs = 7000,
-}: HotelShowcaseSectionProps) {
+function PhotoSlot({ src, className = '' }: { src: string; className?: string }) {
+  return (
+    <div className={`relative min-h-0 overflow-hidden rounded-3xl ${className}`} style={{ backgroundColor: 'var(--brand-secondary)' }}>
+      <AnimatePresence mode="sync">
+        <motion.div
+          key={src}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: 'easeInOut' }}
+          className="absolute inset-0"
+        >
+          <Media src={src} alt="" />
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function AttractionsButton({ onClick, className = 'inline-flex' }: { onClick: () => void; className?: string }) {
+  return (
+    <a
+      href="#atractivos"
+      onClick={(event) => {
+        event.preventDefault();
+        onClick();
+      }}
+      className={`${className} min-h-[48px] items-center justify-center rounded-full px-6 text-label transition-transform hover:-translate-y-px`}
+      style={{ backgroundColor: 'var(--brand-accent)', color: 'var(--brand-secondary)' }}
+    >
+      Ver atractivos turísticos
+    </a>
+  );
+}
+
+export default function HotelShowcaseSection() {
+  const reduce = useReducedMotion();
   const { data: hotels } = useHotels();
   const hotelList = (Array.isArray(hotels) ? hotels : []) as Hotel[];
   const hotelId = hotelList[0]?.id || '';
+  const hotelName = hotelList[0]?.name || 'Hostal Relax II';
   const { data: configsData } = useHotelConfig(hotelId);
   const configs = (Array.isArray(configsData) ? configsData : []) as HotelConfig[];
 
-  const title = titleProp || getConfigValue(configs, 'info_title') || DEFAULT_INFO_TITLE;
-  const description = descriptionProp || getConfigValue(configs, 'info_description') || DEFAULT_INFO_DESCRIPTION;
-  const imageSets =
-    imageSetsProp || parseInfoImageSets(getConfigValue(configs, 'info_image_sets')) || DEFAULT_INFO_IMAGE_SETS;
+  const title = getConfigValue(configs, 'info_title') || DEFAULT_INFO_TITLE;
+  const description = getConfigValue(configs, 'info_description') || DEFAULT_INFO_DESCRIPTION;
+  const paragraphs = description.split('\n\n').map((text) => text.trim()).filter(Boolean);
+  const rawSets = getConfigValue(configs, 'info_image_sets');
+  const rawNearby = getConfigValue(configs, NEARBY_PLACES_KEY);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  // Todas las fotos y videos de los conjuntos, en orden y sin repetir.
+  const photos = useMemo(() => {
+    const sets = parseInfoImageSets(rawSets) || DEFAULT_INFO_IMAGE_SETS;
+    return Array.from(new Set(sets.flatMap((set) => set.images).filter(Boolean)));
+  }, [rawSets]);
 
-  const nextSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % imageSets.length);
-  }, [imageSets.length]);
+  // Memorizado por el texto guardado: el mapa solo se reanima si cambian los datos.
+  const nearby = useMemo(() => parseNearbyConfig(rawNearby) || DEFAULT_NEARBY, [rawNearby]);
 
+  const [selected, setSelected] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => {
-    if (isPaused || imageSets.length <= 1) return;
-    const timer = setInterval(nextSlide, intervalMs);
-    return () => clearInterval(timer);
-  }, [isPaused, nextSlide, intervalMs, imageSets.length]);
+    if (selected >= nearby.places.length) setSelected(0);
+  }, [selected, nearby.places.length]);
 
-  // Si cambian los conjuntos desde el panel, evitamos un índice fuera de rango.
+  // Fotos a los costados: cada 4,5 s cambia un espacio por una foto que no se esté viendo.
+  const [left, right] = slotLayout(photos.length);
+  const slots = left + right;
+  const [shown, setShown] = useState<number[]>([]);
   useEffect(() => {
-    if (currentIndex >= imageSets.length) setCurrentIndex(0);
-  }, [currentIndex, imageSets.length]);
+    setShown(Array.from({ length: slots }, (_, index) => index));
+  }, [slots, photos]);
+  useEffect(() => {
+    if (reduce || photos.length <= slots || slots === 0) return;
+    let tick = 0;
+    let next = slots;
+    const timer = window.setInterval(() => {
+      const slot = tick % slots;
+      const photo = next % photos.length;
+      tick += 1;
+      next += 1;
+      setShown((current) => {
+        if (current.length !== slots) return current;
+        const copy = current.slice();
+        copy[slot] = photo;
+        return copy;
+      });
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [reduce, photos.length, slots]);
 
-  const currentSet = imageSets[Math.min(currentIndex, imageSets.length - 1)];
+  const photoAt = (slot: number) => photos[shown[slot] ?? slot] || '';
+
+  const showAttractions = () => {
+    document.getElementById('atractivos')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  const columns = right > 0
+    ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)_minmax(0,1fr)]'
+    : left > 0
+      ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]'
+      : 'lg:grid-cols-1';
 
   return (
-    <section className="pt-24 pb-12 lg:pt-32 lg:pb-16 bg-white overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20 items-center">
-          {/* Left: Overlapping Images Carousel */}
-          <div
-            className="relative w-full aspect-[4/3] min-h-[420px]"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentSet.id}
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 1.02 }}
-                transition={{ duration: 0.7, ease: 'easeInOut' }}
-                className="absolute inset-0"
-              >
-                {/* Contenido principal (arriba a la izquierda, más grande) */}
-                <div className="absolute top-0 left-0 w-[70%] h-[85%] rounded-2xl overflow-hidden shadow-xl">
-                  <ShowcaseSlot
-                    set={currentSet}
-                    slot={0}
-                    alt="Contenido principal de la sección"
-                  />
+    <section className="pt-24 pb-12 lg:pt-32 lg:pb-16 bg-white">
+      <div className="container-wide space-y-7">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-start">
+          <h2 className="text-title font-serif text-gray-900 leading-[1.1]">{title}</h2>
+          <div className="space-y-4">
+            {paragraphs.slice(0, 1).map((paragraph) => (
+              <p key={paragraph} className="text-body text-gray-500 leading-relaxed">{paragraph}</p>
+            ))}
+            {paragraphs.length > 1 && (
+              <>
+                <div
+                  id="info-mas"
+                  className={`grid transition-[grid-template-rows] duration-500 ${expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                >
+                  <div className="overflow-hidden space-y-4" aria-hidden={!expanded}>
+                    {paragraphs.slice(1).map((paragraph) => (
+                      <p key={paragraph} className="text-body text-gray-500 leading-relaxed">{paragraph}</p>
+                    ))}
+                  </div>
                 </div>
-
-                {/* Contenido secundario (abajo a la derecha, superpuesto) */}
-                <div className="absolute bottom-0 right-0 w-[58%] h-[65%] rounded-2xl overflow-hidden shadow-2xl border-4 border-white">
-                  <ShowcaseSlot
-                    set={currentSet}
-                    slot={1}
-                    alt="Contenido secundario de la sección"
-                  />
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Dots navigation */}
-            {imageSets.length > 1 && (
-              <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 flex gap-2.5 z-10">
-                {imageSets.map((set, i) => (
-                  <button
-                    key={set.id}
-                    onClick={() => setCurrentIndex(i)}
-                    className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                      i === currentIndex
-                        ? 'bg-gray-900 w-7'
-                        : 'bg-gray-300 hover:bg-gray-400'
-                    }`}
-                    aria-label={`Ver imágenes del set ${i + 1}`}
-                  />
-                ))}
-              </div>
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls="info-mas"
+                  onClick={() => setExpanded((value) => !value)}
+                  className="text-label text-gray-900 underline underline-offset-4"
+                >
+                  {expanded ? 'Leer menos' : 'Leer más'}
+                </button>
+              </>
             )}
           </div>
+        </div>
 
-          {/* Right: Text content */}
-          <div className="relative">
-            {/* Decorative palm */}
-            <div className="absolute -right-8 top-0 opacity-[0.06] pointer-events-none select-none">
-              <svg width="120" height="200" viewBox="0 0 120 200" fill="currentColor" className="text-gray-900">
-                <path d="M60 200V80M60 80C50 50 20 30 5 40c15-5 30 0 40 15M60 80c10-30 40-50 55-40-15-5-30 0-40 15M60 100c-15-25-45-35-60-25 15 0 30 10 40 25M60 100c15-25 45-35 60-25-15 0-30 10-40 25M60 120c-10-15-30-20-45-12 10 5 20 12 30 20M60 120c10-15 30-20 45-12-10 5-20 12-30 20" strokeWidth="1.5" stroke="currentColor" fill="none"/>
-              </svg>
-            </div>
+        {nearby.places.length > 0 && <NearbyTabs config={nearby} selected={selected} onSelect={setSelected} />}
 
-            <h2 className="text-title font-serif text-gray-900 leading-[1.1] mb-8">
-              {title}
-            </h2>
-
-            <div className="space-y-5">
-              {description.split('\n\n').filter(Boolean).map((paragraph, i) => (
-                <p key={i} className="text-gray-500 leading-relaxed text-body">
-                  {paragraph}
-                </p>
+        <div className={`grid grid-cols-1 gap-2 ${columns} lg:h-[560px]`}>
+          {left > 0 && (
+            <div className={`hidden lg:grid gap-2 min-h-0 ${left === 2 ? 'grid-rows-[1.35fr_1fr]' : ''}`}>
+              {Array.from({ length: left }, (_, index) => (
+                <PhotoSlot key={index} src={photoAt(index)} />
               ))}
             </div>
-          </div>
+          )}
+
+          <NearbyMap
+            config={nearby}
+            selected={Math.min(selected, Math.max(0, nearby.places.length - 1))}
+            onSelect={setSelected}
+            hotelName={hotelName}
+            onShowAttractions={showAttractions}
+            className="h-[440px] lg:h-auto"
+          />
+
+          {right > 0 && (
+            <div className={`hidden lg:grid gap-2 min-h-0 ${right === 2 ? 'grid-rows-[1fr_1fr_auto]' : 'grid-rows-[1fr_auto]'}`}>
+              {Array.from({ length: right }, (_, index) => (
+                <PhotoSlot key={index} src={photoAt(left + index)} />
+              ))}
+              {/* El botón cierra la columna, alineado con el borde inferior del mapa */}
+              <AttractionsButton onClick={showAttractions} className="flex w-full" />
+            </div>
+          )}
+
+          {/* En pantallas chicas, dos fotos debajo del mapa */}
+          {slots > 0 && (
+            <div className={`grid gap-2 lg:hidden ${slots > 1 ? 'grid-cols-2' : ''}`}>
+              <PhotoSlot src={photoAt(0)} className="h-[150px]" />
+              {slots > 1 && <PhotoSlot src={photoAt(left)} className="h-[150px]" />}
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-label text-gray-500">
+            Rutas por calle según OpenStreetMap. Los tiempos son aproximados y sin tráfico.
+          </p>
+          <AttractionsButton onClick={showAttractions} className={right > 0 ? 'inline-flex lg:hidden' : 'inline-flex'} />
         </div>
       </div>
     </section>

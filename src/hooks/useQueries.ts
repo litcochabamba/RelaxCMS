@@ -315,7 +315,7 @@ export function useServices(hotelId: string, includeInactive = false) {
 export function useCreateService() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (data: Partial<Service> & { hotel_id: string; name: string; category: string }) => {
+    mutationFn: async (data: Partial<Service> & { hotel_id: string; name: string }) => {
       const { data: created, error } = await db.insert<Service>('servicios_hotel', data as Record<string, unknown>);
       if (error) throw new Error(error);
       return created;
