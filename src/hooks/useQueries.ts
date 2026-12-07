@@ -553,13 +553,15 @@ export function useHotelConfig(hotelId: string) {
   return useQuery(hotelConfigQueryOptions(hotelId));
 }
 
-// Promociones en el panel: incluye las inactivas, a diferencia de la vista pública.
+// Promociones en el panel: incluye las ocultas, a diferencia de la vista pública.
+// Se leen por el backend autenticado: con la clave pública la base solo deja
+// ver las activas, y una promoción ocultada desaparecía del panel.
 // Igual que en la web, se exportan las opciones para precargar la sección.
 export function adminPromotionsQueryOptions(hotelId: string) {
   return {
     queryKey: ['adminPromotions', hotelId] as const,
     queryFn: async () => {
-      const { data, error } = await db.select<Promotion>('promociones', {
+      const { data, error } = await db.selectAdmin<Promotion>('promociones', {
         filters: { hotel_id: hotelId },
         order: { column: 'start_date', ascending: false },
       });

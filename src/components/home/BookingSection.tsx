@@ -7,6 +7,7 @@ import { useHotelDataStore } from '../../store/hotelStore';
 import { useAuthStore } from '../../store/authStore';
 import { bookingApi, clientApi } from '../../api/client';
 import CountryPhoneInput from '../common/CountryPhoneInput';
+import { generateWhatsAppUrl, prepareWhatsApp } from '../../utils/helpers';
 import { useCountryCodes } from '../../hooks/useCountryCodes';
 import {
   useHotels,
@@ -183,11 +184,9 @@ export default function BookingSection({ foot = null }: { foot?: BookingFoot | n
   const [phoneTouched, setPhoneTouched] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
-  const [sent, setSent] = useState<{ name: string; when: string; type: string; waText: string } | null>(
+  const [sent, setSent] = useState<{ name: string; when: string; type: string; waUrl: string } | null>(
     null
   );
-  // wa.me exige solo dígitos; el número del hotel puede venir con espacios o '+'.
-  const whatsappNumber = whatsapp.replace(/\D/g, '');
 
   useEffect(() => {
     if (typeIndex >= availableTypes.length) setTypeIndex(0);
@@ -328,7 +327,19 @@ export default function BookingSection({ foot = null }: { foot?: BookingFoot | n
       : 'Escribe tu nombre y celular';
 
   const whatsappMessage = () =>
-    `Hola.\n\nMi nombre es ${form.nombre}.\nDeseo consultar disponibilidad.\n\nAdultos: ${form.adultos}\nNiños: ${form.ninos}\n\nIngreso: ${form.fechaIngreso}\nSalida: ${fechaSalida}\n\nTipo de habitación: ${selectedType?.name ?? ''}${form.habitacion ? `\nUnidad: ${form.habitacion}` : ''}\n\n${form.mensaje ? `Mensaje: ${form.mensaje}` : ''}`;
+    [
+      'Hola, acabo de enviar una solicitud de reserva desde la página.',
+      '',
+      `Nombre: ${form.nombre}`,
+      `Celular: ${countryDial} ${phoneLocal}`.trim(),
+      `Habitación: ${selectedType?.name ?? ''} · ${form.habitacion}`,
+      `Llegada: ${formatDay(form.fechaIngreso)}`,
+      `Salida: ${formatDay(fechaSalida)}`,
+      `Adultos: ${form.adultos} · Niños: ${form.ninos}`,
+      form.mensaje.trim() ? `Mensaje: ${form.mensaje.trim()}` : '',
+    ]
+      .filter((line, index) => line || index === 1)
+      .join('\n');
 
   const submit = async () => {
     if (!actualHotelId || !selectedType) {
@@ -341,6 +352,9 @@ export default function BookingSection({ foot = null }: { foot?: BookingFoot | n
       return;
     }
 
+    // WhatsApp se prepara dentro del clic: al terminar el envío se abre el chat
+    // con el pedido (app en celular, WhatsApp Web en computadora).
+    const wa = whatsapp ? prepareWhatsApp() : null;
     setSubmitting(true);
     const { error } = await bookingApi.create({
       hotel_id: actualHotelId,
@@ -357,18 +371,21 @@ export default function BookingSection({ foot = null }: { foot?: BookingFoot | n
     setSubmitting(false);
 
     if (error) {
+      wa?.cancel();
       toast.error(error);
       return;
     }
 
+    const waUrl = generateWhatsAppUrl(whatsapp, whatsappMessage());
+    wa?.open(waUrl);
     setSent({
       name: form.nombre,
       when: `${formatDay(form.fechaIngreso)} → ${formatDay(fechaSalida)}`,
       type: `${selectedType.name} · ${form.habitacion}`,
-      // Se guarda el texto ya armado: el formulario se limpia a continuación.
-      waText: encodeURIComponent(whatsappMessage()),
+      // Por si la persona cerró el chat: el formulario se limpia a continuación.
+      waUrl,
     });
-    toast.success('Solicitud enviada. Recepción te escribirá por WhatsApp.');
+    toast.success('Solicitud enviada. Te abrimos WhatsApp con tu pedido.');
     // La unidad recién reservada debe aparecer ocupada si se consulta de nuevo.
     queryClient.invalidateQueries({ queryKey: ['roomAvailability'] });
     setForm({ nombre: '', adultos: 2, ninos: 0, fechaIngreso: hotelToday(), noches: 2, habitacion: '', mensaje: '' });
@@ -521,7 +538,7 @@ export default function BookingSection({ foot = null }: { foot?: BookingFoot | n
               {isClient ? ' Quedó asociada a tu cuenta: puedes seguirla desde Mi cuenta.' : ''}
             </p>
             <a
-              href={`https://wa.me/${whatsappNumber}?text=${sent.waText}`}
+              href={sent.waUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-[48px] items-center justify-center rounded-full px-6 text-body text-white"

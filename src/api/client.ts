@@ -739,24 +739,6 @@ export function storagePathFromUrl(url: string): string | null {
   }
 }
 
-// WhatsApp message builder
-export function buildWhatsAppMessage(
-  hotelWhatsapp: string,
-  data: {
-    guestName: string;
-    adults: number;
-    children: number;
-    checkIn: string;
-    checkOut: string;
-    roomType: string;
-  }
-): string {
-  const message = `Hola.\n\nMi nombre es ${data.guestName}.\nDeseo consultar disponibilidad.\n\nAdultos: ${data.adults}\nNiños: ${data.children}\n\nIngreso: ${data.checkIn}\nSalida: ${data.checkOut}\n\nHabitación: ${data.roomType}`;
-
-  const encodedMessage = encodeURIComponent(message);
-  return `https://wa.me/${hotelWhatsapp}?text=${encodedMessage}`;
-}
-
 export interface CloudinaryImage {
   url: string;
   name: string;

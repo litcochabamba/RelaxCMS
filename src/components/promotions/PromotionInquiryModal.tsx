@@ -4,7 +4,7 @@ import { Loader2, MessageCircle, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { clientApi, submitPromotionInquiry } from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
-import { generateWhatsAppUrl } from '../../utils/helpers';
+import { generateWhatsAppUrl, prepareWhatsApp } from '../../utils/helpers';
 import type { Promotion } from '../../types';
 
 interface PromotionInquiryModalProps {
@@ -110,14 +110,7 @@ export default function PromotionInquiryModal({
     setError(null);
     setSending(true);
 
-    // Se abre la pestaña dentro del gesto del usuario para que el navegador no
-    // bloquee la redirección a WhatsApp después de la petición.
-    const waWindow = whatsapp ? window.open('about:blank', '_blank') : null;
-    if (waWindow) {
-      waWindow.document.write(
-        '<!doctype html><title>WhatsApp</title><body style="font-family:system-ui,sans-serif;padding:2rem;color:#374151">Abriendo WhatsApp…</body>'
-      );
-    }
+    const wa = whatsapp ? prepareWhatsApp() : null;
 
     try {
       const result = await submitPromotionInquiry({
@@ -129,7 +122,7 @@ export default function PromotionInquiryModal({
       });
       if (result.error) throw new Error(result.error);
 
-      if (!whatsapp) {
+      if (!wa) {
         toast.success('Consulta enviada');
         onClose();
         return;
@@ -138,13 +131,10 @@ export default function PromotionInquiryModal({
       const text = promotion
         ? `Hola, soy ${cleanName}. Mi celular es ${cleanPhone}. Quiero consultar por la promoción "${promotion.title}".`
         : `Hola, soy ${cleanName}. Mi celular es ${cleanPhone}. Quiero consultar por las promociones vigentes.`;
-      const url = generateWhatsAppUrl(whatsapp, text);
-
-      if (waWindow) waWindow.location.replace(url);
-      else window.location.href = url;
+      wa.open(generateWhatsAppUrl(whatsapp, text));
       onClose();
     } catch (submitError) {
-      if (waWindow) waWindow.close();
+      wa?.cancel();
       setError(
         submitError instanceof Error && submitError.message
           ? submitError.message

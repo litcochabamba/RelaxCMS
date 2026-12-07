@@ -24,6 +24,8 @@ import {
 } from '../../components/gallery/UnitTile';
 import { bookingApi, clientApi } from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
+import { useHotelDataStore } from '../../store/hotelStore';
+import { generateWhatsAppUrl, prepareWhatsApp } from '../../utils/helpers';
 import CountryPhoneInput from '../../components/common/CountryPhoneInput';
 import { useCountryCodes } from '../../hooks/useCountryCodes';
 import {
@@ -350,6 +352,7 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
   const { isAuthenticated, user } = useAuthStore();
   const isClient = isAuthenticated && user?.role === 'client';
   const { data: countries = [] } = useCountryCodes();
+  const { whatsapp } = useHotelDataStore();
 
   const suggested = from || isoDaysFromNow(1);
   const [checkIn, setCheckIn] = useState(suggested);
@@ -428,6 +431,9 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
         toast.error('Ingresá un número de celular válido');
         return;
       }
+      // WhatsApp se prepara dentro del clic: al terminar el envío se abre el
+      // chat con el pedido (app en celular, WhatsApp Web en computadora).
+      const wa = whatsapp ? prepareWhatsApp() : null;
       setSubmitting(true);
       const { error } = await bookingApi.create({
         hotel_id: hotelId,
@@ -443,18 +449,37 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
       });
       setSubmitting(false);
       if (error) {
+        wa?.cancel();
         toast.error(error);
         // Otra persona pudo tomarla mientras el formulario estaba abierto.
         queryClient.invalidateQueries({ queryKey: ['roomAvailability'] });
         return;
       }
       queryClient.invalidateQueries({ queryKey: ['roomAvailability'] });
-      toast.success('Solicitud enviada. El hotel se va a contactar con vos.');
+      wa?.open(
+        generateWhatsAppUrl(
+          whatsapp,
+          [
+            'Hola, acabo de enviar una solicitud de reserva desde la galería.',
+            '',
+            `Nombre: ${name.trim()}`,
+            `Celular: ${countryDial} ${phone}`.trim(),
+            `Habitación: ${type.name} · ${unitLabel}`,
+            `Llegada: ${formatDay(checkIn)}`,
+            `Salida: ${formatDay(checkOut)}`,
+            `Adultos: ${adults} · Niños: ${children}`,
+            message.trim() ? `Mensaje: ${message.trim()}` : '',
+          ]
+            .filter((line, index) => line || index === 1)
+            .join('\n')
+        )
+      );
+      toast.success('Solicitud enviada. Te abrimos WhatsApp con tu pedido.');
       setSent(true);
     },
     [
       hotelId, checkIn, checkOut, name, countryDial, phone, adults, children, message,
-      type.name, unitLabel, queryClient,
+      type.name, unitLabel, queryClient, whatsapp,
     ]
   );
 

@@ -4,7 +4,7 @@ import { useHotelDataStore } from '../../store/hotelStore';
 import { useSubmitInquiry, useHotels, useHotelConfig } from '../../hooks/useQueries';
 import { useIntersectionObserver } from '../../hooks/useUtils';
 import toast from 'react-hot-toast';
-import { formatWhatsApp } from '../../utils/helpers';
+import { formatWhatsApp, whatsAppNumbers } from '../../utils/helpers';
 
 function getConfigValue(configs: any[], key: string, fallback: string): string {
   const item = configs.find(c => c.key === key);
@@ -69,7 +69,9 @@ export default function ContactSection({ hideIntro = false }: { hideIntro?: bool
                    * equivocado, así que no se muestra.
                    */}
                   <h4 className="font-semibold text-gray-900 mb-1">WhatsApp</h4>
-                  <p className="text-gray-600">{formatWhatsApp(whatsapp)}</p>
+                  {whatsAppNumbers(whatsapp).map((number) => (
+                    <p key={number} className="text-gray-600">{formatWhatsApp(number)}</p>
+                  ))}
                 </div>
               </div>
 

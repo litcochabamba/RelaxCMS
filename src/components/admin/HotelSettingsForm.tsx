@@ -14,8 +14,8 @@ const FIELDS: { key: FieldKey; label: string; type: string; placeholder: string;
     key: 'whatsapp',
     label: 'WhatsApp',
     type: 'tel',
-    placeholder: '59162665925',
-    hint: 'Código de país + número, sin +, espacios ni guiones. Ej: 59162665925. A este número llegan las reservas y las consultas por promoción.',
+    placeholder: '59162665925, 59165045178',
+    hint: 'Uno o varios números separados por coma, cada uno con código de país, sin + ni guiones. Ej: 59162665925, 59165045178. Cada reserva o consulta por promoción se envía a uno de ellos, repartidas al azar; en Contacto y en el pie de página se muestran todos.',
   },
   { key: 'email', label: 'Correo', type: 'email', placeholder: 'info@hotel.com' },
   { key: 'address', label: 'Dirección', type: 'textarea', placeholder: 'Dirección completa' },
@@ -60,17 +60,19 @@ export default function HotelSettingsForm({ variant = 'page' }: { variant?: 'pag
   const set = (key: FieldKey, value: string) =>
     setValues((prev) => ({
       ...prev,
-      // El WhatsApp se guarda solo con dígitos: con él se arma el enlace wa.me.
-      [key]: key === 'whatsapp' ? value.replace(/[^0-9]/g, '').slice(0, 15) : value,
+      // WhatsApp: solo dígitos y comas (uno o varios números).
+      [key]: key === 'whatsapp' ? value.replace(/[^0-9,\s]/g, '') : value,
     }));
 
   const handleSave = async () => {
     if (!hotelId) return;
-    const whatsapp = values.whatsapp.replace(/[^0-9]/g, '');
-    if (whatsapp.length < 8) {
-      toast.error('El WhatsApp debe llevar el código de país, sin + ni espacios. Ej: 59162665925');
+    // Cada número, solo con dígitos; se guardan separados por «, ».
+    const parts = values.whatsapp.split(',').map((part) => part.replace(/[^0-9]/g, '')).filter(Boolean);
+    if (parts.length === 0 || parts.some((part) => part.length < 8 || part.length > 15)) {
+      toast.error('Cada WhatsApp debe llevar el código de país, sin + ni espacios. Ej: 59162665925, 59165045178');
       return;
     }
+    const whatsapp = [...new Set(parts)].join(', ');
     if (!values.name.trim()) {
       toast.error('El nombre del hotel no puede quedar vacío');
       return;
@@ -202,7 +204,6 @@ export default function HotelSettingsForm({ variant = 'page' }: { variant?: 'pag
           <input
             id={id}
             type={type}
-            inputMode={key === 'whatsapp' ? 'numeric' : undefined}
             value={values[key]}
             onChange={(e) => set(key, e.target.value)}
             className={inputClass}
