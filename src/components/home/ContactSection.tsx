@@ -11,7 +11,7 @@ function getConfigValue(configs: any[], key: string, fallback: string): string {
   return item?.value || fallback;
 }
 
-export default function ContactSection() {
+export default function ContactSection({ hideIntro = false }: { hideIntro?: boolean }) {
   const { hotelId, whatsapp, email, address, facebook, instagram, tiktok } = useHotelDataStore();
   const { data: hotels } = useHotels();
   const actualHotelId = hotels?.[0]?.id || hotelId || '';
@@ -46,6 +46,7 @@ export default function ContactSection() {
             animate={isVisible ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8 }}
           >
+            {!hideIntro && (<>
             <h2 className="text-title font-serif text-gray-900 mb-6">
               {getConfigValue(configs, 'contact_title', 'Consulta sin<br />Compromiso').replace('<br />', '\n').split('\n').map((line, i) => (
                 <span key={i}>{line}{i === 0 && <br />}</span>
@@ -54,6 +55,7 @@ export default function ContactSection() {
             <p className="text-gray-600 text-body leading-relaxed mb-10">
               {getConfigValue(configs, 'contact_description', 'Estamos aquí para ayudarte. Envíanos un mensaje y te responderemos lo antes posible.')}
             </p>
+            </>)}
 
             <div className="space-y-6 mb-10">
               <div className="flex items-start gap-4">

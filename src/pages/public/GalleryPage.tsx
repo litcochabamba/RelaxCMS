@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import PageHeader from '../../components/layout/PageHeader';
 import { bookingApi, clientApi } from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
 import CountryPhoneInput from '../../components/common/CountryPhoneInput';
@@ -782,16 +783,14 @@ export default function GalleryPage() {
   );
 
   return (
-    <div className="min-h-screen bg-white pt-24 pb-16">
-      <div className="container-wide">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-14 text-center"
-        >
-          <h1 className="mb-6 font-serif text-title text-gray-900">{galleryTitle}</h1>
-          <p className="mx-auto max-w-2xl text-body text-gray-600">{galleryDescription}</p>
-        </motion.div>
+    <div className="min-h-screen bg-white pb-16">
+      <PageHeader
+        title={galleryTitle}
+        description={galleryDescription}
+        imageKey="gallery_header_image"
+        next={{ to: '/promociones', label: 'Ir a Promociones', ring: 'VER PROMOCIONES · VER PROMOCIONES · ' }}
+      />
+      <div className="container-wide mt-28">
 
         {isLoading ? (
           <div className="flex items-center justify-center py-24">

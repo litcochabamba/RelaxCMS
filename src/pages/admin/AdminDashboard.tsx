@@ -8,6 +8,7 @@ import ConnectionStatus from './shared/ConnectionStatus';
 import CountryCodesEditor from '../../components/admin/CountryCodesEditor';
 import StayScheduleSettings from '../../components/admin/StayScheduleSettings';
 import ThemeToneSettings from '../../components/admin/ThemeToneSettings';
+import PageHeaderSettings from '../../components/admin/PageHeaderSettings';
 import HotelSettingsForm from '../../components/admin/HotelSettingsForm';
 import { useHotels, adminPromotionsQueryOptions } from '../../hooks/useQueries';
 import { Loader2 } from 'lucide-react';
@@ -198,7 +199,12 @@ export default function AdminDashboard() {
 
             {/* Administración: cada ajuste tiene su propia sección */}
             {activeSection === 'system' && <HotelSettingsForm />}
-            {activeSection === 'appearance' && <ThemeToneSettings />}
+            {activeSection === 'appearance' && (
+              <div className="space-y-6">
+                <ThemeToneSettings />
+                <PageHeaderSettings />
+              </div>
+            )}
             {activeSection === 'schedule' && <StayScheduleSettings />}
             {activeSection === 'country-codes' && <CountryCodesEditor />}
 

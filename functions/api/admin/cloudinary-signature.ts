@@ -19,6 +19,8 @@ const ALLOWED_FOLDERS = new Set([
   'relaxweb/hero',
   'relaxweb/branding',
   'relaxweb/bloques',
+  // Imágenes de la cabecera de Galería, Promociones y Contacto.
+  'relaxweb/headers',
   // Imágenes de la sección Información: Cloudinary crea la carpeta al subir
   // el primer archivo.
   'relaxweb/images_info',

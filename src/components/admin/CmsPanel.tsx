@@ -18,6 +18,7 @@ import ServicesEditor, { type ServicesEditorHandle } from './ServicesEditor';
 import HomeBlocksEditor from './HomeBlocksEditor';
 import AttractionsEditor, { type AttractionsEditorHandle } from './AttractionsEditor';
 import RoomInventoryEditor from './RoomInventoryEditor';
+import { DEFAULT_PAGE_HEADER_IMAGE, PAGE_HEADER_STYLE_KEY } from '../layout/PageHeader';
 import Media from '../common/Media';
 import MapEmbed from '../common/MapEmbed';
 import { resolveMapEmbed } from '../../utils/mapEmbed';
@@ -131,11 +132,13 @@ function SlideMediaField({
   value,
   accept,
   onChange,
+  folder = 'relaxweb/hero',
 }: {
   label: string;
   value?: string;
   accept: 'image/*' | 'video/*';
   onChange: (url: string) => void;
+  folder?: string;
 }) {
   const isVideo = accept === 'video/*';
   return (
@@ -150,13 +153,33 @@ function SlideMediaField({
       />
       <div className="mt-1">
         <ImageUploadButton
-          folder="relaxweb/hero"
+          folder={folder}
           accept={accept}
           label={isVideo ? 'Subir video' : 'Subir imagen'}
           successMessage={isVideo ? 'Video subido a Cloudinary' : 'Imagen subida a Cloudinary'}
           onUploaded={onChange}
         />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Imagen de la cabecera de una página (Galería, Promociones, Contacto). Solo se
+ * muestra cuando Apariencia › Cabecera de páginas está en «Con imagen».
+ */
+function HeaderImageField({ value, onChange }: { value?: string; onChange: (url: string) => void }) {
+  return (
+    <div className="space-y-2">
+      <img
+        src={value || DEFAULT_PAGE_HEADER_IMAGE}
+        alt=""
+        className="h-20 w-full rounded-lg object-cover"
+      />
+      <SlideMediaField label="Imagen de la cabecera" value={value} accept="image/*" folder="relaxweb/headers" onChange={onChange} />
+      <p className="text-label text-gray-400">
+        Si la dejas vacía, se usa la imagen de ejemplo. Usa una imagen ancha y horizontal.
+      </p>
     </div>
   );
 }
@@ -283,6 +306,9 @@ export default function CmsPanel() {
         comments_title: configMap.comments_title || 'Lo que dicen nuestros huéspedes',
         gallery_title: configMap.gallery_title || 'Galería',
         gallery_description: configMap.gallery_description || 'Conoce nuestras habitaciones y departamentos. Elegí un tipo para ver sus unidades disponibles.',
+        gallery_header_image: configMap.gallery_header_image || '',
+        promotions_header_image: configMap.promotions_header_image || '',
+        contact_header_image: configMap.contact_header_image || '',
         promotions_title: configMap.promotions_title || 'Promociones',
         promotions_description: configMap.promotions_description || 'Ofertas y paquetes publicados por el hotel. Consultá condiciones y disponibilidad por WhatsApp.',
       });
@@ -350,7 +376,7 @@ export default function CmsPanel() {
         : section === 'promotions_header'
           ? 'promotions'
           : section;
-      const keys = [`${prefix}_title`, `${prefix}_description`];
+      const keys = [`${prefix}_title`, `${prefix}_description`, `${prefix}_header_image`];
       for (const key of keys) {
         if (editingSection[key] !== undefined) {
           await upsertConfig.mutateAsync({ hotelId, key, value: editingSection[key] || '', group: 'sections' });
@@ -420,6 +446,12 @@ export default function CmsPanel() {
 
   // Encabezados de página (Galería / Promociones): no llevan etiqueta, solo
   // título y descripción, igual que el resto de las secciones.
+  const pageHeaderWithImage =
+    (hotelConfigs as ConfigEntry[]).find((config) => config.key === PAGE_HEADER_STYLE_KEY)?.value === 'image';
+  const pageHeaderHint = pageHeaderWithImage
+    ? 'Es la cabecera de la página: título, descripción e imagen.'
+    : 'Es la cabecera de la página: título y descripción. Para usar imagen, elige «Con imagen» en Panel de control › Apariencia.';
+
   const pageHeaderPrefix = activeSection === 'gallery_header'
     ? 'gallery'
     : activeSection === 'promotions_header'
@@ -1481,12 +1513,18 @@ export default function CmsPanel() {
                         <div>
                           <label className="block text-label font-medium text-gray-700 mb-2">Titulo</label>
                           <textarea rows={2} value={editingSection.contact_title || ''} onChange={(e) => setEditingSection({ ...editingSection, contact_title: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
-                          <p className="text-label text-gray-400 mt-1">Usa enter para separar lineas</p>
                         </div>
                         <div>
                           <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
                           <textarea rows={3} value={editingSection.contact_description || ''} onChange={(e) => setEditingSection({ ...editingSection, contact_description: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
                         </div>
+                        {pageHeaderWithImage && (
+                          <HeaderImageField
+                            value={editingSection.contact_header_image}
+                            onChange={(url) => setEditingSection({ ...editingSection, contact_header_image: url })}
+                          />
+                        )}
+                        <p className="text-label text-gray-400">{pageHeaderHint}</p>
                       </div>
                     )}
 
@@ -1637,9 +1675,15 @@ export default function CmsPanel() {
                             className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
                           />
                         </div>
-                        <p className="text-label text-gray-400">
-                          Es el encabezado de la página. Se muestra solo el título y la descripción.
-                        </p>
+                        {pageHeaderWithImage && (
+                          <HeaderImageField
+                            value={editingSection[`${pageHeaderPrefix}_header_image`]}
+                            onChange={(url) =>
+                              setEditingSection({ ...editingSection, [`${pageHeaderPrefix}_header_image`]: url })
+                            }
+                          />
+                        )}
+                        <p className="text-label text-gray-400">{pageHeaderHint}</p>
                       </div>
                     )}
 

@@ -5,6 +5,7 @@ import { useHotelConfig, useHotels, usePromotions } from '../../hooks/useQueries
 import type { Hotel, Promotion } from '../../types';
 import { HOTEL_FALLBACKS, useHotelDataStore } from '../../store/hotelStore';
 import PromotionInquiryModal from '../../components/promotions/PromotionInquiryModal';
+import PageHeader from '../../components/layout/PageHeader';
 import {
   hasPromotionEnded,
   isPromotionUpcoming,
@@ -69,16 +70,14 @@ export default function PromotionsPage() {
   }, [hotelName]);
 
   return (
-    <div className="min-h-screen bg-white pt-24 pb-16">
-      <div className="container-wide">
-        <motion.header
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-14 text-center"
-        >
-          <h1 className="mb-6 font-serif text-title text-gray-900">{pageTitle}</h1>
-          <p className="mx-auto max-w-2xl text-body text-gray-600">{pageDescription}</p>
-        </motion.header>
+    <div className="min-h-screen bg-white pb-16">
+      <PageHeader
+        title={pageTitle}
+        description={pageDescription}
+        imageKey="promotions_header_image"
+        next={{ to: '/contacto', label: 'Ir a Contacto', ring: 'IR A CONTACTO · IR A CONTACTO · IR A CONTACTO · ' }}
+      />
+      <div className="container-wide mt-28">
 
         {isLoading ? (
           <div className="flex items-center justify-center py-24 text-gray-500">
