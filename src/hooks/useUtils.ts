@@ -33,12 +33,15 @@ export function useIntersectionObserver(
   useEffect(() => {
     if (!element || isVisible) return;
 
+    // Umbral 0 con un margen abajo: el elemento aparece cuando su borde de
+    // arriba entra en pantalla. Con un umbral en % (p. ej. 0.1), una sección
+    // más alta que diez pantallas —Servicios en celular— nunca llegaba a él.
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setIsVisible(true);
         observer.disconnect();
       }
-    }, { threshold: 0.1, ...options });
+    }, { threshold: 0, rootMargin: '0px 0px -10% 0px', ...options });
 
     observer.observe(element);
     return () => observer.disconnect();
