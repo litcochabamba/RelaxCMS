@@ -127,19 +127,6 @@ export default function AvailabilityBar() {
     }
   }, [selectableTypes, roomType]);
 
-  // Horarios por defecto definidos en el panel (Configuración).
-  const scheduleApplied = useRef(false);
-  useEffect(() => {
-    const configs = (Array.isArray(hotelConfigs) ? hotelConfigs : []) as HotelConfig[];
-    if (scheduleApplied.current || configs.length === 0) return;
-    scheduleApplied.current = true;
-    const value = (key: string, fallback: string) => configs.find((config) => config.key === key)?.value || fallback;
-    setStay((current) => ({
-      ...current,
-      checkInTime: value('checkin_time', '05:00'),
-      checkOutTime: value('checkout_time', '12:00'),
-    }));
-  }, [hotelConfigs]);
 
   /*
    * Tarjeta emergente: vive escondida en la costura entre el hero y la sección
@@ -224,7 +211,7 @@ export default function AvailabilityBar() {
     closing: 'inset(0 0 0 0)',
   };
   // Esquina cóncava: un cuadrado blanco con un cuarto de círculo transparente.
-  const CONCAVE = 'radial-gradient(circle at 0 0, transparent 39.5px, #fff 40px)';
+  const CONCAVE = 'radial-gradient(circle at 0 0, transparent 39.5px, rgb(var(--surface)) 40px)';
 
   useEffect(() => {
     if (!guestsOpen) return;
@@ -252,6 +239,31 @@ export default function AvailabilityBar() {
    * pero sí avisa cuándo vuelve a haber lugar, sin publicar fechas de entrada.
    */
   const { data: availability } = useRoomAvailabilityRanges(hotelId, stay.checkIn, stay.checkOut);
+
+  /*
+   * Horario general del hotel: el de RelaxPMS (Configuración del hotel) cuando
+   * responde; si no, el guardado en el panel. Es la política del hotel, no la
+   * salida de ningún huésped. Se aplica una vez, para no pisar lo que la
+   * persona haya cambiado a mano.
+   */
+  const scheduleApplied = useRef<'none' | 'config' | 'pms'>('none');
+  useEffect(() => {
+    const pms = availability?.schedule ?? null;
+    if (pms && scheduleApplied.current !== 'pms') {
+      scheduleApplied.current = 'pms';
+      setStay((current) => ({ ...current, checkInTime: pms.check_in, checkOutTime: pms.check_out }));
+      return;
+    }
+    const configs = (Array.isArray(hotelConfigs) ? hotelConfigs : []) as HotelConfig[];
+    if (scheduleApplied.current !== 'none' || configs.length === 0) return;
+    scheduleApplied.current = 'config';
+    const value = (key: string, fallback: string) => configs.find((config) => config.key === key)?.value || fallback;
+    setStay((current) => ({
+      ...current,
+      checkInTime: value('checkin_time', '05:00'),
+      checkOutTime: value('checkout_time', '14:00'),
+    }));
+  }, [hotelConfigs, availability?.schedule]);
   const occupiedLabels = new Set(availability?.rooms ?? []);
   const freeFromLabels = new Map(
     (availability?.freeFrom ?? []).map((item) => [item.room_type, item.free_from])
@@ -269,9 +281,6 @@ export default function AvailabilityBar() {
         .sort()[0] ?? null
     : null;
   const soldOut = Boolean(selectedType) && freeTypeUnits === 0 && Boolean(typeFreeFrom);
-  const checkoutTime =
-    ((Array.isArray(hotelConfigs) ? hotelConfigs : []) as HotelConfig[])
-      .find((config) => config.key === 'checkout_time')?.value || '12:00';
 
   const guestsSummary = [
     `${adults} ${adults === 1 ? 'adulto' : 'adultos'}`,
@@ -393,7 +402,7 @@ export default function AvailabilityBar() {
         {soldOut && typeFreeFrom ? (
           <p className="mt-4 text-label text-gray-500">
             Sin unidades libres para esas fechas · {roomType} vuelve a estar disponible desde el{' '}
-            {typeFreeFrom.split('-').reverse().join('/')} · {checkoutTime}
+            {typeFreeFrom.split('-').reverse().join('/')}
           </p>
         ) : null}
         </div>

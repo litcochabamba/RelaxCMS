@@ -79,10 +79,12 @@ Show-Result 'room-catalog' $cat 200
 if ($cat.Status -eq 200 -and $cat.Json.data) {
   $d = $cat.Json.data
   Write-Host ("   Tipos: {0}   Habitaciones: {1}   Generado: {2}" -f $d.type_count, $d.room_count, $d.generated_at)
+  $conFoto = @($d.rooms | Where-Object { $_.picture_url }).Count
+  Write-Host ("   Con foto: {0} de {1} (picture_url)" -f $conFoto, $d.room_count)
   Write-Host '   Tipos de habitacion:'
   $d.types | ForEach-Object { Write-Host ("     [{0}] {1}" -f $_.pms_id, $_.name) }
-  Write-Host '   Habitaciones (id, nombre, tipo, capacidad, piso, estado, usable):'
-  $d.rooms | Select-Object pms_id, name, room_type, capacity, floor, status_label, usable | Format-Table -AutoSize | Out-String | Write-Host
+  Write-Host '   Habitaciones (id, nombre, tipo, capacidad, piso, estado, usable, foto):'
+  $d.rooms | Select-Object pms_id, name, room_type, capacity, floor, status_label, usable, @{ n = 'foto'; e = { [bool]$_.picture_url } } | Format-Table -AutoSize | Out-String | Write-Host
   Write-Host '   Resumen por estado:'
   $d.rooms | Group-Object status_label | Sort-Object Name | ForEach-Object { Write-Host ("     {0,-18} {1}" -f $(if ($_.Name) { $_.Name } else { '(sin estado)' }), $_.Count) }
   if ($Guardar) { $cat.Raw | Out-File (Join-Path $salida 'room-catalog.json') -Encoding utf8 }
@@ -95,6 +97,8 @@ Show-Result 'occupied-rooms' $occ 200
 if ($occ.Status -eq 200 -and $occ.Json.data) {
   $d = $occ.Json.data
   Write-Host ("   No disponibles: {0}   Zona horaria: {1}   Generado: {2}" -f $d.count, $d.timezone, $d.generated_at)
+  if ($d.schedule) { Write-Host ("   Horario del hotel: entrada {0} · salida {1}" -f $d.schedule.check_in, $d.schedule.check_out) }
+  else { Write-Host "   Horario del hotel: (el PMS no lo mandó)" -ForegroundColor DarkYellow }
   if ($d.count -gt 0) { $d.rooms | Format-Table -AutoSize | Out-String | Write-Host }
   if ($Guardar) { $occ.Raw | Out-File (Join-Path $salida 'occupied-rooms.json') -Encoding utf8 }
 }

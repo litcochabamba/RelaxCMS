@@ -23,7 +23,7 @@ function isHeroMedia(data: unknown): data is HeroMedia {
     && !!media.videos?.horizontal && !!media.videos?.vertical;
 }
 
-export type ImageFolder = 'gallery' | 'info';
+export type ImageFolder = 'gallery' | 'info' | 'header';
 
 /**
  * Lee el manifiesto de archivos de una carpeta de public/ (gallery o info).

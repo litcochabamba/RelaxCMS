@@ -2,7 +2,9 @@ import { json, readSession, type Env } from '../../_lib/env';
 import { serviceRequest } from '../../_lib/supabase';
 import { fetchPmsCatalog } from '../../_lib/pmsCatalog';
 import {
-  fetchPmsOccupiedRooms,
+  buildNowState,
+  fetchPmsOccupancy,
+  hotelToday,
   loadPmsRoomLabels,
   pmsRangesForWindow,
   type OccupiedRange,
@@ -60,6 +62,9 @@ export async function handlePublicAvailability(
    * fechas, que es todo lo que necesita la galería pública.
    */
   const detail = params.get('detail') === '1';
+  /** `now=1`: la galería pide además el estado de cada unidad hoy. */
+  const withNow = params.get('now') === '1';
+  const today = hotelToday();
   let canSeeRanges = false;
   if (detail) {
     const session = await readSession(env, request);
@@ -69,7 +74,7 @@ export async function handlePublicAvailability(
   // Dos estadías se solapan si una entra antes de que la otra salga y sale
   // después de que la otra entra. En paralelo se pregunta al PMS por las
   // habitaciones ocupadas: es una foto del momento, no una sincronización.
-  const [result, pmsOccupied] = await Promise.all([
+  const [result, pmsOccupancy, nowRows] = await Promise.all([
     serviceRequest<Array<{ room_type: string; check_in: string; check_out: string }>>(
       env,
       `reservas?hotel_id=eq.${encodeURIComponent(hotelId)}` +
@@ -77,8 +82,22 @@ export async function handlePublicAvailability(
         `&check_in=lt.${checkOut}&check_out=gt.${checkIn}` +
         `&select=room_type,check_in,check_out&order=check_in.asc&limit=1000`
     ),
-    fetchPmsOccupiedRooms(env),
+    fetchPmsOccupancy(env),
+    /*
+     * Para el estado de hoy hacen falta también las reservas web que salen hoy
+     * (la ventana de fechas las deja afuera) y las que siguen encadenadas.
+     */
+    withNow
+      ? serviceRequest<Array<{ room_type: string; check_in: string; check_out: string }>>(
+          env,
+          `reservas?hotel_id=eq.${encodeURIComponent(hotelId)}` +
+            `&status=in.(pending,confirmed)` +
+            `&check_out=gte.${today}&check_in=lte.${checkOut > today ? checkOut : today}` +
+            `&select=room_type,check_in,check_out&order=check_in.asc&limit=1000`
+        )
+      : Promise.resolve(null),
   ]);
+  const pmsOccupied = pmsOccupancy?.rooms ?? null;
 
   if (result.status === 503) {
     return json({ error: 'Servicio no disponible. Probá más tarde.' }, 503);
@@ -121,8 +140,8 @@ export async function handlePublicAvailability(
   };
   for (const row of rows) rememberFree(row.room_type, row.check_out);
 
-  if (pmsOccupied?.length) {
-    const labels = await loadPmsRoomLabels(env, hotelId);
+  const labels = pmsOccupied?.length ? await loadPmsRoomLabels(env, hotelId) : null;
+  if (pmsOccupied?.length && labels) {
     const pmsRanges = pmsRangesForWindow(pmsOccupied, labels, checkIn, checkOut);
     for (const room of pmsOccupied) {
       const reason = String(room.reason);
@@ -144,6 +163,11 @@ export async function handlePublicAvailability(
   }
 
   const rooms = Array.from(new Set(ranges.map((range) => range.room_type).filter(Boolean)));
+
+  // Estado de hoy (galería) y horario general del hotel (público: es la
+  // política del hotel, no la hora de salida de ningún huésped).
+  const now = withNow ? buildNowState(nowRows?.data ?? rows, pmsOccupied, labels, today) : null;
+  const schedule = pmsOccupancy?.schedule ?? null;
 
   const soon = Array.from(freeSoon);
   const freeFrom = Array.from(freeFromMap, ([room_type, free_from]) => ({ room_type, free_from }));
@@ -171,10 +195,12 @@ export async function handlePublicAvailability(
     }
   }
 
-  if (!canSeeRanges) return json({ data: { rooms, free_soon: soon, free_from: freeFrom }, error: null });
+  if (!canSeeRanges) {
+    return json({ data: { rooms, free_soon: soon, free_from: freeFrom, now, schedule }, error: null });
+  }
 
   return json({
-    data: { rooms, ranges: ranges.slice(0, 500), free_soon: soon, free_from: freeFrom, states },
+    data: { rooms, ranges: ranges.slice(0, 500), free_soon: soon, free_from: freeFrom, states, now, schedule },
     error: null,
   });
 }

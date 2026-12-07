@@ -756,3 +756,30 @@ export function buildWhatsAppMessage(
   const encodedMessage = encodeURIComponent(message);
   return `https://wa.me/${hotelWhatsapp}?text=${encodedMessage}`;
 }
+
+export interface CloudinaryImage {
+  url: string;
+  name: string;
+  width: number | null;
+  height: number | null;
+}
+
+/** Imágenes ya subidas a una carpeta de Cloudinary (solo personal del hotel). */
+export async function listCloudinaryImages(
+  folder: string
+): Promise<{ images: CloudinaryImage[]; error: string | null }> {
+  try {
+    const response = await sessionFetch(
+      `${import.meta.env.BASE_URL}api/admin/cloudinary-images?folder=${encodeURIComponent(folder)}`
+    );
+    const body = (await response.json().catch(() => null)) as
+      | { data?: CloudinaryImage[] | null; error?: string | null }
+      | null;
+    if (!response.ok || !Array.isArray(body?.data)) {
+      return { images: [], error: body?.error || `HTTP ${response.status}` };
+    }
+    return { images: body.data, error: null };
+  } catch {
+    return { images: [], error: 'No se pudo conectar con el servidor de administración' };
+  }
+}

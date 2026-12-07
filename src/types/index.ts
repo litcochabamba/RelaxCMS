@@ -144,6 +144,10 @@ export interface RoomUnit {
   amenities: string[];
   order: number;
   active: boolean;
+  /** Foto de la unidad en Cloudinary, copiada de RelaxPMS al importar. */
+  image_url?: string | null;
+  /** Huella de la foto de origen en el PMS; solo la usa la importación. */
+  image_source_hash?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -186,19 +190,6 @@ export interface AttractionImage {
   alt_text: string | null;
   order: number;
   created_at: string;
-}
-
-export interface GalleryItem {
-  id: string;
-  hotel_id: string;
-  image_url: string;
-  title: string | null;
-  description: string | null;
-  category: string;
-  alt_text: string | null;
-  order: number;
-  created_at: string;
-  updated_at: string;
 }
 
 export interface Reservation {

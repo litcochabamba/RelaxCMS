@@ -19,7 +19,6 @@ const sectionLoaders = {
   rooms: () => import('./sections/RoomsSection'),
   services: () => import('./sections/ServicesSection'),
   hero: () => import('./sections/HeroSection'),
-  gallery: () => import('./sections/GallerySection'),
   attractions: () => import('./sections/AttractionsSection'),
   comments: () => import('./sections/CommentsSection'),
   reservations: () => import('./sections/ReservationsSection'),
@@ -32,7 +31,6 @@ const DashboardOverview = lazy(sectionLoaders.dashboard);
 const RoomsSection = lazy(sectionLoaders.rooms);
 const ServicesSection = lazy(sectionLoaders.services);
 const HeroSection = lazy(sectionLoaders.hero);
-const GallerySection = lazy(sectionLoaders.gallery);
 const AttractionsSection = lazy(sectionLoaders.attractions);
 const CommentsSection = lazy(sectionLoaders.comments);
 const ReservationsSection = lazy(sectionLoaders.reservations);
@@ -211,7 +209,6 @@ export default function AdminDashboard() {
             {activeSection === 'hero' && <HeroSection />}
             {activeSection === 'rooms' && <RoomsSection />}
             {activeSection === 'services' && <ServicesSection />}
-            {activeSection === 'gallery' && <GallerySection />}
             {activeSection === 'attractions' && <AttractionsSection />}
             {activeSection === 'comments' && <CommentsSection />}
             {activeSection === 'reservations' && <ReservationsSection />}

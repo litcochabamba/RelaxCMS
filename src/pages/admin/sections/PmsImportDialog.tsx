@@ -58,7 +58,31 @@ interface PmsImportPreview {
     enable?: Array<{ pms_id: number; name: string; type_name: string }>;
   };
   missing: { types: Array<{ pms_id: number; name: string }>; units: Array<{ pms_id: number; name: string }> };
+  /** Fotos de las unidades que vienen del PMS (un PMS viejo no las manda). */
+  pictures?: { with_picture: number; pending: number; remove: number };
 }
+
+interface DataRound {
+  created_types: number;
+  updated_types: number;
+  created_units: number;
+  updated_units: number;
+  disabled_units?: number;
+  enabled_units?: number;
+  errors: string[];
+  has_more?: boolean;
+}
+
+interface PictureRound {
+  uploaded: number;
+  removed: number;
+  failed: Array<{ pms_id: number; name: string; error: string }>;
+  remaining: number;
+  has_more: boolean;
+}
+
+/** Tope de tandas por importación: evita un bucle si el servidor no avanza. */
+const MAX_ROUNDS = 40;
 
 /**
  * Vista previa de la importación del catálogo del PMS.
@@ -80,6 +104,7 @@ export default function PmsImportDialog({
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
   const [overwriteNames, setOverwriteNames] = useState(false);
+  const [progress, setProgress] = useState('');
 
   const load = async () => {
     setLoading(true);
@@ -108,48 +133,88 @@ export default function PmsImportDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const post = async <T,>(payload: Record<string, unknown>, fallback: string): Promise<T> => {
+    const response = await sessionFetch(`${import.meta.env.BASE_URL}api/admin/pms-import`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hotel_id: hotelId, ...payload }),
+    });
+    if (!response.ok) throw new Error(await readErrorDetail(response, fallback));
+    const body = (await response.json().catch(() => null)) as { data?: T | null } | null;
+    if (!body?.data) throw new Error(fallback);
+    return body.data;
+  };
+
+  /**
+   * Aplica en tandas: primero los datos (tipos y unidades) y después las
+   * fotos. Cada tanda la vuelve a calcular el servidor con datos frescos.
+   */
   const apply = async () => {
     setApplying(true);
     setError('');
+    const totals = {
+      created_types: 0,
+      updated_types: 0,
+      created_units: 0,
+      updated_units: 0,
+      disabled_units: 0,
+      enabled_units: 0,
+      uploaded: 0,
+      removed: 0,
+    };
+    const errors: string[] = [];
     try {
-      const response = await sessionFetch(`${import.meta.env.BASE_URL}api/admin/pms-import`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hotel_id: hotelId, overwrite_names: overwriteNames }),
-      });
-      if (!response.ok) {
-        throw new Error(await readErrorDetail(response, 'No se pudo aplicar la importación'));
+      // 1) Datos
+      for (let round = 1; round <= MAX_ROUNDS; round += 1) {
+        setProgress(round === 1 ? 'Importando datos…' : `Importando datos (tanda ${round})…`);
+        const data = await post<DataRound>({ step: 'data', overwrite_names: overwriteNames }, 'No se pudo aplicar la importación');
+        const written = data.created_types + data.updated_types + data.created_units + data.updated_units;
+        totals.created_types += data.created_types;
+        totals.updated_types += data.updated_types;
+        totals.created_units += data.created_units;
+        totals.updated_units += data.updated_units;
+        totals.disabled_units += data.disabled_units ?? 0;
+        totals.enabled_units += data.enabled_units ?? 0;
+        errors.push(...(data.errors ?? []));
+        if (!data.has_more || written === 0) break;
       }
-      const body = (await response.json().catch(() => null)) as
-        | {
-            data?: {
-              created_types: number;
-              updated_types: number;
-              created_units: number;
-              updated_units: number;
-              disabled_units?: number;
-              enabled_units?: number;
-              errors: string[];
-            } | null;
-          }
-        | null;
 
-      const data = body?.data;
-      if (data?.errors?.length) {
-        toast.error(data.errors[0]);
+      // 2) Fotos
+      const exclude: number[] = [];
+      const total = (preview?.pictures?.pending ?? 0) + (preview?.pictures?.remove ?? 0);
+      for (let round = 1; round <= MAX_ROUNDS; round += 1) {
+        const done = totals.uploaded + totals.removed + exclude.length;
+        setProgress(total > 0 ? `Copiando fotos… ${Math.min(done, total)} de ${total}` : 'Revisando fotos…');
+        const pics = await post<PictureRound>({ step: 'pictures', exclude }, 'No se pudieron copiar las fotos');
+        totals.uploaded += pics.uploaded;
+        totals.removed += pics.removed;
+        for (const failure of pics.failed) {
+          exclude.push(failure.pms_id);
+          errors.push(`Foto de ${failure.name}: ${failure.error}`);
+        }
+        if (!pics.has_more || pics.uploaded + pics.removed + pics.failed.length === 0) break;
+      }
+
+      const summary =
+        `Importado: ${totals.created_types} tipos y ${totals.created_units} unidades nuevos` +
+        (totals.disabled_units ? ` · ${totals.disabled_units} deshabilitadas` : '') +
+        (totals.enabled_units ? ` · ${totals.enabled_units} reactivadas` : '') +
+        (totals.uploaded ? ` · ${totals.uploaded} fotos` : '') +
+        (totals.removed ? ` · ${totals.removed} fotos quitadas` : '');
+      if (errors.length) {
+        toast.error(`${summary}. ${errors.length} con error: ${errors[0]}`, { duration: 8000 });
       } else {
-        toast.success(
-          `Importado: ${data?.created_types ?? 0} tipos y ${data?.created_units ?? 0} unidades nuevos` +
-            (data?.disabled_units ? ` · ${data.disabled_units} deshabilitadas` : '') +
-            (data?.enabled_units ? ` · ${data.enabled_units} reactivadas` : '')
-        );
+        toast.success(summary);
       }
       onApplied();
       onClose();
     } catch (cause) {
+      // Lo ya aplicado queda guardado: volver a importar continúa donde quedó.
+      if (totals.created_units + totals.updated_units + totals.uploaded > 0) onApplied();
       setError(cause instanceof Error ? cause.message : 'No se pudo aplicar la importación');
     } finally {
       setApplying(false);
+      setProgress('');
     }
   };
 
@@ -164,7 +229,9 @@ export default function PmsImportDialog({
   const missingUnits = preview?.missing.units ?? [];
   const structuralChanges = newTypes.length + newUnits.length + updatedUnits.length;
   const nothingToDo = structuralChanges === 0 && renames.length === 0;
-  const canApply = structuralChanges > 0 || (overwriteNames && renames.length > 0);
+  const pictures = preview?.pictures;
+  const pictureChanges = (pictures?.pending ?? 0) + (pictures?.remove ?? 0);
+  const canApply = structuralChanges > 0 || (overwriteNames && renames.length > 0) || pictureChanges > 0;
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
@@ -173,8 +240,9 @@ export default function PmsImportDialog({
           <div>
             <h3 className="font-serif text-subtitle text-gray-900">Importar desde RelaxPMS</h3>
             <p className="mt-1 text-label text-gray-500">
-              Trae los tipos y habitaciones creados en el PMS. No borra nada y conserva fotos, precios,
-              descripciones y servicios del CMS.
+              Trae los tipos y habitaciones creados en el PMS, y copia a Cloudinary la foto de cada
+              habitación. No borra nada y conserva la foto de cada tipo, precios, descripciones y
+              servicios del CMS.
             </p>
           </div>
           <button
@@ -342,6 +410,15 @@ export default function PmsImportDialog({
                 </div>
               )}
 
+              {pictures ? (
+                <p className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-label text-gray-600">
+                  Fotos: {pictures.with_picture} habitación(es) con foto en el PMS
+                  {pictures.pending > 0 ? ` · ${pictures.pending} por copiar` : ''}
+                  {pictures.remove > 0 ? ` · ${pictures.remove} por quitar` : ''}
+                  {pictureChanges === 0 ? ' · todas al día' : ''}.
+                </p>
+              ) : null}
+
               {skipped.length > 0 ? (
                 <p className="text-label text-amber-700">
                   {skipped.length} unidad(es) no se pueden importar: {skipped[0].reason}.
@@ -373,7 +450,7 @@ export default function PmsImportDialog({
             className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-label font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-            Aplicar cambios
+            {applying && progress ? progress : 'Aplicar cambios'}
           </button>
         </div>
       </div>

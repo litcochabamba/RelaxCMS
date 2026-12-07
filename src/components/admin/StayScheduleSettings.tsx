@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Clock, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useHotels, useHotelConfig, useUpsertHotelConfig } from '../../hooks/useQueries';
+import { useHotels, useHotelConfig, useRoomAvailabilityRanges, useUpsertHotelConfig } from '../../hooks/useQueries';
 import type { Hotel, HotelConfig } from '../../types';
 
 const DEFAULT_CHECKIN = '05:00';
-const DEFAULT_CHECKOUT = '12:00';
+const DEFAULT_CHECKOUT = '14:00';
 
 /**
  * «05:00» → «5:00 a. m.», «14:00» → «2:00 p. m.».
@@ -21,10 +21,22 @@ function formatTime12(value: string): string {
   return `${hours % 12 || 12}:${match[2]} ${suffix}`;
 }
 
+/** «YYYY-MM-DD» de hoy y mañana en La Paz, para consultar el horario del PMS. */
+function laPazDays(): [string, string] {
+  const format = (date: Date) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+  const now = new Date();
+  return [format(now), format(new Date(now.getTime() + 86_400_000))];
+}
+
 /**
  * Horarios por defecto que usa la barra de disponibilidad de la portada:
  * la entrada se propone para hoy a esa hora y la salida para el día
  * siguiente a la hora configurada.
+ *
+ * El horario lo manda RelaxPMS (Configuración del hotel): es donde se controla
+ * cuándo una habitación pasa de ocupada a disponible. Si el PMS no responde,
+ * se usan los valores guardados acá como respaldo.
  */
 export default function StayScheduleSettings() {
   const { data: hotels } = useHotels();
@@ -32,6 +44,9 @@ export default function StayScheduleSettings() {
   const hotelId = hotel?.id || '';
   const { data: configs = [], isLoading } = useHotelConfig(hotelId);
   const upsertConfig = useUpsertHotelConfig();
+  const [today, tomorrow] = laPazDays();
+  const { data: availability, isLoading: pmsLoading } = useRoomAvailabilityRanges(hotelId, today, tomorrow);
+  const pmsSchedule = availability?.schedule ?? null;
 
   const [checkIn, setCheckIn] = useState(DEFAULT_CHECKIN);
   const [checkOut, setCheckOut] = useState(DEFAULT_CHECKOUT);
@@ -65,7 +80,28 @@ export default function StayScheduleSettings() {
         Horas sugeridas por defecto en la barra de disponibilidad de la portada.
       </p>
 
-      {isLoading ? (
+      {pmsSchedule ? (
+        <>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              ['Entrada (check-in)', pmsSchedule.check_in],
+              ['Salida (check-out)', pmsSchedule.check_out],
+            ].map(([label, time]) => (
+              <div key={label} className="rounded-lg border border-gray-200 px-4 py-3">
+                <dt className="text-label text-gray-500">{label}</dt>
+                <dd className="text-body font-medium text-gray-900">
+                  {formatTime12(time)} <span className="text-label text-gray-400">({time})</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-label text-gray-400 mt-3">
+            Estos horarios vienen de RelaxPMS (Configuración del hotel) y se cambian allá. La web no
+            muestra a nadie la hora de salida de una habitación ocupada: solo el día desde el que se
+            puede reservar.
+          </p>
+        </>
+      ) : isLoading || pmsLoading ? (
         <div className="flex items-center gap-2 py-4 text-label text-gray-500">
           <Loader2 className="w-4 h-4 animate-spin" />
           Cargando horarios...
@@ -105,9 +141,11 @@ export default function StayScheduleSettings() {
         </div>
       )}
 
+      {pmsSchedule ? null : (
+      <>
       <p className="text-label text-gray-400 mt-3">
-        Se escribe en formato de 24 horas (por ejemplo, 14:00 = 2:00 p. m.). La salida se propone
-        para el día siguiente a la fecha de entrada.
+        RelaxPMS no respondió: se usan estos horarios como respaldo. Se escriben en formato de 24
+        horas (por ejemplo, 14:00 = 2:00 p. m.) y la salida se propone para el día siguiente.
       </p>
 
       <button
@@ -119,6 +157,8 @@ export default function StayScheduleSettings() {
         {upsertConfig.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
         Guardar horarios
       </button>
+      </>
+      )}
     </div>
   );
 }

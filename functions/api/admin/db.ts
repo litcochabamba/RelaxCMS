@@ -11,7 +11,6 @@ const ALLOWED_TABLES = new Set([
   'servicios_hotel',
   'atractivos_turisticos',
   'atractivo_imagenes',
-  'galeria',
   'comentarios',
   'promociones',
 ]);

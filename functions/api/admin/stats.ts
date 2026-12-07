@@ -30,13 +30,12 @@ export async function handleDashboardStats(request: Request, env: Env): Promise<
 
   const hotel = `hotel_id=eq.${encodeURIComponent(hotelId)}`;
 
-  const [units, roomTypes, reservations, comments, attractions, gallery, inquiries] = await Promise.all([
+  const [units, roomTypes, reservations, comments, attractions, inquiries] = await Promise.all([
     rows(env, `unidades_habitacion?select=id,tipo_id&${hotel}`),
     rows(env, `tipos_habitacion?select=id,grupo&${hotel}`),
     rows(env, `reservas?select=id,guest_name,created_at&${hotel}&order=created_at.desc&limit=50`),
     rows(env, `comentarios?select=id,name,content,status,created_at&${hotel}&order=created_at.desc&limit=50`),
     rows(env, `atractivos_turisticos?select=id,active&${hotel}`),
-    rows(env, `galeria?select=id&${hotel}`),
     rows(env, `consultas?select=id,name,created_at&${hotel}&order=created_at.desc&limit=10`),
   ]);
 
@@ -98,7 +97,6 @@ export async function handleDashboardStats(request: Request, env: Env): Promise<
       approvedComments,
       attractions: attractions.length,
       activeAttractions: attractions.filter((item) => item.active === true).length,
-      gallery: gallery.length,
       activity,
     },
   });

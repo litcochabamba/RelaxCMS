@@ -9,12 +9,20 @@ import {
   type CmsTypeRow,
   type CmsUnitRow,
 } from '../../_lib/pmsCatalog';
+import { buildPicturePlan, PICTURE_BATCH, uploadUnitPicture } from '../../_lib/unitPictures';
 
 /**
  * Importación del catálogo de RelaxPMS al CMS (solo personal del hotel).
  *
- *   GET  /api/admin/pms-import?hotel_id=…   → vista previa, no escribe nada
- *   POST /api/admin/pms-import               → aplica
+ *   GET  /api/admin/pms-import?hotel_id=…                → vista previa, no escribe nada
+ *   POST /api/admin/pms-import  { step: 'data' }          → aplica una tanda de datos
+ *   POST /api/admin/pms-import  { step: 'pictures' }      → copia una tanda de fotos
+ *
+ * Todo trabaja en tandas: el plan gratuito de Cloudflare permite ~50
+ * subpeticiones por llamada, y cada escritura en Supabase o subida a
+ * Cloudinary cuenta. Cada tanda vuelve a calcular el plan con datos frescos,
+ * así que repetirla continúa donde quedó la anterior; la respuesta trae
+ * `has_more` y el panel llama de nuevo hasta terminar.
  *
  * El PMS es la fuente de verdad de la estructura; el CMS conserva su contenido
  * editorial. La vista previa y la aplicación calculan el mismo plan con los
@@ -65,7 +73,7 @@ async function loadCmsCatalog(env: Env, hotelId: string): Promise<CmsCatalogResu
     ),
     serviceRequest<CmsUnitRow[]>(
       env,
-      `unidades_habitacion?hotel_id=eq.${encodeURIComponent(hotelId)}&select=id,tipo_id,pms_id,name,floor,capacity,order,active`
+      `unidades_habitacion?hotel_id=eq.${encodeURIComponent(hotelId)}&select=id,tipo_id,pms_id,name,floor,capacity,order,active,image_url,image_source_hash`
     ),
   ]);
 
@@ -100,10 +108,36 @@ async function preview(env: Env, hotelId: string): Promise<Response> {
   if (!cms.ok) return json({ error: cms.error }, cms.status);
 
   const plan = buildCatalogPlan(catalog, cms.types, cms.units);
-  return json({ data: plan, error: null });
+  const pictures = await buildPicturePlan(env, catalog, cms.units);
+  return json({
+    data: {
+      ...plan,
+      pictures: {
+        with_picture: pictures.with_picture,
+        pending: pictures.pending.length,
+        remove: pictures.remove.length,
+      },
+    },
+    error: null,
+  });
 }
 
+/** Escrituras por tanda de datos: deja margen para las 3 lecturas de cada llamada. */
+const DATA_BATCH = 30;
+
 async function apply(env: Env, hotelId: string, overwriteNames: boolean): Promise<Response> {
+  let writes = 0;
+  let hasMore = false;
+  /** ¿Queda cupo en esta tanda? Si no, se corta y el panel pide la siguiente. */
+  const take = () => {
+    if (writes >= DATA_BATCH) {
+      hasMore = true;
+      return false;
+    }
+    writes += 1;
+    return true;
+  };
+
   const pms = await fetchPmsCatalog(env);
   if (!pms.catalog) {
     return json(
@@ -147,6 +181,7 @@ async function apply(env: Env, hotelId: string, overwriteNames: boolean): Promis
   }
 
   for (const type of plan.types.create) {
+    if (!take()) break;
     const rooms = roomsByType.get(type.pms_id) ?? [];
     const capacities = rooms
       .map((room) => Number(room.capacity))
@@ -182,6 +217,7 @@ async function apply(env: Env, hotelId: string, overwriteNames: boolean): Promis
 
   if (overwriteNames) {
     for (const rename of plan.types.rename) {
+      if (!take()) break;
       const updated = await serviceRequest<unknown>(env, `tipos_habitacion?id=eq.${encodeURIComponent(rename.id)}`, {
         method: 'PATCH',
         body: JSON.stringify({ name: rename.to }),
@@ -202,6 +238,7 @@ async function apply(env: Env, hotelId: string, overwriteNames: boolean): Promis
   let nextUnitOrder = Math.max(0, ...cms.units.map((unit) => Number(unit.order) || 0)) + 1;
 
   for (const room of catalog.rooms) {
+    if (hasMore) break;
     const typeId = typeIdByPms.get(Number(room.pms_room_type_id));
     // Los tipos que no se pudieron crear ya quedaron en `plan.units.skipped`.
     if (!typeId) continue;
@@ -225,6 +262,7 @@ async function apply(env: Env, hotelId: string, overwriteNames: boolean): Promis
       const shouldBeActive = room.usable !== false;
       if (existing.active !== shouldBeActive) changes.active = shouldBeActive;
       if (Object.keys(changes).length === 0) continue;
+      if (!take()) break;
 
       const updated = await serviceRequest<unknown>(env, `unidades_habitacion?id=eq.${encodeURIComponent(existing.id)}`, {
         method: 'PATCH',
@@ -240,6 +278,7 @@ async function apply(env: Env, hotelId: string, overwriteNames: boolean): Promis
       continue;
     }
 
+    if (!take()) break;
     const inserted = await serviceRequest<Array<{ id: string }>>(env, 'unidades_habitacion', {
       method: 'POST',
       prefer: 'return=representation',
@@ -263,7 +302,65 @@ async function apply(env: Env, hotelId: string, overwriteNames: boolean): Promis
     if (room.usable === false) result.disabled_units += 1;
   }
 
-  return json({ data: result, error: null });
+  return json({ data: { ...result, has_more: hasMore }, error: null });
+}
+
+/**
+ * Una tanda de fotos: sube a Cloudinary las nuevas o cambiadas y quita las que
+ * el PMS ya no tiene. `exclude` son las unidades que ya fallaron en una tanda
+ * anterior de esta misma importación, para no reintentarlas en bucle.
+ */
+async function applyPictures(env: Env, hotelId: string, exclude: Set<number>): Promise<Response> {
+  const pms = await fetchPmsCatalog(env);
+  if (!pms.catalog) {
+    return json({ error: pms.error || 'No se pudo leer el catálogo de RelaxPMS.' }, pms.status);
+  }
+  const cms = await loadCmsCatalog(env, hotelId);
+  if (!cms.ok) return json({ error: cms.error }, cms.status);
+
+  const plan = await buildPicturePlan(env, pms.catalog, cms.units);
+  const work = [
+    ...plan.remove.filter((item) => !exclude.has(item.pms_id)).map((item) => ({ kind: 'remove' as const, item })),
+    ...plan.pending.filter((item) => !exclude.has(item.pms_id)).map((item) => ({ kind: 'upload' as const, item })),
+  ];
+  const batch = work.slice(0, PICTURE_BATCH);
+  const result = { uploaded: 0, removed: 0, failed: [] as Array<{ pms_id: number; name: string; error: string }> };
+
+  for (const { kind, item } of batch) {
+    try {
+      const changes =
+        kind === 'remove'
+          ? { image_url: null, image_source_hash: null }
+          : {
+              image_url: await uploadUnitPicture(env, item.pms_id, (item as { source: string }).source),
+              image_source_hash: (item as { hash: string }).hash,
+            };
+      const updated = await serviceRequest<unknown>(env, `unidades_habitacion?id=eq.${encodeURIComponent(item.unit_id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(changes),
+      });
+      if (updated.error) throw new Error(updated.error);
+      if (kind === 'remove') result.removed += 1;
+      else result.uploaded += 1;
+    } catch (error) {
+      result.failed.push({
+        pms_id: item.pms_id,
+        name: item.name,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const remaining = Math.max(0, work.length - batch.length);
+  return json({
+    data: {
+      ...result,
+      with_picture: plan.with_picture,
+      remaining,
+      has_more: remaining > 0,
+    },
+    error: null,
+  });
 }
 
 async function route(request: Request, env: Env): Promise<Response> {
@@ -277,10 +374,16 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (request.method === 'POST') {
     const body = (await request.json().catch(() => null)) as
-      | { hotel_id?: string; overwrite_names?: boolean }
+      | { hotel_id?: string; overwrite_names?: boolean; step?: string; exclude?: unknown }
       | null;
     const admin = await readAdmin(env, request, String(body?.hotel_id || '').trim());
     if (admin instanceof Response) return admin;
+    if (body?.step === 'pictures') {
+      const exclude = new Set(
+        (Array.isArray(body.exclude) ? body.exclude : []).map(Number).filter((id) => Number.isFinite(id))
+      );
+      return applyPictures(env, admin.hotelId, exclude);
+    }
     return apply(env, admin.hotelId, body?.overwrite_names === true);
   }
 

@@ -152,7 +152,6 @@ export default function BookingSection() {
         }))
     : [];
   const soonTypeUnits = busyTypeUnits.filter((entry) => entry.freeFrom);
-  const checkoutTime = getConfigValue(configs, 'checkout_time', '12:00');
   const shortDay = (day: string) => day.split('-').reverse().join('/');
 
   // Solo se limpia el tipo cuando no queda nada reservable —ni siquiera una
@@ -429,7 +428,9 @@ export default function BookingSection() {
                   </div>
                 </dl>
                 <p className="mt-5 text-label leading-relaxed text-gray-600">
-                  Guardamos tu solicitud y el hotel va a confirmar la disponibilidad.
+                  Guardamos tu solicitud y te apartamos la habitación mientras recepción la revisa. La
+                  disponibilidad puede cambiar a último momento (por ejemplo, si un huésped extiende su
+                  estadía), así que recepción te confirmará por WhatsApp.
                   {isClient
                     ? ' Quedó asociada a tu cuenta, así que podés seguirla desde Mi cuenta.'
                     : ' Si querés, podés adelantarla por WhatsApp.'}
@@ -649,7 +650,7 @@ export default function BookingSection() {
                         {soonTypeUnits.map((entry) => (
                           <span key={entry.unit.id} className="block">
                             <strong className="font-semibold">{entry.label}</strong> estará reservable
-                            desde el {shortDay(entry.freeFrom as string)} · {checkoutTime}
+                            desde el {shortDay(entry.freeFrom as string)}
                           </span>
                         ))}
                       </span>
@@ -662,7 +663,7 @@ export default function BookingSection() {
                         <p key={entry.unit.id} className="text-label text-emerald-700">
                           {entry.label} ·{' '}
                           {entry.freeFrom
-                            ? `estará reservable desde el ${shortDay(entry.freeFrom)} · ${checkoutTime}`
+                            ? `estará reservable desde el ${shortDay(entry.freeFrom)}`
                             : 'no disponible por ahora'}
                         </p>
                       ))}
@@ -701,6 +702,10 @@ export default function BookingSection() {
                 >
                   {submitting ? 'Enviando...' : 'Consultar Disponibilidad'}
                 </button>
+                <p className="mt-3 text-center text-label text-gray-400">
+                  La disponibilidad puede cambiar a último momento; recepción tiene la última palabra y
+                  te confirmará por WhatsApp.
+                </p>
               </div>
             </form>
             )}

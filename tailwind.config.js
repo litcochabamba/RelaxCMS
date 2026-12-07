@@ -6,6 +6,11 @@ export default {
   ],
   theme: {
     extend: {
+      // Solo el fondo: bg-white usa el color claro del sistema (--surface en
+      // index.css). text-white, border-white, etc. siguen siendo blanco puro.
+      backgroundColor: {
+        white: 'rgb(var(--surface) / <alpha-value>)',
+      },
       fontFamily: {
         serif: ['Marcellus', 'Georgia', 'serif'],
         sans: ['Marcellus', 'Georgia', 'serif'],

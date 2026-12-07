@@ -18,6 +18,7 @@ import ServicesEditor, { type ServicesEditorHandle } from './ServicesEditor';
 import HomeBlocksEditor from './HomeBlocksEditor';
 import AttractionsEditor, { type AttractionsEditorHandle } from './AttractionsEditor';
 import RoomInventoryEditor from './RoomInventoryEditor';
+import HeaderImagePicker from './HeaderImagePicker';
 import { DEFAULT_PAGE_HEADER_IMAGE, PAGE_HEADER_STYLE_KEY } from '../layout/PageHeader';
 import Media from '../common/Media';
 import MapEmbed from '../common/MapEmbed';
@@ -160,26 +161,6 @@ function SlideMediaField({
           onUploaded={onChange}
         />
       </div>
-    </div>
-  );
-}
-
-/**
- * Imagen de la cabecera de una página (Galería, Promociones, Contacto). Solo se
- * muestra cuando Apariencia › Cabecera de páginas está en «Con imagen».
- */
-function HeaderImageField({ value, onChange }: { value?: string; onChange: (url: string) => void }) {
-  return (
-    <div className="space-y-2">
-      <img
-        src={value || DEFAULT_PAGE_HEADER_IMAGE}
-        alt=""
-        className="h-20 w-full rounded-lg object-cover"
-      />
-      <SlideMediaField label="Imagen de la cabecera" value={value} accept="image/*" folder="relaxweb/headers" onChange={onChange} />
-      <p className="text-label text-gray-400">
-        Si la dejas vacía, se usa la imagen de ejemplo. Usa una imagen ancha y horizontal.
-      </p>
     </div>
   );
 }
@@ -1296,7 +1277,7 @@ export default function CmsPanel() {
                                               <ImageUploadButton
                                                 folder="relaxweb/images_info"
                                                 label="Subir imagen"
-                                                successMessage="Imagen subida a Cloudinary"
+                                                successMessage="Imagen subida a la nube"
                                                 onUploaded={(url) => updateInfoSetImage(index, target, url)}
                                                 className="w-full"
                                               />
@@ -1519,7 +1500,8 @@ export default function CmsPanel() {
                           <textarea rows={3} value={editingSection.contact_description || ''} onChange={(e) => setEditingSection({ ...editingSection, contact_description: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
                         </div>
                         {pageHeaderWithImage && (
-                          <HeaderImageField
+                          <HeaderImagePicker
+                            fallbackUrl={DEFAULT_PAGE_HEADER_IMAGE}
                             value={editingSection.contact_header_image}
                             onChange={(url) => setEditingSection({ ...editingSection, contact_header_image: url })}
                           />
@@ -1676,7 +1658,8 @@ export default function CmsPanel() {
                           />
                         </div>
                         {pageHeaderWithImage && (
-                          <HeaderImageField
+                          <HeaderImagePicker
+                            fallbackUrl={DEFAULT_PAGE_HEADER_IMAGE}
                             value={editingSection[`${pageHeaderPrefix}_header_image`]}
                             onChange={(url) =>
                               setEditingSection({ ...editingSection, [`${pageHeaderPrefix}_header_image`]: url })

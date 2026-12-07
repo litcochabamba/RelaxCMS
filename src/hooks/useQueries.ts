@@ -3,7 +3,7 @@ import { accountsApi, db } from '../api/client';
 import { sessionFetch } from '../api/session';
 import type {
   Hotel, HeroSlide, Service,
-  Attraction, GalleryItem, Comment, Inquiry, Reservation,
+  Attraction, Comment, Inquiry, Reservation,
   Promotion, HotelConfig,
   RoomTypeInventory, RoomUnit, User
 } from '../types';
@@ -202,16 +202,19 @@ export interface OccupiedRange {
 export function useRoomAvailabilityRanges(
   hotelId: string,
   checkIn: string,
-  checkOut: string
+  checkOut: string,
+  /** Pide además el estado de cada unidad hoy (galería). */
+  withNow = false
 ) {
   return useQuery({
-    queryKey: ['roomAvailability', hotelId, checkIn, checkOut],
+    queryKey: ['roomAvailability', hotelId, checkIn, checkOut, withNow],
     queryFn: async () => {
       const params = new URLSearchParams({
         hotel_id: hotelId,
         check_in: checkIn,
         check_out: checkOut,
         detail: '1',
+        ...(withNow ? { now: '1' } : {}),
       });
       // Con la cookie de sesión el servidor reconoce al personal y manda las
       // fechas; sin ella devuelve solo las unidades ocupadas.
@@ -226,6 +229,11 @@ export function useRoomAvailabilityRanges(
               free_soon?: string[] | null;
               free_from?: Array<{ room_type: string; free_from: string }> | null;
               states?: Array<{ room_type: string; status: number | null; status_label: string | null }> | null;
+              now?: {
+                busy?: string[] | null;
+                freeFrom?: Array<{ room_type: string; free_from: string | null }> | null;
+              } | null;
+              schedule?: { check_in: string; check_out: string } | null;
             } | null;
             error?: string | null;
           }
@@ -242,6 +250,16 @@ export function useRoomAvailabilityRanges(
         states: body?.data?.states ?? [],
         /** Día en que cada unidad tomada vuelve a estar libre. */
         freeFrom: body?.data?.free_from ?? [],
+        /**
+         * Estado de hoy (solo con `withNow`): unidades ocupadas ahora y el día
+         * desde el que se pueden reservar (null = sin fecha prevista).
+         */
+        now: {
+          busy: body?.data?.now?.busy ?? [],
+          freeFrom: body?.data?.now?.freeFrom ?? [],
+        },
+        /** Horario general del hotel según RelaxPMS; null si no respondió. */
+        schedule: body?.data?.schedule ?? null,
       };
     },
     enabled: !!hotelId && !!checkIn && !!checkOut && checkOut > checkIn,
@@ -420,64 +438,6 @@ export function useAttractionsWithImages(hotelId: string, includeInactive = fals
       return results;
     },
     enabled: !!hotelId,
-  });
-}
-
-// Gallery
-export function useGallery(hotelId: string, category?: string) {
-  return useQuery({
-    queryKey: ['gallery', hotelId, category],
-    queryFn: async () => {
-      const filters: Record<string, unknown> = { hotel_id: hotelId };
-      if (category) filters.category = category;
-
-      const { data, error } = await db.select<GalleryItem>('galeria', {
-        filters,
-        order: { column: 'order', ascending: true },
-      });
-      if (error) throw new Error(error);
-      return data || [];
-    },
-    enabled: !!hotelId,
-  });
-}
-
-export function useCreateGalleryItem() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (data: Record<string, unknown>) => {
-      const { error } = await db.insert('galeria', data);
-      if (error) throw new Error(error);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['gallery'] });
-    },
-  });
-}
-
-export function useUpdateGalleryItem() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Record<string, unknown> }) => {
-      const { error } = await db.update('galeria', data, { id });
-      if (error) throw new Error(error);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['gallery'] });
-    },
-  });
-}
-
-export function useDeleteGalleryItem() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await db.delete('galeria', { id });
-      if (error) throw new Error(error);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['gallery'] });
-    },
   });
 }
 

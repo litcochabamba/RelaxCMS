@@ -3,14 +3,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BedDouble,
+  Camera,
   Building2,
-  CalendarDays,
-  ChevronDown,
-  Clock,
-  Info,
   Loader2,
-  MapPin,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -21,14 +16,13 @@ import { useAuthStore } from '../../store/authStore';
 import CountryPhoneInput from '../../components/common/CountryPhoneInput';
 import { useCountryCodes } from '../../hooks/useCountryCodes';
 import {
-  useGallery,
   useHotelConfig,
   useHotels,
   useRoomAvailabilityRanges,
   useRoomTypes,
   useRoomUnits,
 } from '../../hooks/useQueries';
-import type { GalleryItem, Hotel, RoomGroup, RoomTypeInventory, RoomUnit } from '../../types';
+import type { Hotel, RoomGroup, RoomTypeInventory, RoomUnit } from '../../types';
 
 const SECTIONS: Array<{
   id: RoomGroup;
@@ -82,6 +76,22 @@ function addDays(date: string, days: number): string {
   return Number.isNaN(time) ? isoDaysFromNow(days) : new Date(time + days * 86_400_000).toISOString().slice(0, 10);
 }
 
+/** Hoy en La Paz («YYYY-MM-DD»), no en UTC: desde las 20:00 UTC ya es mañana. */
+function hotelToday(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/La_Paz',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+/** «07/12»: día y mes, para el mosaico de una unidad. */
+function shortDate(value: string): string {
+  const [, month, day] = value.split('-');
+  return month && day ? `${day}/${month}` : value;
+}
+
 function isoDaysFromNow(days: number): string {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -107,157 +117,46 @@ function unitCountLabel(type: RoomTypeInventory, count: number, singular: string
   return `${count} ${count === 1 ? singular.toLowerCase() : plural}`;
 }
 
-interface UnitCardProps {
-  unit: RoomUnit;
-  singular: string;
-  showNumber: boolean;
-  /** Fechas en que está tomada. Vacío si quien mira no es personal del hotel. */
-  occupied: Array<{ check_in: string; check_out: string }>;
-  /** Ocupación sin fechas: el servidor la informa a cualquier visitante. */
-  busy: boolean;
-  /** Día en que la unidad vuelve a estar libre; null si no se sabe. */
-  freeFrom: string | null;
-  /** Hora de salida del hotel: el momento en que queda libre. */
-  checkoutTime: string;
-  price: number | null;
-  onReserve: () => void;
-}
+/** El color del tema con transparencia (Azul noche o Grafito cálido). */
+const tone = (percent: number) => `color-mix(in srgb, var(--brand-secondary) ${percent}%, transparent)`;
 
-function UnitCard({
-  unit,
-  singular,
-  showNumber,
-  occupied,
-  busy,
-  freeFrom,
-  checkoutTime,
-  price,
-  onReserve,
-}: UnitCardProps) {
-  const number = unitNumber(unit.name);
-  const nextRange = occupied[0] ?? null;
-
-  return (
-    <div
-      className={`flex h-full flex-col rounded-2xl border p-4 transition-colors ${
-        busy
-          ? 'border-red-200/80 bg-red-50/40'
-          : 'border-gray-100 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]'
-      }`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className={`text-label font-semibold ${busy ? 'text-gray-600' : 'text-gray-900'}`}>
-          {showNumber && number ? `${singular} ${number}` : singular}
-        </p>
-        {unit.floor ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-gray-50 px-2 py-1 text-label font-medium uppercase tracking-wider text-gray-500">
-            <MapPin className="h-3 w-3" strokeWidth={1.8} />
-            {unit.floor}
-          </span>
-        ) : null}
-      </div>
-
-      <p className="mt-1 flex items-center gap-1.5 text-label text-gray-500">
-        <Users className="h-3.5 w-3.5" strokeWidth={1.8} />
-        Para {unit.capacity || 1} {unit.capacity === 1 ? 'persona' : 'personas'}
-      </p>
-
-      {unit.amenities.length > 0 ? (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {unit.amenities.map((amenity) => (
-            <span
-              key={amenity}
-              className="rounded-full bg-gray-50 px-2 py-0.5 text-label font-medium text-gray-600"
-            >
-              {amenity}
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      {/*
-       * Ocupación real: las pendientes también bloquean la unidad, igual que
-       * en el formulario de reserva. El badge lo ve cualquiera, pero las fechas
-       * solo llegan con sesión de personal: publicarlas revela cuándo entra y
-       * sale un huésped y cuándo la habitación queda sola.
-       */}
-      {busy ? (
-        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full bg-red-900 px-2.5 py-1 text-label font-semibold uppercase tracking-[0.14em] text-white"
-            /* El rango solo llega con sesión de personal: para un visitante
-               esto queda sin tooltip. */
-            title={nextRange ? `Ocupada hasta el ${formatDay(nextRange.check_out)}` : undefined}
-          >
-            <CalendarDays className="h-3 w-3" strokeWidth={2} />
-            Ocupada
-          </span>
-          {freeFrom ? (
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-2.5 py-1 text-label font-semibold uppercase tracking-[0.14em] text-emerald-800"
-              /* Popup: el detalle queda a un hover, la etiqueta no lo grita. */
-              title={`Reservable desde el ${formatDay(freeFrom)} · ${checkoutTime}`}
-            >
-              <Info className="h-3 w-3" strokeWidth={2.4} />
-              Reservable
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-
-      <div className="mt-auto pt-4">
-        {busy && !freeFrom ? (
-          <button
-            type="button"
-            disabled
-            className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-label font-semibold uppercase tracking-wider text-gray-400"
-          >
-            No disponible
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onReserve}
-            className="w-full rounded-lg bg-gray-900 px-4 py-2 text-label font-semibold uppercase tracking-wider text-white transition-colors hover:bg-gray-800"
-          >
-            Reservar{price ? ` · Bs. ${price.toLocaleString('es-BO', { maximumFractionDigits: 0 })}` : ''}
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-interface TypeCardProps {
+interface TypeViewerProps {
   type: RoomTypeInventory;
   units: RoomUnit[];
   singular: string;
   showNumbers: boolean;
-  isOpen: boolean;
-  onToggle: () => void;
   occupiedByUnit: (unit: RoomUnit) => Array<{ check_in: string; check_out: string }>;
   isBusy: (unit: RoomUnit) => boolean;
   freeFrom: (unit: RoomUnit) => string | null;
-  checkoutTime: string;
   onReserve: (unit: RoomUnit) => void;
 }
 
-function TypeCard({
+/**
+ * Tarjeta de un tipo (estilo «Visor»): alto fijo, foto de fondo y, dentro, las
+ * unidades. La portada es la foto del tipo o, si no tiene, la de la primera
+ * unidad con foto. Al elegir una unidad, la tarjeta muestra su foto (traída de
+ * RelaxPMS) y se habilita la reserva de esa unidad.
+ */
+function TypeViewer({
   type,
   units,
   singular,
   showNumbers,
-  isOpen,
-  onToggle,
   occupiedByUnit,
   isBusy,
   freeFrom,
-  checkoutTime,
   onReserve,
-}: TypeCardProps) {
+}: TypeViewerProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = units.find((unit) => unit.id === selectedId) ?? null;
+
   const price = formatPrice(type.price);
   const capacity = capacityLabel(type);
   const freeCount = units.filter((unit) => !isBusy(unit)).length;
+  const withPhoto = units.some((unit) => unit.image_url);
+  const cover = type.image_url || units.find((unit) => unit.image_url)?.image_url || null;
+  const photo = selected?.image_url || cover;
+
   const features = useMemo(() => {
     const counts = new Map<string, number>();
     units.forEach((unit) =>
@@ -269,136 +168,193 @@ function TypeCard({
       .map(([amenity]) => amenity);
   }, [units]);
 
+  const label = (unit: RoomUnit) => {
+    const number = unitNumber(unit.name);
+    return showNumbers && number ? number : String(units.indexOf(unit) + 1);
+  };
+
+  const selectedBusy = selected ? isBusy(selected) : false;
+  const selectedFree = selected ? freeFrom(selected) : null;
+  const selectedRange = selected ? occupiedByUnit(selected)[0] ?? null : null;
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.45 }}
-      className={`overflow-hidden rounded-3xl border bg-white transition-shadow duration-300 ${
-        isOpen
-          ? 'border-gray-300 shadow-[0_24px_60px_-32px_rgba(15,23,42,0.45)]'
-          : 'border-gray-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)] hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,0.4)]'
-      }`}
+      className="relative isolate grid h-[760px] grid-rows-[auto_1fr_auto] overflow-hidden rounded-[30px] p-4 text-white sm:p-6 md:h-[600px]"
+      style={{ backgroundColor: 'var(--brand-secondary)' }}
     >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        aria-controls={`tipo-${type.id}`}
-        className="grid w-full text-left md:grid-cols-[220px_1fr_auto]"
-      >
-        <div className="relative h-48 overflow-hidden bg-gray-100 md:h-full md:min-h-[190px]">
-          {type.image_url ? (
-            <img
-              src={type.image_url}
-              alt={type.name}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 text-gray-400">
-              <BedDouble className="h-8 w-8" strokeWidth={1.4} />
-            </div>
-          )}
+      {/* Foto: fundido entre la portada y la foto de la unidad elegida. */}
+      <AnimatePresence initial={false}>
+        {photo ? (
+          <motion.img
+            key={photo}
+            src={photo}
+            alt={selected ? `${singular} ${label(selected)}` : type.name}
+            loading="lazy"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6 }}
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+          />
+        ) : null}
+      </AnimatePresence>
+      {!photo ? (
+        <div className="absolute inset-0 -z-20 flex items-center justify-center text-white/20" aria-hidden="true">
+          <BedDouble className="h-24 w-24" strokeWidth={1} />
         </div>
+      ) : null}
+      <div
+        className="absolute inset-0 -z-10"
+        aria-hidden="true"
+        style={{
+          background: `linear-gradient(90deg, ${tone(72)}, ${tone(12)} 65%), linear-gradient(0deg, ${tone(70)}, transparent 50%)`,
+        }}
+      />
 
-        <div className="min-w-0 p-5 sm:p-6">
-          <h3 className="font-serif text-subtitle text-gray-900">{type.name}</h3>
-          {type.description ? (
-            <p className="mt-2 line-clamp-2 text-label leading-relaxed text-gray-500">{type.description}</p>
-          ) : null}
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-label text-gray-500">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <h3 className="max-w-[16ch] font-serif text-subtitle uppercase leading-tight md:text-title">{type.name}</h3>
+        {features.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5 md:justify-end">
+            {features.map((feature) => (
+              <span
+                key={feature}
+                className="rounded-full border border-white/50 bg-white/10 px-3 py-1 text-label backdrop-blur-sm"
+              >
+                {feature}
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      <div />
+
+      <div className="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(320px,440px)]">
+        {/* Información del tipo y de la unidad elegida */}
+        <div
+          className="grid max-w-[460px] gap-3 rounded-3xl border border-white/10 p-4 backdrop-blur-md sm:p-5"
+          style={{ backgroundColor: tone(82) }}
+        >
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-label text-white/80">
             {capacity ? (
               <span className="inline-flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5" strokeWidth={1.8} />
                 {capacity}
               </span>
             ) : null}
-            <span>{unitCountLabel(type, units.length, singular)}</span>
+            <span>
+              {unitCountLabel(type, units.length, singular)}
+              {freeCount < units.length ? ` · ${freeCount} libres` : ''}
+            </span>
           </div>
-          {features.length > 0 ? (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {features.map((feature) => (
-                <span
-                  key={feature}
-                  className="inline-flex items-center gap-1 rounded-full border border-gray-200/80 px-2 py-0.5 text-label font-medium uppercase tracking-wider text-gray-500"
-                >
-                  <Sparkles className="h-2.5 w-2.5 text-amber-700/60" strokeWidth={2} />
-                  {feature}
+          {price ? (
+            <p className="flex items-baseline gap-2 text-label text-white/75">
+              desde
+              <span className="font-serif text-subtitle" style={{ color: 'var(--brand-accent)' }}>
+                {price}
+              </span>
+              por noche
+            </p>
+          ) : (
+            <p className="text-label text-white/75">Consultar tarifa</p>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-3">
+            {selected ? (
+              <p className="text-label text-white/85">
+                <span className="block text-body font-medium text-white">
+                  {singular} {label(selected)}
                 </span>
-              ))}
-            </div>
+                <span title={selectedRange ? `Ocupada hasta el ${formatDay(selectedRange.check_out)}` : undefined}>
+                  {selectedBusy
+                    ? selectedFree
+                      ? `Ocupada · reservable desde el ${formatDay(selectedFree)}`
+                      : 'Ocupada · por ahora no se puede reservar'
+                    : 'Disponible'}
+                  {selected.floor ? ` · ${selected.floor}` : ''}
+                </span>
+              </p>
+            ) : (
+              <p className="text-label text-white/80">Elige una unidad para ver su foto y reservarla.</p>
+            )}
+            <button
+              type="button"
+              onClick={() => selected && onReserve(selected)}
+              disabled={!selected || (selectedBusy && !selectedFree)}
+              className="min-h-[44px] rounded-full px-5 text-label font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/60"
+              style={
+                !selected || (selectedBusy && !selectedFree)
+                  ? undefined
+                  : { backgroundColor: 'var(--brand-accent)', color: 'var(--brand-secondary)' }
+              }
+            >
+              {!selected
+                ? 'Reservar'
+                : selectedBusy && !selectedFree
+                  ? 'No disponible'
+                  : `Reservar${price ? ` · ${price}` : ''}`}
+            </button>
+          </div>
+        </div>
+
+        {/* Unidades */}
+        <div className="grid gap-3 rounded-3xl border border-white/30 bg-white/15 p-3 backdrop-blur-lg sm:p-4">
+          <div className="flex items-center justify-between gap-2 text-label">
+            <span className="text-body font-medium">Unidades</span>
+            <span className="flex gap-3 text-white/80">
+              <span className="inline-flex items-center gap-1.5">
+                <i className="inline-block h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
+                libre
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <i className="inline-block h-2 w-2 rounded-full bg-orange-300" aria-hidden="true" />
+                ocupada
+              </span>
+            </span>
+          </div>
+          <ul className="grid max-h-[150px] grid-cols-3 gap-1.5 overflow-y-auto sm:grid-cols-4 md:max-h-[208px]">
+            {units.map((unit) => {
+              const busy = isBusy(unit);
+              const unitFree = busy ? freeFrom(unit) : null;
+              const active = unit.id === selectedId;
+              return (
+                <li key={unit.id}>
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedId(active ? null : unit.id)}
+                    className={`grid h-full min-h-[64px] w-full content-start justify-items-center gap-1 rounded-2xl border px-1.5 py-2 transition-colors ${
+                      active
+                        ? 'border-white bg-white'
+                        : 'border-white/30 bg-white/10 hover:bg-white/20'
+                    }`}
+                    style={active ? { color: 'var(--brand-secondary)' } : undefined}
+                  >
+                    <span className="text-body font-semibold leading-none">{label(unit)}</span>
+                    <span className="inline-flex items-center gap-1 text-label opacity-85">
+                      <i
+                        className={`inline-block h-2 w-2 rounded-full ${busy ? 'bg-orange-300' : 'bg-emerald-300'}`}
+                        aria-hidden="true"
+                      />
+                      {busy ? (unitFree ? `Desde ${shortDate(unitFree)}` : 'Ocupada') : 'Libre'}
+                    </span>
+                    {unit.image_url ? <Camera className="h-3 w-3 opacity-70" aria-label="con foto" /> : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {withPhoto ? (
+            <p className="inline-flex items-center gap-1.5 text-label text-white/75">
+              <Camera className="h-3 w-3" aria-hidden="true" />
+              tiene foto propia; las demás muestran la del tipo.
+            </p>
           ) : null}
         </div>
-
-        <div className="flex items-end justify-between gap-4 border-t border-gray-100 p-5 md:flex-col md:items-end md:border-t-0 sm:p-6">
-          <div className="md:text-right">
-            {price ? (
-              <>
-                <p className="text-label uppercase tracking-[0.2em] text-gray-400">Desde</p>
-                <p className="font-serif text-subtitle text-gray-900">{price}</p>
-                <p className="text-label uppercase tracking-wider text-gray-400">por noche</p>
-              </>
-            ) : (
-              <p className="text-label text-gray-400">Consultar tarifa</p>
-            )}
-          </div>
-          <span
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
-              isOpen ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 text-gray-500'
-            }`}
-          >
-            <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-          </span>
-        </div>
-      </button>
-
-      <AnimatePresence initial={false}>
-        {isOpen ? (
-          <motion.div
-            id={`tipo-${type.id}`}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="overflow-hidden"
-          >
-            <div className="border-t border-gray-100 bg-gray-50/70 px-4 py-5 sm:px-6">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-label font-medium uppercase tracking-[0.25em] text-gray-500">
-                  {showNumbers ? 'Unidades' : 'Unidades'}
-                </p>
-                {/*
-                 * «3 de 9 libres» dice lo mismo que «6 ocupadas» sin que nadie
-                 * tenga que restar, y evita prometer disponibilidad que no hay.
-                 */}
-                <span className="text-label text-gray-400">
-                  {freeCount === units.length
-                    ? `${units.length} en total`
-                    : `${freeCount} de ${units.length} libres`}
-                </span>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {units.map((unit) => (
-                  <UnitCard
-                    key={unit.id}
-                    unit={unit}
-                    singular={singular}
-                    showNumber={showNumbers}
-                    occupied={occupiedByUnit(unit)}
-                    busy={isBusy(unit)}
-                    freeFrom={freeFrom(unit)}
-                    checkoutTime={checkoutTime}
-                    price={type.price ?? null}
-                    onReserve={() => onReserve(unit)}
-                  />
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      </div>
     </motion.article>
   );
 }
@@ -566,7 +522,9 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
             <p className="text-label font-medium uppercase tracking-[0.25em] text-green-700">Solicitud recibida</p>
             <p className="mt-2 text-label text-gray-700">
               Guardamos tu pedido para {unitLabel} del {formatDay(checkIn)} al {formatDay(checkOut)}.
-              El hotel va a confirmar la disponibilidad y la unidad queda bloqueada mientras tanto.
+              Te la apartamos mientras recepción la revisa. La disponibilidad puede cambiar a último
+              momento (por ejemplo, si un huésped extiende su estadía), así que te escribiremos por
+              WhatsApp para confirmarla.
             </p>
             <button
               type="button"
@@ -578,6 +536,16 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-4">
+            {from && from > hotelToday() ? (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-label text-amber-900">
+                Esta habitación se libera el {formatDay(from)}. Puedes reservarla desde esa fecha; recepción te
+                confirmará que esté lista.
+              </p>
+            ) : from ? (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-label text-amber-900">
+                Esta habitación se libera hoy. Puedes reservarla desde hoy; recepción te confirmará que esté lista.
+              </p>
+            ) : null}
             <div className="grid grid-cols-2 gap-3">
               <label className="text-label text-gray-700">
                 <span className="mb-2 block font-medium">Fecha ingreso *</span>
@@ -680,7 +648,9 @@ function GalleryReservation({ hotelId, type, unit, from = null, onClose }: Galle
               {submitting ? 'Enviando...' : 'Enviar solicitud'}
             </button>
             <p className="text-center text-label text-gray-400">
-              La habitación queda bloqueada apenas se envía la solicitud, hasta que el hotel la confirme o la cancele.
+              Apartamos la habitación para ti en cuanto envías la solicitud. La disponibilidad puede
+              cambiar a último momento (por ejemplo, si un huésped extiende su estadía), así que recepción
+              te escribirá por WhatsApp para confirmarla.
             </p>
           </form>
         )}
@@ -696,12 +666,10 @@ export default function GalleryPage() {
   const { data: typesData, isLoading: typesLoading } = useRoomTypes(hotelId);
   const { data: unitsData, isLoading: unitsLoading } = useRoomUnits(hotelId);
   const { data: configsData = [] } = useHotelConfig(hotelId);
-  const { data: galleryData } = useGallery(hotelId);
 
   const types = (Array.isArray(typesData) ? typesData : []) as RoomTypeInventory[];
   const units = (Array.isArray(unitsData) ? unitsData : []) as RoomUnit[];
   const configs = (Array.isArray(configsData) ? configsData : []) as Array<{ key: string; value: string }>;
-  const galleryImages = (Array.isArray(galleryData) ? galleryData : []) as GalleryItem[];
 
   const showNumbers = getConfigValue(configs, 'gallery_unit_numbers', 'show') !== 'hide';
   // Encabezado editable desde el panel flotante (sección «Encabezado»).
@@ -711,7 +679,6 @@ export default function GalleryPage() {
     'gallery_description',
     'Conoce nuestras habitaciones y departamentos. Elegí un tipo para ver sus unidades disponibles.'
   );
-  const [openTypeId, setOpenTypeId] = useState<string | null>(null);
   const [reserving, setReserving] = useState<{ typeId: string; unitId: string } | null>(null);
   const isLoading = typesLoading || unitsLoading;
 
@@ -722,9 +689,9 @@ export default function GalleryPage() {
    * tomadas a la vista. Al reservar se elige el rango exacto, y el servidor
    * vuelve a rechazar cualquier choque de fechas.
    */
-  const today = new Date().toISOString().slice(0, 10);
-  const horizon = isoDaysFromNow(90);
-  const { data: availability } = useRoomAvailabilityRanges(hotelId, today, horizon);
+  const today = hotelToday();
+  const horizon = addDays(today, 90);
+  const { data: availability } = useRoomAvailabilityRanges(hotelId, today, horizon, true);
   const ranges = availability?.ranges ?? [];
   const occupiedLabels = availability?.rooms ?? [];
 
@@ -739,23 +706,28 @@ export default function GalleryPage() {
    * con sesión de personal: el servidor no las manda a visitantes ni a
    * clientes registrados.
    */
+  /*
+   * «Ocupada» es el estado de HOY, no «tiene alguna estadía en los próximos
+   * 90 días»: una unidad libre hoy y reservada para el 20 se muestra libre (el
+   * servidor rechaza igual las fechas que choquen). Una estadía que sale hoy
+   * sigue contando como ocupada, con su día de liberación.
+   */
+  const busyNow = availability?.now.busy ?? occupiedLabels;
   const isBusy = useCallback(
     (type: RoomTypeInventory, unit: RoomUnit) =>
-      occupiedLabels.includes(`${type.name} · ${roomUnitLabel(type, unit)}`),
-    [occupiedLabels]
+      busyNow.includes(`${type.name} · ${roomUnitLabel(type, unit)}`),
+    [busyNow]
   );
 
   /*
    * Día en que cada unidad tomada vuelve a estar libre: lo que permite reservar
    * hacia adelante sin publicar el rango de la estadía en curso.
    */
-  const freeFromLabels = new Map(
-    (availability?.freeFrom ?? []).map((item) => [item.room_type, item.free_from])
+  const freeFromLabels = new Map<string, string | null>(
+    (availability?.now.freeFrom ?? []).map((item) => [item.room_type, item.free_from])
   );
   const freeFromOf = (type: RoomTypeInventory, unit: RoomUnit): string | null =>
     freeFromLabels.get(`${type.name} · ${roomUnitLabel(type, unit)}`) ?? null;
-  /** Hora de salida del hotel: el momento en que la unidad queda libre. */
-  const checkoutTime = getConfigValue(configs, 'checkout_time', '12:00');
 
   const unitsByType = useMemo(() => {
     const map = new Map<string, RoomUnit[]>();
@@ -818,7 +790,10 @@ export default function GalleryPage() {
                     className="mb-7 flex flex-wrap items-end justify-between gap-4"
                   >
                     <div className="flex items-center gap-4">
-                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-900 text-white">
+                      <span
+                        className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-white"
+                        style={{ backgroundColor: 'var(--brand-secondary)' }}
+                      >
                         <section.Icon className="h-5 w-5" strokeWidth={1.6} />
                       </span>
                       <div>
@@ -832,21 +807,18 @@ export default function GalleryPage() {
                     </span>
                   </motion.div>
 
-                  {/* Dos tipos por fila en escritorio; en pantallas angostas se apilan. */}
-                  <div className="grid items-start gap-4 xl:grid-cols-2">
+                  {/* Una tarjeta por tipo, de alto fijo, con sus unidades dentro. */}
+                  <div className="space-y-5">
                     {section.types.map((type) => (
-                      <TypeCard
+                      <TypeViewer
                         key={type.id}
                         type={type}
                         units={unitsByType.get(type.id) || []}
                         singular={section.singular}
                         showNumbers={showNumbers}
-                        isOpen={openTypeId === type.id}
-                        onToggle={() => setOpenTypeId(openTypeId === type.id ? null : type.id)}
                         occupiedByUnit={(unit) => occupiedByUnit(type, unit)}
                         isBusy={(unit) => isBusy(type, unit)}
                         freeFrom={(unit) => freeFromOf(type, unit)}
-                        checkoutTime={checkoutTime}
                         onReserve={(unit) => setReserving({ typeId: type.id, unitId: unit.id })}
                       />
                     ))}
@@ -857,41 +829,6 @@ export default function GalleryPage() {
           </div>
         )}
 
-        {galleryImages.length > 0 ? (
-          <section className="mt-20">
-            <div className="mb-7 flex items-end justify-between gap-4">
-              <h2 className="font-serif text-subtitle text-gray-900">Instalaciones</h2>
-              <span className="text-label font-medium uppercase tracking-[0.2em] text-gray-400">
-                {galleryImages.length} imágenes
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {galleryImages.map((item, index) => (
-                <motion.figure
-                  key={item.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.04 }}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-2xl"
-                >
-                  <img
-                    src={item.image_url}
-                    alt={item.alt_text || item.title || 'Imagen de la galería'}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  {item.title || item.category ? (
-                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-4 text-white">
-                      {item.title ? <p className="font-medium">{item.title}</p> : null}
-                      {item.category ? <p className="text-label text-white/70">{item.category}</p> : null}
-                    </figcaption>
-                  ) : null}
-                </motion.figure>
-              ))}
-            </div>
-          </section>
-        ) : null}
       </div>
 
       {reservingType && reservingUnit ? (

@@ -43,6 +43,12 @@ export interface PmsCatalogRoom {
   current_status: number | null;
   /** `false` cuando la habitación no se puede usar (mantenimiento o fuera de servicio). */
   usable: boolean;
+  /**
+   * Foto de la habitación en el PMS (URL completa) o null. Solo la usa el
+   * servidor para copiarla a Cloudinary; nunca se guarda ni se muestra. Un PMS
+   * anterior a este campo no la manda: se trata como «sin foto».
+   */
+  picture_url?: string | null;
 }
 
 export interface PmsCatalog {
@@ -68,6 +74,8 @@ export interface CmsUnitRow {
   capacity: number | null;
   order: number;
   active: boolean;
+  image_url?: string | null;
+  image_source_hash?: string | null;
 }
 
 export interface TypeCreatePlan {

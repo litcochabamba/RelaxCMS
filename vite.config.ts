@@ -12,6 +12,7 @@ import { handleLogout } from "./functions/api/logout";
 import { handleDb } from "./functions/api/admin/db";
 import { handleMedia } from "./functions/api/admin/media";
 import { handleCloudinarySignature } from "./functions/api/admin/cloudinary-signature";
+import { handleCloudinaryImages } from "./functions/api/admin/cloudinary-images";
 import { handlePublicComment } from "./functions/api/public/comment";
 import { handlePublicInquiry } from "./functions/api/public/inquiry";
 import { handlePublicReservation } from "./functions/api/public/reservation";
@@ -41,6 +42,7 @@ const HERO_MEDIA_ROUTE = "/hero-media.json";
 const GALLERY_MEDIA_ROUTE = "/gallery-media.json";
 const INFO_MEDIA_ROUTE = "/info-media.json";
 const ATTRACTIONS_MEDIA_ROUTE = "/atractivos-media.json";
+const HEADER_MEDIA_ROUTE = "/header-media.json";
 
 function listMedia(
   root: string,
@@ -116,6 +118,8 @@ function listFolderMedia(
 // public/info admite imágenes y videos; public/gallery solo imágenes.
 const readGalleryMedia = (root: string) => listFolderMedia(root, "gallery", false);
 const readInfoMedia = (root: string) => listFolderMedia(root, "info", true);
+// public/header/images: imágenes de ejemplo para la cabecera de las páginas.
+const readHeaderMedia = (root: string) => listFolderMedia(root, "header", false);
 
 // public/atractivos/<carpeta>/{images,videos}: un conjunto de medios por
 // atractivo. La carpeta se asocia al atractivo por su nombre.
@@ -159,7 +163,9 @@ function heroMediaManifest(): Plugin {
                 ? readInfoMedia(root)
                 : pathname === ATTRACTIONS_MEDIA_ROUTE
                   ? readAttractionsMedia(root)
-                  : null;
+                  : pathname === HEADER_MEDIA_ROUTE
+                    ? readHeaderMedia(root)
+                    : null;
         if (payload === null) return next();
         res.setHeader("Content-Type", "application/json");
         res.setHeader("Cache-Control", "no-store");
@@ -174,6 +180,7 @@ function heroMediaManifest(): Plugin {
         "gallery-media.json": readGalleryMedia(root),
         "info-media.json": readInfoMedia(root),
         "atractivos-media.json": readAttractionsMedia(root),
+        "header-media.json": readHeaderMedia(root),
       };
       for (const [fileName, manifest] of Object.entries(assets)) {
         this.emitFile({ type: "asset", fileName, source: JSON.stringify(manifest, null, 2) });
@@ -274,6 +281,8 @@ function devApiPlugin(loadEnvVars: () => Record<string, string>): Plugin {
           else if (pathname === "/api/admin/media") response = await handleMedia(request, typedEnv);
           else if (pathname === "/api/admin/cloudinary-signature")
             response = await handleCloudinarySignature(request, typedEnv);
+          else if (pathname === "/api/admin/cloudinary-images")
+            response = await handleCloudinaryImages(request, typedEnv);
           else if (pathname === "/api/public/comment") response = await handlePublicComment(request, typedEnv);
           else if (pathname === "/api/public/inquiry") response = await handlePublicInquiry(request, typedEnv);
           else if (pathname === "/api/public/reservation") response = await handlePublicReservation(request, typedEnv);

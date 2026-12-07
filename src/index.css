@@ -33,6 +33,9 @@
     --brand-secondary: #1a1a2e;
     --brand-accent: #d4af37;
 
+    /* Fondo claro del sistema (reemplaza al blanco en bg-white): Hueso #F5F0E6. */
+    --surface: 245 240 230;
+
     /* Tono «azul» (por defecto): la gama gray original de Tailwind. */
     --gray-50: 249 250 251;
     --gray-100: 243 244 246;
@@ -77,6 +80,7 @@
   }
 
   body {
+    background-color: rgb(var(--surface));
     font-family: 'Marcellus', Georgia, serif;
     color: rgb(var(--gray-900));
   }

@@ -10,7 +10,7 @@ import { json, readSession, type Env } from '../../_lib/env';
  * que solo sirve para subir a esa carpeta y vence en poco tiempo.
  */
 
-const ALLOWED_FOLDERS = new Set([
+export const ALLOWED_FOLDERS = new Set([
   'relaxweb/galeria',
   'relaxweb/tipos',
   'relaxweb/servicios',

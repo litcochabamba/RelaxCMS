@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import ImageUploadButton from '../../../components/admin/ImageUploadButton';
 import { useHotels, useRoomTypes, useRoomUnits, useUpdateRoomType } from '../../../hooks/useQueries';
 import type { Hotel, RoomTypeInventory, RoomUnit } from '../../../types';
-import { Building2, Bed, Edit, Loader2, AlertCircle, Check, RefreshCw, X } from 'lucide-react';
+import { Building2, Bed, Edit, Loader2, AlertCircle, Check, RefreshCw, X, ChevronDown, ImageOff } from 'lucide-react';
 import PmsImportDialog from './PmsImportDialog';
 
-// Tipos de habitación: inventario real (unidades físicas) agrupado por tipo.
+// Galería: inventario real (unidades físicas) agrupado por tipo, tal como lo
+// publica /galeria. La foto de cada unidad la trae «Importar desde RelaxPMS»
+// (no se edita a mano); la del tipo es opcional y, si falta, se usa la de la
+// primera unidad del tipo que tenga foto.
 export default function RoomsSection() {
   const { data: hotels } = useHotels();
   const hotel = (Array.isArray(hotels) ? hotels[0] : undefined) as Hotel | undefined;
@@ -24,6 +27,15 @@ export default function RoomsSection() {
   const [editingPrices, setEditingPrices] = useState(false);
   const [savingPrices, setSavingPrices] = useState(false);
   const [priceDraft, setPriceDraft] = useState<Record<string, string>>({});
+  const [openTypes, setOpenTypes] = useState<Set<string>>(() => new Set());
+
+  const toggleType = (id: string) =>
+    setOpenTypes((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const saveTypeImage = async (type: RoomTypeInventory, url: string) => {
     setImageSavingId(type.id);
@@ -105,6 +117,24 @@ export default function RoomsSection() {
 
   const countByType = new Map<string, number>();
   units.forEach((unit) => countByType.set(unit.tipo_id, (countByType.get(unit.tipo_id) || 0) + 1));
+
+  /** Unidades de cada tipo, en el mismo orden que la galería pública. */
+  const unitsByType = new Map<string, RoomUnit[]>();
+  units.forEach((unit) => unitsByType.set(unit.tipo_id, [...(unitsByType.get(unit.tipo_id) || []), unit]));
+  unitsByType.forEach((list) =>
+    list.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'es', { numeric: true }))
+  );
+
+  /** Portada del tipo: su foto o, si no tiene, la de la primera unidad con foto. */
+  const coverOf = (type: RoomTypeInventory): { url: string; from: RoomUnit | null } | null => {
+    if (type.image_url) return { url: type.image_url, from: null };
+    const unit = (unitsByType.get(type.id) || []).find((item) => item.image_url);
+    return unit?.image_url ? { url: unit.image_url, from: unit } : null;
+  };
+
+  // Lo que no aparece en /galeria: tipos ocultos y tipos sin unidades.
+  const hiddenTypes = types.filter((type) => !type.active).length;
+  const emptyTypes = types.filter((type) => type.active && (countByType.get(type.id) || 0) === 0).length;
 
   const groups = [
     { id: 'habitacion' as const, label: 'Habitaciones' },
@@ -189,6 +219,19 @@ export default function RoomsSection() {
         </div>
       </div>
 
+      {hiddenTypes + emptyTypes > 0 ? (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-label text-amber-900">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            {hiddenTypes + emptyTypes} {hiddenTypes + emptyTypes === 1 ? 'tipo no se publica' : 'tipos no se publican'} en
+            la galería
+            {hiddenTypes > 0 ? `: ${hiddenTypes} ${hiddenTypes === 1 ? 'oculto' : 'ocultos'}` : ''}
+            {emptyTypes > 0 ? `${hiddenTypes > 0 ? ' y' : ':'} ${emptyTypes} sin habitaciones` : ''}.
+            {hiddenTypes > 0 ? ' Podés publicarlos desde el panel de edición de la web, en Galería › Tipos y unidades.' : ''}
+          </p>
+        </div>
+      ) : null}
+
       {rows.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
           <Building2 className="w-10 h-10 text-gray-300 mx-auto mb-3" />
@@ -222,13 +265,18 @@ export default function RoomsSection() {
                         type.min_capacity && type.max_capacity && type.min_capacity !== type.max_capacity
                           ? `${type.min_capacity} a ${type.max_capacity} personas`
                           : `${type.max_capacity || type.min_capacity || 1} personas`;
+                      const cover = coverOf(type);
+                      const typeUnits = unitsByType.get(type.id) || [];
+                      const withPhoto = typeUnits.filter((unit) => unit.image_url).length;
+                      const isOpen = openTypes.has(type.id);
                       return (
-                        <tr key={type.id} className="border-b border-gray-50 last:border-0">
+                        <Fragment key={type.id}>
+                        <tr className={`border-b border-gray-50 last:border-0 ${type.active ? '' : 'opacity-60'}`}>
                           <td className="px-6 py-3">
                             <div className="flex items-center gap-3">
-                              {type.image_url ? (
+                              {cover ? (
                                 <img
-                                  src={type.image_url}
+                                  src={cover.url}
                                   alt={type.name}
                                   loading="lazy"
                                   className="w-12 h-12 rounded-lg object-cover"
@@ -239,7 +287,13 @@ export default function RoomsSection() {
                                 </div>
                               )}
                               <div className="min-w-0">
-                                <p className="text-label font-medium text-gray-900">{type.name}</p>
+                                <p className="text-label font-medium text-gray-900">
+                                  {type.name}
+                                  {type.active ? null : <span className="ml-2 text-gray-400">· Oculto</span>}
+                                </p>
+                                {cover?.from ? (
+                                  <p className="text-label text-gray-400">Portada: foto de la unidad {cover.from.name}</p>
+                                ) : null}
                                 <ImageUploadButton
                                   label="Cambiar foto"
                                   folder="relaxweb/tipos"
@@ -252,10 +306,25 @@ export default function RoomsSection() {
                             </div>
                           </td>
                           <td className="px-6 py-3 text-label text-gray-700">
-                            <span className="block">{countByType.get(type.id) || 0}</span>
-                            {(countByType.get(type.id) || 0) === 0 ? (
-                              <span className="block text-label text-amber-700">sin habitaciones</span>
-                            ) : null}
+                            {typeUnits.length === 0 ? (
+                              <>
+                                <span className="block">0</span>
+                                <span className="block text-label text-amber-700">sin habitaciones</span>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => toggleType(type.id)}
+                                aria-expanded={isOpen}
+                                className="inline-flex items-center gap-2 rounded-lg px-2 py-1 -mx-2 text-left hover:bg-gray-100"
+                              >
+                                <span>
+                                  <span className="block">{typeUnits.length}</span>
+                                  <span className="block text-gray-400">{withPhoto} con foto</span>
+                                </span>
+                                <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                              </button>
+                            )}
                           </td>
                           <td className="px-6 py-3 text-label text-gray-700">{capacity}</td>
                           <td className="px-6 py-3 text-label text-gray-700">
@@ -288,6 +357,34 @@ export default function RoomsSection() {
                             )}
                           </td>
                         </tr>
+                        {isOpen ? (
+                          <tr className="border-b border-gray-50 bg-gray-50/60">
+                            <td colSpan={4} className="px-6 py-4">
+                              <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3">
+                                {typeUnits.map((unit) => (
+                                  <li key={unit.id} className={`overflow-hidden rounded-lg border border-gray-200 bg-white ${unit.active ? '' : 'opacity-60'}`}>
+                                    {unit.image_url ? (
+                                      <img src={unit.image_url} alt={unit.name} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                                    ) : (
+                                      <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 bg-gray-100 text-gray-400">
+                                        <ImageOff className="h-4 w-4" />
+                                        <span className="text-label">Sin foto</span>
+                                      </div>
+                                    )}
+                                    <p className="px-2 py-1.5 text-label text-gray-700">
+                                      {unit.name}
+                                      {unit.active ? null : <span className="text-gray-400"> · oculta</span>}
+                                    </p>
+                                  </li>
+                                ))}
+                              </ul>
+                              <p className="mt-3 text-label text-gray-400">
+                                Las fotos de las unidades vienen de RelaxPMS: se actualizan con «Importar desde RelaxPMS».
+                              </p>
+                            </td>
+                          </tr>
+                        ) : null}
+                        </Fragment>
                       );
                     })}
                   </tbody>
