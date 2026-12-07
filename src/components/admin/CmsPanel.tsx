@@ -74,7 +74,6 @@ const sections: SectionDefinition[] = [
   { id: 'hero', label: 'Hero', Icon: Palette, page: 'home' },
   { id: 'info', label: 'Información', Icon: Info, page: 'home' },
   { id: 'services', label: 'Servicios del hotel', Icon: Star, page: 'home' },
-  { id: 'rooms', label: 'Habitaciones', Icon: BedDouble, page: 'home' },
   { id: 'booking', label: 'Reservas', Icon: Calendar, page: 'home' },
   { id: 'attractions', label: 'Atractivos', Icon: Map, page: 'home' },
   { id: 'comments', label: 'Comentarios', Icon: MessageSquare, page: 'home' },
@@ -267,16 +266,10 @@ export default function CmsPanel() {
       setEditingSection({
         info_title: configMap.info_title || DEFAULT_INFO_TITLE,
         info_description: configMap.info_description || DEFAULT_INFO_DESCRIPTION,
-        booking_title: configMap.booking_title || 'Reserva una\nHabitación',
-        booking_description: configMap.booking_description || 'Consulta la disponibilidad de nuestras habitaciones. Nuestro equipo estará encantado de atenderte a través de WhatsApp para confirmar tu reserva.',
-        booking_types_duration: configMap.booking_types_duration || '6',
+        booking_title: configMap.booking_title || 'Reserva una habitación',
+        booking_description: configMap.booking_description || 'Consulta la disponibilidad. Te apartamos la habitación al enviar la solicitud y recepción te confirma por WhatsApp.',
         services_title: configMap.services_title || 'Servicios del hotel',
         services_description: configMap.services_description || 'Todo lo que necesitas para una estancia perfecta. Disfruta de nuestras instalaciones y servicios diseñados para tu comodidad.',
-        rooms_title: configMap.rooms_title || 'Habitaciones & Departamentos',
-        rooms_description: configMap.rooms_description || 'Descubre nuestras habitaciones diseñadas para ofrecerte la máxima comodidad y una experiencia inolvidable.',
-        rooms_count: configMap.rooms_count || '5',
-        rooms_cta_color: configMap.rooms_cta_color || '#D4AF37',
-        rooms_cta_text_color: configMap.rooms_cta_text_color || '#1a1a2e',
         contact_title: configMap.contact_title || 'Consulta sin\nCompromiso',
         contact_description: configMap.contact_description || 'Estamos aquí para ayudarte. Envíanos un mensaje y te responderemos lo antes posible.',
         attractions_title: configMap.attractions_title || 'Atractivos Turísticos',
@@ -344,7 +337,7 @@ export default function CmsPanel() {
 
   const handleSave = async (section: string) => {
     if (section === 'colors') return handleSaveColors();
-    if (['info', 'booking', 'services', 'rooms', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(section)) {
+    if (['info', 'booking', 'services', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(section)) {
       return handleSaveSection(section);
     }
   };
@@ -362,41 +355,6 @@ export default function CmsPanel() {
         if (editingSection[key] !== undefined) {
           await upsertConfig.mutateAsync({ hotelId, key, value: editingSection[key] || '', group: 'sections' });
         }
-      }
-      if (section === 'booking') {
-        const seconds = Math.min(
-          Math.max(parseInt(editingSection.booking_types_duration || '6', 10) || 6, 2),
-          60
-        );
-        await upsertConfig.mutateAsync({
-          hotelId,
-          key: 'booking_types_duration',
-          value: String(seconds),
-          group: 'sections',
-        });
-      }
-      if (section === 'rooms') {
-        const count = Math.min(Math.max(parseInt(editingSection.rooms_count || '5', 10) || 5, 1), 24);
-        await upsertConfig.mutateAsync({
-          hotelId,
-          key: 'rooms_count',
-          value: String(count),
-          group: 'sections',
-        });
-        const hex = (value: string | undefined, fallback: string) =>
-          /^#[0-9a-f]{6}$/i.test((value || '').trim()) ? value!.trim() : fallback;
-        await upsertConfig.mutateAsync({
-          hotelId,
-          key: 'rooms_cta_color',
-          value: hex(editingSection.rooms_cta_color, '#D4AF37'),
-          group: 'sections',
-        });
-        await upsertConfig.mutateAsync({
-          hotelId,
-          key: 'rooms_cta_text_color',
-          value: hex(editingSection.rooms_cta_text_color, '#1a1a2e'),
-          group: 'sections',
-        });
       }
       if (section === 'info') {
         await upsertConfig.mutateAsync({
@@ -1342,7 +1300,6 @@ export default function CmsPanel() {
                             className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none"
                             placeholder="Reserva una Habitacion"
                           />
-                          <p className="text-label text-gray-400 mt-1">Usa enter para separar lineas</p>
                         </div>
                         <div>
                           <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
@@ -1354,22 +1311,10 @@ export default function CmsPanel() {
                             placeholder="Descripcion de la seccion"
                           />
                         </div>
-                        <div>
-                          <label className="block text-label font-medium text-gray-700 mb-2">
-                            Duracion del carrusel de tipos (segundos)
-                          </label>
-                          <input
-                            type="number"
-                            min={2}
-                            max={60}
-                            value={editingSection.booking_types_duration || '6'}
-                            onChange={(e) => setEditingSection({ ...editingSection, booking_types_duration: e.target.value })}
-                            className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
-                          />
-                          <p className="text-label text-gray-400 mt-1">
-                            Cada cuanto cambia la tarjeta de tipo de habitacion en la seccion Reserva (minimo 2 s).
-                          </p>
-                        </div>
+                        <p className="text-label text-gray-400">
+                          La sección Reservas no muestra este título ni esta descripción: los leen los lectores de
+                          pantalla y los buscadores, y son el destino de los enlaces «Reservar».
+                        </p>
                       </div>
                     )}
 
@@ -1405,85 +1350,6 @@ export default function CmsPanel() {
                             groupsConfig={servicesGroupsConfig}
                             isLoading={servicesLoading}
                           />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Rooms section editor */}
-                    {activeSection === 'rooms' && (
-                      <div className="space-y-5">
-                        <div>
-                          <label className="block text-label font-medium text-gray-700 mb-2">Titulo</label>
-                          <input type="text" value={editingSection.rooms_title || ''} onChange={(e) => setEditingSection({ ...editingSection, rooms_title: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10" />
-                        </div>
-                        <div>
-                          <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
-                          <textarea rows={3} value={editingSection.rooms_description || ''} onChange={(e) => setEditingSection({ ...editingSection, rooms_description: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
-                        </div>
-                        <div>
-                          <label className="block text-label font-medium text-gray-700 mb-2">
-                            Tipos visibles en Inicio
-                          </label>
-                          <input
-                            type="number"
-                            min={1}
-                            max={24}
-                            step={1}
-                            value={editingSection.rooms_count || '5'}
-                            onChange={(e) => setEditingSection({ ...editingSection, rooms_count: e.target.value })}
-                            className="w-32 px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
-                          />
-                          <p className="text-label text-gray-400 mt-1">
-                            Se muestran en filas de 3. Por defecto: 5.
-                          </p>
-                        </div>
-
-                        {/* Cinta "Ver todas las habitaciones" */}
-                        <div className="border-t border-gray-100 pt-5 space-y-3">
-                          <p className="text-label font-medium text-gray-700">Cinta “Ver todas las habitaciones”</p>
-                          <p className="text-label text-gray-400">
-                            Fondo dorado a todo el ancho, sin flecha ni subrayado.
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="color"
-                              value={editingSection.rooms_cta_color || '#D4AF37'}
-                              onChange={(e) =>
-                                setEditingSection({ ...editingSection, rooms_cta_color: e.target.value })
-                              }
-                              className="h-9 w-12 rounded-lg border border-gray-200 bg-white p-1"
-                              aria-label="Color de fondo de la cinta"
-                            />
-                            <input
-                              type="text"
-                              value={editingSection.rooms_cta_color || '#D4AF37'}
-                              onChange={(e) =>
-                                setEditingSection({ ...editingSection, rooms_cta_color: e.target.value })
-                              }
-                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-label font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
-                            />
-                            <span className="text-label text-gray-400">Fondo</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="color"
-                              value={editingSection.rooms_cta_text_color || '#1a1a2e'}
-                              onChange={(e) =>
-                                setEditingSection({ ...editingSection, rooms_cta_text_color: e.target.value })
-                              }
-                              className="h-9 w-12 rounded-lg border border-gray-200 bg-white p-1"
-                              aria-label="Color del texto de la cinta"
-                            />
-                            <input
-                              type="text"
-                              value={editingSection.rooms_cta_text_color || '#1a1a2e'}
-                              onChange={(e) =>
-                                setEditingSection({ ...editingSection, rooms_cta_text_color: e.target.value })
-                              }
-                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-label font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
-                            />
-                            <span className="text-label text-gray-400">Texto</span>
-                          </div>
                         </div>
                       </div>
                     )}
@@ -1684,7 +1550,7 @@ export default function CmsPanel() {
                       />
                     )}
 
-                    {['colors', 'info', 'booking', 'services', 'rooms', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(activeSection || '') && (
+                    {['colors', 'info', 'booking', 'services', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(activeSection || '') && (
                       <button
                         onClick={() => handleSave(activeSection || '')}
                         disabled={updateHotel.isPending}

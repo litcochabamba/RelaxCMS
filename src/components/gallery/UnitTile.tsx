@@ -44,19 +44,21 @@ interface UnitTileProps {
   freeFrom: string | null;
   hasPhoto: boolean;
   active?: boolean;
+  disabled?: boolean;
   onClick?: () => void;
 }
 
 /** Mosaico de una unidad dentro de la tarjeta de su tipo. */
-export function UnitTile({ label, busy, freeFrom, hasPhoto, active = false, onClick }: UnitTileProps) {
+export function UnitTile({ label, busy, freeFrom, hasPhoto, active = false, disabled = false, onClick }: UnitTileProps) {
   return (
     <button
       type="button"
       aria-pressed={active}
+      disabled={disabled}
       onClick={onClick}
       className={`grid h-full min-h-[64px] w-full content-start justify-items-center gap-1 rounded-2xl border px-1.5 py-2 text-white transition-colors ${
         active ? 'border-white bg-white' : 'border-white/30 bg-white/10 hover:bg-white/20'
-      }`}
+      } disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white/10`}
       style={active ? { color: 'var(--brand-secondary)' } : undefined}
     >
       <span className="text-body font-semibold leading-none">{label}</span>

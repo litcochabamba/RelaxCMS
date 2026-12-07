@@ -69,7 +69,6 @@ export function promotionDiscountLabel(promotion: Promotion): string {
 export const PROMO_RIBBON_PLACEMENTS = [
   'showcase',
   'services',
-  'rooms',
   'booking',
   'attractions',
   'comments',
@@ -78,7 +77,7 @@ export const PROMO_RIBBON_PLACEMENTS = [
 export type PromoRibbonPlacement = (typeof PROMO_RIBBON_PLACEMENTS)[number];
 
 /** Dos apariciones por defecto; el panel permite sumar una tercera. */
-export const DEFAULT_PROMO_RIBBON_PLACEMENTS: PromoRibbonPlacement[] = ['showcase', 'rooms'];
+export const DEFAULT_PROMO_RIBBON_PLACEMENTS: PromoRibbonPlacement[] = ['showcase', 'services'];
 
 export const MAX_PROMO_RIBBONS = 3;
 
@@ -96,7 +95,10 @@ export function parsePromoRibbonPlacements(raw?: string | null): PromoRibbonPlac
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [...DEFAULT_PROMO_RIBBON_PLACEMENTS];
-    const placements = Array.from(new Set(parsed.filter(isPromoRibbonPlacement))).slice(
+    // «rooms» (sección Habitaciones, eliminada) era el mismo lugar que hoy es
+    // después de Servicios.
+    const mapped = parsed.map((value) => (value === 'rooms' ? 'services' : value));
+    const placements = Array.from(new Set(mapped.filter(isPromoRibbonPlacement))).slice(
       0,
       MAX_PROMO_RIBBONS
     );

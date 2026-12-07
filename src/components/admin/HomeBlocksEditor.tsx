@@ -87,7 +87,7 @@ export default function HomeBlocksEditor({
 
   const add = (kind: HomeBlock['kind']) => {
     newBlockCounter += 1;
-    const after: HomeBlockPlacement = kind === 'cinta' ? 'services' : 'rooms';
+    const after: HomeBlockPlacement = 'services';
     const block = defaultBlock(kind, after);
     block.id = `${block.id}-${newBlockCounter}`;
     setBlocks((current) => [...current, block]);

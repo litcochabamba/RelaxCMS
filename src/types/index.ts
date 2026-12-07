@@ -264,7 +264,6 @@ export type HomeBlockKind = 'aviso' | 'cinta';
 export type HomeBlockPlacement =
   | 'showcase'
   | 'services'
-  | 'rooms'
   | 'booking'
   | 'attractions'
   | 'comments';

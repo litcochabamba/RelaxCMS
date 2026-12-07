@@ -325,7 +325,7 @@ export default function GalleryGuide() {
           </li>
           <li>
             El huésped lee que la disponibilidad puede cambiar a último momento (por ejemplo, si alguien extiende su
-            estadía) y que recepción le escribirá por WhatsApp para confirmar: recepción tiene la última palabra.
+            estadía) y que recepción le escribirá por WhatsApp para confirmar: recepción te confirmará por WhatsApp.
           </li>
         </ul>
       </Section>

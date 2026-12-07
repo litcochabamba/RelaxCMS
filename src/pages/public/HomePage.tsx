@@ -6,7 +6,6 @@ import PromotionsRibbon from '../../components/home/PromotionsRibbon';
 import HotelShowcaseSection from '../../components/home/HotelShowcaseSection';
 import BookingSection from '../../components/home/BookingSection';
 import ServicesSection from '../../components/home/ServicesSection';
-import RoomsSection from '../../components/home/RoomsSection';
 import AttractionsSection from '../../components/home/AttractionsSection';
 import CommentsSection from '../../components/home/CommentsSection';
 import HomeBlocksSection, { parseHomeBlocks } from '../../components/home/HomeBlocksSection';
@@ -61,9 +60,6 @@ export default function HomePage() {
       <ServicesSection />
       {ribbonPlacements.includes('services') && <PromotionsRibbon />}
       <HomeBlocksSection blocks={blocks} after="services" />
-      <RoomsSection />
-      {ribbonPlacements.includes('rooms') && <PromotionsRibbon />}
-      <HomeBlocksSection blocks={blocks} after="rooms" />
       <BookingSection />
       {ribbonPlacements.includes('booking') && <PromotionsRibbon />}
       <HomeBlocksSection blocks={blocks} after="booking" />

@@ -5,7 +5,6 @@ import { toneColor } from '../../theme/tones';
 export const PLACEMENT_LABELS: Record<HomeBlockPlacement, string> = {
   showcase: 'Información',
   services: 'Servicios del hotel',
-  rooms: 'Habitaciones',
   booking: 'Reservas',
   attractions: 'Atractivos',
   comments: 'Comentarios',
@@ -48,9 +47,15 @@ export function parseHomeBlocks(value?: string | null): HomeBlock[] {
       .map((item, index) => {
         const kind = item.kind === 'cinta' ? 'cinta' : 'aviso';
         // Los bloques viejos ubicados debajo del hero se reubican después de
-        // Información: ese primer espacio ya no admite avisos.
+        // Información: ese primer espacio ya no admite avisos. Los que iban
+        // después de «Habitaciones» (sección eliminada) quedan en el mismo
+        // lugar: después de Servicios, antes de Reservas.
         const requested =
-          item.after === 'hero' || item.after === 'availability' ? 'showcase' : item.after;
+          item.after === 'hero' || item.after === 'availability'
+            ? 'showcase'
+            : item.after === 'rooms'
+              ? 'services'
+              : item.after;
         const after = PLACEMENTS.includes(requested as HomeBlockPlacement)
           ? (requested as HomeBlockPlacement)
           : 'showcase';
