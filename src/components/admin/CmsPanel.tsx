@@ -31,6 +31,7 @@ import {
   type ShowcaseImageSet,
 } from '../home/HotelShowcaseSection';
 import { DEMO_HERO_SLIDES } from '../../utils/seedData';
+import { DEFAULT_COMMENTS_TITLE } from '../home/CommentsSection';
 import { parseHeroOffsetX } from '../home/HeroSection';
 import toast from 'react-hot-toast';
 import type { Attraction, AttractionImage, HeroSlide, Hotel } from '../../types';
@@ -269,11 +270,7 @@ export default function CmsPanel() {
         contact_title: configMap.contact_title || 'Consulta sin\nCompromiso',
         contact_description: configMap.contact_description || 'Estamos aquí para ayudarte. Envíanos un mensaje y te responderemos lo antes posible.',
         attractions_title: configMap.attractions_title || 'Atractivos Turísticos',
-        attractions_description: configMap.attractions_description || 'Pasa tus mejores momentos visitando los hermosos atractivos turísticos que Cochabamba tiene para ti y recupera energías hospedándote en nuestros hoteles. Será un placer recibirte.',
-        attractions_card_color: configMap.attractions_card_color || '#ffffff',
-        attractions_card_opacity: configMap.attractions_card_opacity || '82',
-        attractions_card_blur: configMap.attractions_card_blur || '12',
-        comments_title: configMap.comments_title || 'Lo que dicen nuestros huéspedes',
+        comments_title: configMap.comments_title || DEFAULT_COMMENTS_TITLE,
         gallery_title: configMap.gallery_title || 'Galería',
         gallery_description: configMap.gallery_description || 'Conoce nuestras habitaciones y departamentos. Elegí un tipo para ver sus unidades disponibles.',
         gallery_header_image: configMap.gallery_header_image || '',
@@ -367,11 +364,6 @@ export default function CmsPanel() {
       }
       // Atractivos: filas y carpeta de medios por atractivo.
       if (section === 'attractions') {
-        for (const key of ['attractions_card_color', 'attractions_card_opacity', 'attractions_card_blur']) {
-          if (editingSection[key] !== undefined) {
-            await upsertConfig.mutateAsync({ hotelId, key, value: editingSection[key] || '', group: 'sections' });
-          }
-        }
         await attractionsEditorRef.current?.save();
       }
       toast.success(`Seccion ${section.charAt(0).toUpperCase() + section.slice(1)} actualizada`);
@@ -1276,80 +1268,9 @@ export default function CmsPanel() {
                       <div className="space-y-5">
                         <div>
                           <label className="block text-label font-medium text-gray-700 mb-2">Titulo</label>
+                          <p className="text-label text-gray-400 -mt-1 mb-2">No se ve en la sección (el mosaico la presenta), pero lo leen los buscadores y los lectores de pantalla.</p>
                           <input type="text" value={editingSection.attractions_title || ''} onChange={(e) => setEditingSection({ ...editingSection, attractions_title: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10" />
                         </div>
-                        <div>
-                          <label className="block text-label font-medium text-gray-700 mb-2">Descripcion</label>
-                          <textarea rows={3} value={editingSection.attractions_description || ''} onChange={(e) => setEditingSection({ ...editingSection, attractions_description: e.target.value })} className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 resize-none" />
-                        </div>
-
-                        {/* Card translúcida sobre la imagen de fondo */}
-                        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-                          <p className="text-label font-medium text-gray-500 uppercase tracking-wider">
-                            Card del contenido
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="color"
-                              value={editingSection.attractions_card_color || '#ffffff'}
-                              onChange={(e) =>
-                                setEditingSection({ ...editingSection, attractions_card_color: e.target.value })
-                              }
-                              className="h-9 w-12 rounded-lg border border-gray-200 bg-white p-1"
-                              aria-label="Color de la card"
-                            />
-                            <input
-                              type="text"
-                              value={editingSection.attractions_card_color || '#ffffff'}
-                              onChange={(e) =>
-                                setEditingSection({ ...editingSection, attractions_card_color: e.target.value })
-                              }
-                              className="w-28 px-3 py-1.5 border border-gray-200 rounded-lg text-label font-mono focus:outline-none focus:ring-2 focus:ring-gray-900/10"
-                            />
-                            <span className="text-label text-gray-400">Color de fondo</span>
-                          </div>
-                          <div>
-                            <div className="flex items-center justify-between mb-1">
-                              <label className="text-label text-gray-600">Transparencia</label>
-                              <span className="text-label font-mono text-gray-500">
-                                {editingSection.attractions_card_opacity || '82'}%
-                              </span>
-                            </div>
-                            <input
-                              type="range"
-                              min={0}
-                              max={100}
-                              step={2}
-                              value={Number(editingSection.attractions_card_opacity || 82)}
-                              onChange={(e) =>
-                                setEditingSection({ ...editingSection, attractions_card_opacity: e.target.value })
-                              }
-                              className="w-full accent-gray-900"
-                              aria-label="Transparencia de la card"
-                            />
-                          </div>
-                          <div>
-                            <div className="flex items-center justify-between mb-1">
-                              <label className="text-label text-gray-600">Difuminado del fondo</label>
-                              <span className="text-label font-mono text-gray-500">
-                                {editingSection.attractions_card_blur || '12'} px
-                              </span>
-                            </div>
-                            <input
-                              type="range"
-                              min={0}
-                              max={40}
-                              step={2}
-                              value={Number(editingSection.attractions_card_blur || 12)}
-                              onChange={(e) =>
-                                setEditingSection({ ...editingSection, attractions_card_blur: e.target.value })
-                              }
-                              className="w-full accent-gray-900"
-                              aria-label="Difuminado de la card"
-                            />
-                          </div>
-                        </div>
-
                         <div className="border-t border-gray-100 pt-5">
                           <AttractionsEditor
                             ref={attractionsEditorRef}

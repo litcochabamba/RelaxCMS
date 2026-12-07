@@ -11,6 +11,7 @@ import {
 } from '../../../hooks/useQueries';
 import type { Service, Hotel } from '../../../types';
 import { DEFAULT_SERVICE_ICON, getServiceIcon } from '../../../utils/serviceIcons';
+import { serviceFallbackImage } from '../../../utils/serviceImages';
 import { Plus, Trash2, Loader2, AlertCircle, ArrowUp, ArrowDown } from 'lucide-react';
 import { EditButton } from '../shared/EditButton';
 import { RecordDialog, type RecordValues, toText } from '../shared/RecordDialog';
@@ -189,6 +190,7 @@ export default function ServicesSection() {
                 <tbody>
                   {items.map((item, index) => {
                     const ServiceIcon = getServiceIcon(item.icon);
+                    const fallback = item.image_url ? null : serviceFallbackImage(item);
                     return (
                       <tr key={item.id} className="border-b border-gray-50 transition-colors hover:bg-gray-50">
                         <td className="px-6 py-4 text-label text-gray-900">{item.name}</td>
@@ -203,6 +205,13 @@ export default function ServicesSection() {
                             <div className="relative h-10 w-16 overflow-hidden rounded-md border border-gray-200">
                               <Media src={item.image_url} alt="" showVideoBadge />
                             </div>
+                          ) : fallback ? (
+                            <span className="inline-flex items-center gap-2">
+                              <span className="relative h-10 w-16 overflow-hidden rounded-md border border-dashed border-gray-300">
+                                <Media src={fallback} alt="" />
+                              </span>
+                              <span className="text-label text-gray-400">Por defecto</span>
+                            </span>
                           ) : (
                             <span className="text-label text-gray-400">—</span>
                           )}
@@ -284,7 +293,14 @@ export default function ServicesSection() {
           { key: 'name', label: 'Nombre', placeholder: 'Wi-Fi', wide: true },
           { key: 'icon', label: 'Icono', type: 'icon' },
           { key: 'description', label: 'Descripción', type: 'textarea', wide: true },
-          { key: 'image_url', label: 'Foto o video (opcional)', type: 'image', video: true, wide: true },
+          {
+            key: 'image_url',
+            label: 'Foto o video (opcional)',
+            type: 'image',
+            video: true,
+            wide: true,
+            hint: 'Si lo dejas vacío, se usa la foto por defecto del servicio cuando existe (TV, Wi-Fi, ducha, ventilador, desayuno).',
+          },
           { key: 'active', label: 'Estado', type: 'checkbox', hint: 'Visible en el sitio' },
         ]}
         values={values}

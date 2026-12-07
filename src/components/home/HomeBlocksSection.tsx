@@ -102,6 +102,16 @@ export function parseHomeBlocks(value?: string | null, forSite = true): HomeBloc
   }
 }
 
+/** Un bloque se pinta si está activo; una cinta, además, necesita texto. */
+function isShown(block: HomeBlock) {
+  return block.active && (block.kind === 'aviso' || Boolean(block.text || block.title));
+}
+
+/** Primer bloque que se ve justo después de una sección, si hay alguno. */
+export function firstBlockAfter(blocks: HomeBlock[], after: HomeBlockPlacement): HomeBlock | null {
+  return blocks.find((block) => block.after === after && isShown(block)) ?? null;
+}
+
 function BlockButton({ block }: { block: HomeBlock }) {
   if (!block.button_label.trim() || !block.button_href.trim()) return null;
   const className =
@@ -160,7 +170,6 @@ function AvisoBlock({ block }: { block: HomeBlock }) {
 
 function CintaBlock({ block }: { block: HomeBlock }) {
   const content = block.text || block.title;
-  if (!content) return null;
 
   if (block.speed <= 0) {
     return (
@@ -204,7 +213,7 @@ export default function HomeBlocksSection({
   blocks: HomeBlock[];
   after: HomeBlockPlacement;
 }) {
-  const visible = blocks.filter((block) => block.active && block.after === after);
+  const visible = blocks.filter((block) => block.after === after && isShown(block));
   if (visible.length === 0) return null;
 
   return (

@@ -13,6 +13,7 @@ import {
 import { SERVICE_ICON_OPTIONS, getServiceIcon } from '../../utils/serviceIcons';
 import ImageUploadButton from './ImageUploadButton';
 import Media from '../common/Media';
+import { serviceFallbackImage } from '../../utils/serviceImages';
 import { useCreateService, useDeleteService, useUpdateService } from '../../hooks/useQueries';
 import type { Service } from '../../types';
 
@@ -225,6 +226,8 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                       <div className="relative flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-white">
                         {item.image_url ? (
                           <Media src={item.image_url} alt={item.name || 'Servicio'} showVideoBadge />
+                        ) : serviceFallbackImage(item) ? (
+                          <Media src={serviceFallbackImage(item) || ''} alt="" className="opacity-60" />
                         ) : (
                           <ImageIcon className="h-5 w-5 text-gray-300" />
                         )}
@@ -251,6 +254,9 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                       </div>
                     </div>
                     <p className="mt-1 text-label text-gray-400">
+                      {!item.image_url && serviceFallbackImage(item)
+                        ? 'Sin archivo propio: se muestra la foto por defecto (atenuada aquí). '
+                        : ''}
                       Se guarda con «Guardar cambios». El archivo se sube a relaxweb/servicios.
                     </p>
                   </div>
@@ -338,8 +344,8 @@ const ServicesEditor = forwardRef<ServicesEditorHandle, ServicesEditorProps>(
                     item.active ? 'bg-gray-100 text-gray-700' : 'bg-gray-50 text-gray-300'
                   }`}
                 >
-                  {item.image_url ? (
-                    <Media src={item.image_url} alt={item.name || 'Servicio'} />
+                  {item.image_url || serviceFallbackImage(item) ? (
+                    <Media src={item.image_url || serviceFallbackImage(item) || ''} alt={item.name || 'Servicio'} />
                   ) : (
                     <Icon className="h-4 w-4" />
                   )}

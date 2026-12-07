@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
 export function useScrollPosition() {
   const [scrollY, setScrollY] = useState(0);
@@ -18,26 +18,33 @@ export function useScrollPosition() {
   return { scrollY, isScrolled };
 }
 
+/**
+ * Avisa cuando el elemento entra en pantalla (una sola vez). Usa una ref de
+ * función: si el componente aparece después del primer render (por ejemplo,
+ * cuando termina de cargar una consulta), igual se empieza a observar.
+ */
 export function useIntersectionObserver(
   options: IntersectionObserverInit = {}
 ) {
-  const ref = useRef<HTMLDivElement>(null);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const ref = useCallback((node: HTMLDivElement | null) => setElement(node), []);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
+    if (!element || isVisible) return;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setIsVisible(true);
-        observer.unobserve(element);
+        observer.disconnect();
       }
     }, { threshold: 0.1, ...options });
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+    // Las opciones se leen al empezar a observar; no reinician la observación.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [element, isVisible]);
 
   return { ref, isVisible };
 }

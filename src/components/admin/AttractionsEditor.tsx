@@ -45,13 +45,13 @@ interface AttractionsEditorProps {
   attractions: Array<Attraction & { images?: AttractionImage[] }>;
   /** Valor crudo de `configuracion_hotel.attractions_media_folders`. */
   folderOverrides?: string;
-  /** Segundos de cada cambio de imagen, por id de atractivo. */
+  /** Segundos que cada atractivo queda destacado en el mosaico, por id. */
   durations?: Record<string, number>;
   onSaveDurations?: (durations: Record<string, number>) => Promise<void>;
   isLoading?: boolean;
 }
 
-const DEFAULT_DURATION = 6;
+const DEFAULT_DURATION = 10;
 const MIN_DURATION = 3;
 const MAX_DURATION = 30;
 
@@ -713,13 +713,13 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                 </div>
               ) : null}
 
-              {/* Ajuste independiente del tiempo entre imágenes */}
+              {/* Cuánto tiempo queda destacado este atractivo en el mosaico */}
               <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50 px-3 py-2">
                 <label
                   htmlFor={`duracion-${draft.key}`}
                   className="text-label font-medium uppercase tracking-wider text-gray-500"
                 >
-                  Duración
+                  Destacado
                 </label>
                 <input
                   id={`duracion-${draft.key}`}
@@ -738,7 +738,7 @@ const AttractionsEditor = forwardRef<AttractionsEditorHandle, AttractionsEditorP
                   }}
                   disabled={!draft.id}
                   className="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1 text-label focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-100 disabled:text-gray-400"
-                  aria-label={`Duración del cambio de imagen de ${draft.title || 'este atractivo'}`}
+                  aria-label={`Segundos que se destaca ${draft.title || 'este atractivo'}`}
                 />
                 <span className="text-label text-gray-400">seg</span>
                 {draft.id ? (

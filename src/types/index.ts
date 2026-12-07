@@ -230,6 +230,8 @@ export interface Comment {
   name: string;
   email: string;
   content: string;
+  /** Calificación 1–5, si la reseña la trae. */
+  rating?: number | null;
   status: 'pending' | 'approved' | 'rejected';
   admin_reply: string | null;
   created_at: string;

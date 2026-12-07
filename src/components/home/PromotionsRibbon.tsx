@@ -14,13 +14,14 @@ import {
  * "Avisos y cintas": aparece mientras haya una promoción activa que no haya
  * terminado. Las próximas se anuncian con su fecha.
  */
-export default function PromotionsRibbon() {
+/** Promociones que la cinta muestra: las activas primero y luego las próximas. */
+export function useVisiblePromotions(): Promotion[] {
   const { data: hotels } = useHotels();
   const hotelId = (Array.isArray(hotels) ? hotels[0]?.id : '') || '';
   const { data: promotionsData } = usePromotions(hotelId);
   const promotions = (Array.isArray(promotionsData) ? promotionsData : []) as Promotion[];
 
-  const visible = promotions
+  return promotions
     .filter((promotion) => !hasPromotionEnded(promotion))
     .sort((a, b) => {
       const upcomingA = isPromotionUpcoming(a);
@@ -28,6 +29,10 @@ export default function PromotionsRibbon() {
       if (upcomingA !== upcomingB) return upcomingA ? 1 : -1;
       return String(b.start_date).localeCompare(String(a.start_date));
     });
+}
+
+export default function PromotionsRibbon() {
+  const visible = useVisiblePromotions();
 
   if (visible.length === 0) return null;
 

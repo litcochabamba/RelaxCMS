@@ -1,36 +1,114 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { useIntersectionObserver } from '../../hooks/useUtils';
 import { useHotels, useComments, useHotelConfig, useSubmitComment } from '../../hooks/useQueries';
+import type { Comment } from '../../types';
 import toast from 'react-hot-toast';
 
-const fallbackComments = [
-  { id: '1', name: 'María García', content: 'Una experiencia increíble. El personal es muy amable y las instalaciones son de primera. Definitivamente volveré.', created_at: '2025-12-15' },
-  { id: '2', name: 'Carlos Mendoza', content: 'Las habitaciones son hermosas y el desayuno es espectacular. El hotel tiene una ubicación perfecta para explorar Cochabamba.', created_at: '2025-11-28' },
-  { id: '3', name: 'Ana López', content: 'Excelente relación calidad-precio. La piscina es maravillosa y el spa es muy relajante. Recomendado para parejas.', created_at: '2025-11-10' },
-  { id: '4', name: 'Roberto Fernández', content: 'Nos hospedamos con toda la familia y fue perfecto. Las habitaciones familiares son amplias y cómodas. Los niños la pasaron genial.', created_at: '2025-10-22' },
-  { id: '5', name: 'Laura Sánchez', content: 'El servicio es excepcional. Desde la recepción hasta el restaurante, todos son muy atentos. El spa es un paraíso.', created_at: '2025-10-05' },
-];
+/**
+ * Reseñas de Inicio (diseño «Reseñas»): a la izquierda el formulario para
+ * dejar un comentario; a la derecha cuatro tarjetas, dos por fila, que se
+ * escriben solas. Con más de cuatro reseñas aprobadas, cada tanto una tarjeta
+ * al azar se cambia por otra que no se está viendo.
+ */
 
-function getConfigValue(configs: any[], key: string, fallback: string): string {
-  const item = configs.find(c => c.key === key);
+const SLOTS = 4;
+const ROTATE_MS = 6000;
+export const DEFAULT_COMMENTS_TITLE = 'Gracias por confiar en nosotros';
+
+function getConfigValue(configs: Array<{ key: string; value: string }>, key: string, fallback: string): string {
+  const item = configs.find((config) => config.key === key);
   return item?.value || fallback;
 }
 
+function monthYear(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('es-BO', { year: 'numeric', month: 'long' });
+}
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex gap-0.5" role="img" aria-label={`${rating} de 5 estrellas`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <svg
+          key={i}
+          width="16"
+          height="16"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          style={{ fill: i < rating ? 'var(--brand-accent)' : 'rgb(var(--gray-200))' }}
+        >
+          <path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.07 3.29a1 1 0 0 0 .95.69h3.46c.97 0 1.37 1.24.59 1.81l-2.8 2.03a1 1 0 0 0-.36 1.12l1.07 3.29c.3.92-.76 1.69-1.54 1.12l-2.8-2.03a1 1 0 0 0-1.18 0l-2.8 2.03c-.78.57-1.84-.2-1.54-1.12l1.07-3.29a1 1 0 0 0-.36-1.12L2.98 8.72c-.78-.57-.38-1.81.59-1.81h3.46a1 1 0 0 0 .95-.69l1.07-3.29z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 export default function CommentsSection() {
+  const reduce = useReducedMotion();
   const { ref, isVisible } = useIntersectionObserver();
   const { data: hotels } = useHotels();
   const hotelId = hotels?.[0]?.id || '';
-  const { data: dbComments = [], isLoading } = useComments(hotelId);
-  const { data: configs = [] } = useHotelConfig(hotelId);
+  const { data: commentsData = [] } = useComments(hotelId);
+  const { data: configsData = [] } = useHotelConfig(hotelId);
+  const configs = (Array.isArray(configsData) ? configsData : []) as Array<{ key: string; value: string }>;
+  const comments = (Array.isArray(commentsData) ? commentsData : []) as Comment[];
   const submitComment = useSubmitComment();
   const [form, setForm] = useState({ name: '', email: '', content: '' });
   const [submitted, setSubmitted] = useState(false);
 
-  const comments = dbComments.length > 0 ? dbComments : fallbackComments;
+  // Qué reseña va en cada tarjeta y cuántas letras lleva escritas.
+  const [shown, setShown] = useState<number[]>([]);
+  const [typed, setTyped] = useState<number[]>([]);
+  const [hover, setHover] = useState(false);
+  const shownRef = useRef<number[]>([]);
+  shownRef.current = shown;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const total = comments.length;
+  const signature = comments.map((comment) => comment.id).join(',');
+
+  // Al cargar (o si cambian las reseñas): las primeras cuatro, sin escribir aún.
+  useEffect(() => {
+    const first = Array.from({ length: Math.min(SLOTS, total) }, (_, i) => i);
+    setShown(first);
+    setTyped(first.map(() => 0));
+  }, [signature, total]);
+
+  // Escritura: todas las tarjetas con texto pendiente avanzan a la vez.
+  const pending = shown.some((index, slot) => (typed[slot] ?? 0) < (comments[index]?.content.length ?? 0));
+  useEffect(() => {
+    if (!isVisible || !pending) return;
+    if (reduce) {
+      setTyped(shown.map((index) => comments[index]?.content.length ?? 0));
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setTyped((current) =>
+        shownRef.current.map((index, slot) => Math.min((current[slot] ?? 0) + 1, comments[index]?.content.length ?? 0))
+      );
+    }, 28 + Math.random() * 30);
+    return () => window.clearTimeout(timer);
+  }, [isVisible, pending, typed, shown, comments, reduce]);
+
+  // Renovación: con más de cuatro reseñas, una tarjeta al azar cambia por otra
+  // que no se está viendo. Se detiene con el mouse encima.
+  useEffect(() => {
+    if (!isVisible || hover || total <= SLOTS) return;
+    const timer = window.setInterval(() => {
+      const current = shownRef.current;
+      const hidden = comments.map((_, index) => index).filter((index) => !current.includes(index));
+      if (hidden.length === 0) return;
+      const slot = Math.floor(Math.random() * SLOTS);
+      const next = hidden[Math.floor(Math.random() * hidden.length)];
+      setShown((value) => value.map((index, k) => (k === slot ? next : index)));
+      setTyped((value) => value.map((count, k) => (k === slot ? 0 : count)));
+    }, ROTATE_MS);
+    return () => window.clearInterval(timer);
+  }, [isVisible, hover, total, comments]);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!hotelId) return;
     try {
       await submitComment.mutateAsync({ hotel_id: hotelId, ...form });
@@ -42,122 +120,109 @@ export default function CommentsSection() {
     }
   };
 
+  const fieldClass =
+    'w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-body text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all';
+
   return (
     <section className="py-12 lg:py-16 bg-white">
-      <div className="container-wide" ref={ref}>
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-title font-serif text-gray-900 mb-6">
-            {getConfigValue(configs, 'comments_title', 'Lo que dicen nuestros huéspedes')}
-          </h2>
-        </motion.div>
+      <div className="container-wide grid grid-cols-1 gap-y-10 lg:grid-cols-[438px_minmax(0,1fr)] lg:gap-x-16" ref={ref}>
+        <h2 className="text-title font-serif text-gray-900 lg:col-span-2">
+          {getConfigValue(configs, 'comments_title', DEFAULT_COMMENTS_TITLE)}
+        </h2>
 
-        {/* Comments grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-          {comments.map((comment, index) => (
-            <motion.div
-              key={comment.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={isVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="bg-gray-50 rounded-2xl p-8 border border-gray-100"
-            >
-              {/* Stars */}
-              <div className="flex gap-1 mb-4">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <svg
-                    key={i}
-                    className={`w-5 h-5 ${i < 4 ? 'text-yellow-400' : 'text-gray-200'}`}
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
+        {/* Deja tu comentario: mismo alto que las tarjetas */}
+        <div className="order-2 lg:order-none flex flex-col justify-between gap-4 rounded-2xl border border-gray-100 bg-gray-50 px-6 py-8 sm:px-10">
+          <h3 className="text-subtitle font-serif text-gray-900 text-center">Deja tu comentario</h3>
+          {submitted ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+                <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
               </div>
-              <p className="text-gray-600 leading-relaxed mb-6">{comment.content}</p>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-white text-label font-bold">
-                  {comment.name.charAt(0)}
+              <p className="text-body text-gray-600">¡Gracias! Tu comentario será revisado antes de publicarse.</p>
+              <button type="button" onClick={() => setSubmitted(false)} className="text-label text-gray-900 underline">
+                Enviar otro comentario
+              </button>
+            </div>
+          ) : (
+            <form id="deja-tu-comentario" onSubmit={handleSubmit} className="flex flex-1 flex-col justify-between gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="comentario-nombre" className="mb-2 block text-label text-gray-700">Nombre *</label>
+                  <input id="comentario-nombre" type="text" required value={form.name}
+                    onChange={(event) => setForm({ ...form, name: event.target.value })}
+                    className={fieldClass} placeholder="Tu nombre" />
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900 text-label">{comment.name}</p>
-                  <p className="text-gray-400 text-label">{new Date(comment.created_at).toLocaleDateString('es-BO', { year: 'numeric', month: 'long' })}</p>
+                  <label htmlFor="comentario-correo" className="mb-2 block text-label text-gray-700">Correo *</label>
+                  <input id="comentario-correo" type="email" required value={form.email}
+                    onChange={(event) => setForm({ ...form, email: event.target.value })}
+                    className={fieldClass} placeholder="tu@correo.com" />
                 </div>
               </div>
-            </motion.div>
-          ))}
+              <div>
+                <label htmlFor="comentario-texto" className="mb-2 block text-label text-gray-700">Comentario *</label>
+                <textarea id="comentario-texto" rows={5} required value={form.content}
+                  onChange={(event) => setForm({ ...form, content: event.target.value })}
+                  className={`${fieldClass} resize-none`} placeholder="Comparte tu experiencia..." />
+              </div>
+              <button type="submit" disabled={submitComment.isPending}
+                className="w-full rounded-lg bg-gray-900 py-4 text-label uppercase tracking-wider text-white transition-all duration-300 hover:bg-gray-800 disabled:opacity-60">
+                Enviar comentario
+              </button>
+              <p className="text-center text-label text-gray-500">Se publica cuando recepción lo revisa.</p>
+            </form>
+          )}
         </div>
 
-        {/* Comment form */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.5 }}
-          className="max-w-2xl mx-auto"
+        {/* Reseñas: dos por fila; se escriben solas */}
+        <div
+          className="order-1 lg:order-none grid grid-cols-1 gap-5 sm:grid-cols-2"
+          aria-live="polite"
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
         >
-          <div className="bg-gray-50 rounded-2xl p-8 lg:p-10 border border-gray-100">
-            <h3 className="text-subtitle font-serif text-gray-900 mb-6 text-center">Deja tu comentario</h3>
-            {submitted ? (
-              <div className="text-center py-8">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                </div>
-                <p className="text-gray-600">¡Gracias! Tu comentario será revisado antes de publicarse.</p>
-                <button onClick={() => setSubmitted(false)} className="mt-4 text-label text-gray-900 underline">Enviar otro comentario</button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-label font-medium text-gray-700 mb-2">Nombre *</label>
-                    <input
-                      type="text"
-                      required
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
-                      placeholder="Tu nombre"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-label font-medium text-gray-700 mb-2">Correo *</label>
-                    <input
-                      type="email"
-                      required
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
-                      placeholder="tu@correo.com"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-label font-medium text-gray-700 mb-2">Comentario *</label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={form.content}
-                    onChange={(e) => setForm({ ...form, content: e.target.value })}
-                    className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all resize-none"
-                    placeholder="Comparte tu experiencia..."
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full py-4 bg-gray-900 text-white font-semibold text-label tracking-wider uppercase hover:bg-gray-800 transition-all duration-300 rounded-lg"
+          {Array.from({ length: SLOTS }, (_, slot) => {
+            const comment = comments[shown[slot]];
+            if (!comment) {
+              return (
+                <a
+                  key={`invitacion-${slot}`}
+                  href="#deja-tu-comentario"
+                  className="flex min-h-[250px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-gray-300 p-7 text-center text-gray-900"
                 >
-                  Enviar Comentario
-                </button>
-              </form>
-            )}
-          </div>
-        </motion.div>
+                  <span className="text-subtitle font-serif">Tu reseña puede ir aquí</span>
+                  <span className="text-label text-gray-500">Cuéntanos cómo fue tu estadía en el formulario.</span>
+                </a>
+              );
+            }
+            const count = typed[slot] ?? 0;
+            const done = count >= comment.content.length;
+            const rating = Math.round(Number(comment.rating));
+            return (
+              <article key={slot} className="flex min-h-[250px] flex-col gap-3.5 rounded-2xl border border-gray-100 bg-gray-50 p-7">
+                {rating >= 1 && rating <= 5 ? <Stars rating={rating} /> : null}
+                <p className="flex-1 text-body leading-relaxed text-gray-600">
+                  <span className="sr-only">{comment.content}</span>
+                  <span aria-hidden="true">
+                    {comment.content.slice(0, count)}
+                    {!done ? (
+                      <span className="ml-0.5 inline-block h-[1em] w-0.5 animate-pulse align-[-0.12em]" style={{ backgroundColor: 'var(--brand-accent)' }} />
+                    ) : null}
+                  </span>
+                </p>
+                <div className={`flex items-center gap-3 transition-all duration-500 ${done ? 'opacity-100' : 'translate-y-1.5 opacity-0'}`}>
+                  <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-gray-900 text-label text-white">
+                    {comment.name.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="flex flex-col">
+                    <span className="text-label text-gray-900">{comment.name}</span>
+                    <span className="text-label text-gray-500">{monthYear(comment.created_at)}</span>
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

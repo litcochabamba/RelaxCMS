@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
+import { BadgeCheck, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useHotelDataStore } from '../../store/hotelStore';
 import { useAuthStore } from '../../store/authStore';
@@ -19,10 +19,11 @@ import type { RoomTypeInventory, RoomUnit } from '../../types';
 import { StatusLegend, tone, UnitTile } from '../gallery/UnitTile';
 
 /*
- * «Reserva una habitación» (Inicio), estilo «Pase»: la foto del tipo —o de la
- * unidad elegida— cubre toda la sección, como en Galería, y a la derecha un
- * talón del color del tema se arma mientras la persona elige. Se envía
- * deslizando el botón dorado (o con Enter).
+ * «Reserva una habitación» (Inicio): la foto del tipo —o de la unidad elegida—
+ * ocupa todo el alto a la izquierda, con el tipo arriba y las habitaciones
+ * abajo. A la derecha, el pase en color --surface reúne fechas, huéspedes,
+ * datos y el envío. Su mitad de abajo (datos y envío) toma los colores del
+ * aviso que va justo debajo (`foot`), si lo hay, para que se unan.
  *
  * Las reglas son las de siempre: la ocupación se consulta para las noches
  * pedidas; una unidad ocupada con fecha de liberación se puede elegir y la
@@ -75,7 +76,7 @@ function getConfigValue(configs: any[], key: string, fallback: string): string {
 
 const MAX_NIGHTS = 30;
 
-/** Contador − n + sobre cristal. */
+/** Contador − n + del pase. */
 function Stepper({
   value,
   min,
@@ -89,18 +90,20 @@ function Stepper({
   label: string;
   onChange: (next: number) => void;
 }) {
+  const button =
+    'grid h-10 w-10 place-items-center rounded-full border border-gray-300 text-gray-900 transition-colors hover:bg-gray-100 disabled:opacity-40';
   return (
-    <span className="inline-flex items-center justify-self-start rounded-full border border-white/30 bg-white/10">
+    <span className="inline-flex items-center gap-3">
       <button
         type="button"
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label={`Menos ${label}`}
-        className="grid h-11 w-11 place-items-center rounded-full disabled:opacity-40"
+        className={button}
       >
         <Minus className="h-4 w-4" />
       </button>
-      <span className="min-w-[2rem] text-center text-subtitle" aria-live="polite">
+      <span className="min-w-[1.25rem] text-center text-body text-gray-900" aria-live="polite">
         {value}
       </span>
       <button
@@ -108,7 +111,7 @@ function Stepper({
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label={`Más ${label}`}
-        className="grid h-11 w-11 place-items-center rounded-full disabled:opacity-40"
+        className={button}
       >
         <Plus className="h-4 w-4" />
       </button>
@@ -116,11 +119,21 @@ function Stepper({
   );
 }
 
-const GLASS = 'rounded-3xl border border-white/30 bg-white/15 backdrop-blur-lg';
+/** Celda del pase (2 × 2): rótulo arriba y control abajo. */
+const CELL = 'grid content-start gap-1 text-label text-gray-500';
 const FIELD =
-  'w-full rounded-xl border border-white/40 bg-white/90 px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-white/60';
+  'w-full rounded-lg border border-gray-200 bg-white h-12 px-3 text-body text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none';
 
-export default function BookingSection() {
+/** Franja oscura sobre la foto, del color del tema. */
+const SCRIM = { backgroundColor: tone(72) };
+
+/** Colores del aviso o la cinta que va justo debajo de la sección. */
+export interface BookingFoot {
+  bg: string;
+  fg: string;
+}
+
+export default function BookingSection({ foot = null }: { foot?: BookingFoot | null }) {
   const queryClient = useQueryClient();
   const { whatsapp, hotelId } = useHotelDataStore();
   const { data: hotels } = useHotels();
@@ -366,11 +379,6 @@ export default function BookingSection() {
     setPhoneTouched(false);
   };
 
-  /* ── Deslizar para enviar (con teclado: Enter o Espacio sobre el botón) ── */
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<{ start: number; dx: number } | null>(null);
-  const maxDrag = () => Math.max(0, (trackRef.current?.clientWidth ?? 0) - 56);
-
   const price = selectedType?.price ?? null;
   const total = price ? price * form.noches : null;
   const money = (value: number) => `Bs. ${value.toLocaleString('es-BO', { maximumFractionDigits: 0 })}`;
@@ -386,8 +394,7 @@ export default function BookingSection() {
     <section
       id="reservar"
       aria-labelledby="reservar-titulo"
-      className="relative isolate grid min-h-[100svh] text-white lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]"
-      style={{ backgroundColor: 'var(--brand-secondary)' }}
+      className="grid min-h-[100svh] bg-white text-gray-900 lg:h-[100svh] lg:grid-cols-[minmax(0,1fr)_420px]"
     >
       {/* Título y texto: para lectores de pantalla y para los enlaces a #reservar. */}
       <div className="sr-only">
@@ -395,112 +402,51 @@ export default function BookingSection() {
         <p>{description}</p>
       </div>
 
-      {/* Foto a todo el ancho y alto de la sección, con fundido al cambiar. */}
-      <AnimatePresence initial={false}>
-        {photo ? (
-          <motion.img
-            key={photo}
-            src={photo}
-            alt=""
-            loading="lazy"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6 }}
-            className="absolute inset-0 -z-20 h-full w-full object-cover"
-          />
-        ) : null}
-      </AnimatePresence>
+      {/* ── Foto: ocupa todo el alto, solo a la izquierda del pase ── */}
       <div
-        className="absolute inset-0 -z-10"
-        aria-hidden="true"
-        style={{
-          background: `linear-gradient(90deg, ${tone(78)}, ${tone(18)} 55%, ${tone(55)}), linear-gradient(0deg, ${tone(75)}, transparent 55%)`,
-        }}
-      />
+        className="relative isolate flex min-h-[560px] flex-col justify-between gap-6 overflow-hidden p-5 text-white sm:p-8 lg:p-10"
+        style={{ backgroundColor: 'var(--brand-secondary)' }}
+      >
+        <AnimatePresence initial={false}>
+          {photo ? (
+            <motion.img
+              key={photo}
+              src={photo}
+              alt=""
+              loading="lazy"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.6 }}
+              className="absolute inset-0 -z-10 h-full w-full object-cover"
+            />
+          ) : null}
+        </AnimatePresence>
 
-      {/* ── Boleto ── */}
-      <div className="grid grid-rows-[auto_1fr_auto] gap-4 p-5 sm:p-8 lg:p-10">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <label className={`${GLASS} grid gap-1.5 p-4`}>
-            <span className="text-label text-white/80">Llegada</span>
-            <input
-              type="date"
-              value={form.fechaIngreso}
-              min={today}
-              onChange={(event) => {
-                if (!event.target.value) return;
-                setForm((current) => ({ ...current, fechaIngreso: event.target.value, habitacion: '' }));
-                setMoved(false);
-              }}
-              className="bg-transparent text-subtitle text-white [color-scheme:dark] focus:outline-none"
-            />
-          </label>
-          <div className={`${GLASS} grid gap-1.5 p-4`}>
-            <span className="text-label text-white/80">Noches</span>
-            <Stepper
-              value={form.noches}
-              min={1}
-              max={MAX_NIGHTS}
-              label="noches"
-              onChange={(noches) => {
-                setForm((current) => ({ ...current, noches, habitacion: '' }));
-                setMoved(false);
-              }}
-            />
-          </div>
-          <div className={`${GLASS} grid gap-1.5 p-4`}>
-            <span className="text-label text-white/80">Adultos</span>
-            <Stepper
-              value={form.adultos}
-              min={1}
-              max={8}
-              label="adultos"
-              onChange={(adultos) => setForm((current) => ({ ...current, adultos }))}
-            />
-          </div>
-          <div className={`${GLASS} grid gap-1.5 p-4`}>
-            <span className="text-label text-white/80">Niños</span>
-            <Stepper
-              value={form.ninos}
-              min={0}
-              max={6}
-              label="niños"
-              onChange={(ninos) => setForm((current) => ({ ...current, ninos }))}
-            />
-          </div>
-        </div>
-
-        {/* Tipo: nombre en grande sobre la foto, con flechas */}
-        <div className="flex flex-wrap items-end justify-between gap-4 self-end">
+        {/* Tipo y flechas */}
+        <div className="flex items-start justify-between gap-4">
           {selectedType ? (
-            <div>
-              <h3 className="max-w-[16ch] font-serif text-title uppercase leading-tight">{selectedType.name}</h3>
-              <p className="mt-2 text-body text-white/85">
+            <div className="rounded-lg px-5 py-4" style={SCRIM}>
+              <h3 className="font-serif text-subtitle leading-tight">{selectedType.name}</h3>
+              <p className="mt-1 text-label text-white/85">
                 Hasta {capacity} {capacity === 1 ? 'persona' : 'personas'}
                 {price ? ` · ${money(price)} por noche` : ''} · {freeCount}{' '}
                 {freeCount === 1 ? 'libre' : 'libres'} para tus fechas
               </p>
-              <div className="mt-3 flex gap-1.5" aria-hidden="true">
-                {availableTypes.map((type, index) => (
-                  <i
-                    key={type.id}
-                    className="inline-block h-[3px] w-6 rounded-full"
-                    style={{ backgroundColor: index === typeIndex ? 'var(--brand-accent)' : 'rgba(255,255,255,.35)' }}
-                  />
-                ))}
-              </div>
             </div>
           ) : (
-            <p className="text-body text-white/85">Próximamente publicaremos nuestras habitaciones.</p>
+            <p className="rounded-lg px-5 py-4 text-body" style={SCRIM}>
+              Próximamente publicaremos nuestras habitaciones.
+            </p>
           )}
           {availableTypes.length > 1 ? (
-            <div className="flex gap-2">
+            <div className="flex shrink-0 gap-2">
               <button
                 type="button"
                 onClick={() => changeType(-1)}
                 aria-label="Tipo anterior"
-                className="grid h-12 w-12 place-items-center rounded-full border border-white/50 bg-white/10 backdrop-blur hover:bg-white/20"
+                className="grid h-11 w-11 place-items-center rounded-full border border-white/60 hover:bg-white/15"
+                style={SCRIM}
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -508,7 +454,8 @@ export default function BookingSection() {
                 type="button"
                 onClick={() => changeType(1)}
                 aria-label="Tipo siguiente"
-                className="grid h-12 w-12 place-items-center rounded-full border border-white/50 bg-white/10 backdrop-blur hover:bg-white/20"
+                className="grid h-11 w-11 place-items-center rounded-full border border-white/60 hover:bg-white/15"
+                style={SCRIM}
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -516,51 +463,160 @@ export default function BookingSection() {
           ) : null}
         </div>
 
-        {/* Habitaciones y datos: dos paneles del mismo alto */}
-        <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,.85fr)]">
-          {/* Unidades */}
-          {selectedType && !fits ? (
-            <p className={`${GLASS} h-full p-4 text-body`}>
-              Este tipo es para hasta {capacity} {capacity === 1 ? 'persona' : 'personas'} y son {guests}: pasa al
-              siguiente con la flecha.
-            </p>
-          ) : selectedType ? (
-            <div className={`${GLASS} grid h-full content-start gap-3 p-4`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-label">
-                <span className="text-body">Elige tu habitación</span>
-                <StatusLegend />
-              </div>
-              <ul className="grid max-h-[220px] grid-cols-3 gap-1.5 overflow-y-auto sm:grid-cols-5">
-                {typeUnits.map((unit) => {
-                  const state = unitState(unit);
-                  const label = roomUnitLabel(selectedType, unit);
-                  return (
-                    <li key={unit.id}>
-                      <UnitTile
-                        label={unitNumber(unit.name)}
-                        busy={state.busy}
-                        freeFrom={state.freeFrom}
-                        hasPhoto={Boolean(unit.image_url)}
-                        active={form.habitacion === label}
-                        disabled={state.busy && !state.freeFrom}
-                        onClick={() => pickUnit(unit)}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
+        {/* Habitaciones */}
+        {selectedType && !fits ? (
+          <p className="rounded-lg p-5 text-body" style={SCRIM}>
+            Este tipo es para hasta {capacity} {capacity === 1 ? 'persona' : 'personas'} y son {guests}: pasa al
+            siguiente con la flecha.
+          </p>
+        ) : selectedType ? (
+          <div className="-mx-5 -mb-5 grid gap-3 p-5 sm:-mx-8 sm:-mb-8 sm:px-8 lg:-mx-10 lg:-mb-10 lg:px-10 lg:pb-8" style={SCRIM}>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-label">
+              <span className="text-white/85">Elige tu habitación</span>
+              <StatusLegend />
             </div>
-          ) : null}
+            <ul className="grid max-h-[220px] grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-5 xl:grid-cols-9">
+              {typeUnits.map((unit) => {
+                const state = unitState(unit);
+                const label = roomUnitLabel(selectedType, unit);
+                return (
+                  <li key={unit.id}>
+                    <UnitTile
+                      label={unitNumber(unit.name)}
+                      busy={state.busy}
+                      freeFrom={state.freeFrom}
+                      hasPhoto={Boolean(unit.image_url)}
+                      active={form.habitacion === label}
+                      disabled={state.busy && !state.freeFrom}
+                      onClick={() => pickUnit(unit)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
+      </div>
 
-          {/* Datos de contacto */}
-          <div className={`${GLASS} grid h-full content-start gap-3 p-4`}>
+      {/* ── Pase: color --surface; el pie toma el color del aviso de abajo ── */}
+      <aside className="flex flex-col lg:min-h-0 lg:overflow-y-auto" aria-live="polite">
+        {sent ? (
+          <div className="grid gap-4 p-6 sm:p-8 lg:p-10">
+            <p className="text-label text-gray-500">Solicitud recibida</p>
+            <h3 className="font-serif text-subtitle">Gracias, {sent.name}</h3>
+            <dl className="grid gap-3 text-label">
+              <div className="grid gap-0.5">
+                <dt className="text-gray-500">Habitación</dt>
+                <dd className="text-body">{sent.type}</dd>
+              </div>
+              <div className="grid gap-0.5">
+                <dt className="text-gray-500">Fechas</dt>
+                <dd className="text-body">{sent.when}</dd>
+              </div>
+            </dl>
+            <p className="text-label leading-relaxed text-gray-600">
+              Te apartamos la habitación mientras recepción la revisa. La disponibilidad puede cambiar a último
+              momento (por ejemplo, si un huésped extiende su estadía), así que recepción te confirmará por
+              WhatsApp.
+              {isClient ? ' Quedó asociada a tu cuenta: puedes seguirla desde Mi cuenta.' : ''}
+            </p>
+            <a
+              href={`https://wa.me/${whatsappNumber}?text=${sent.waText}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-full px-6 text-body text-white"
+              style={{ backgroundColor: 'var(--brand-secondary)' }}
+            >
+              Seguir por WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={() => setSent(null)}
+              className="min-h-[44px] rounded-full border border-gray-300 px-6 text-body text-gray-700 hover:bg-gray-100"
+            >
+              Hacer otra solicitud
+            </button>
+          </div>
+        ) : (
+          <>
+          <div className="grid gap-4 p-6 sm:p-8 lg:py-6">
+            <p className="font-serif text-subtitle">Pase de solicitud</p>
+
+            <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+              <label className={CELL}>
+                Llegada
+                <input
+                  type="date"
+                  value={form.fechaIngreso}
+                  min={today}
+                  onChange={(event) => {
+                    if (!event.target.value) return;
+                    setForm((current) => ({ ...current, fechaIngreso: event.target.value, habitacion: '' }));
+                    setMoved(false);
+                  }}
+                  className="h-10 bg-transparent text-body text-gray-900 focus:outline-none"
+                />
+              </label>
+              <div className={CELL}>
+                Noches
+                <Stepper
+                  value={form.noches}
+                  min={1}
+                  max={MAX_NIGHTS}
+                  label="noches"
+                  onChange={(noches) => {
+                    setForm((current) => ({ ...current, noches, habitacion: '' }));
+                    setMoved(false);
+                  }}
+                />
+              </div>
+              <div className={CELL}>
+                Adultos
+                <Stepper
+                  value={form.adultos}
+                  min={1}
+                  max={8}
+                  label="adultos"
+                  onChange={(adultos) => setForm((current) => ({ ...current, adultos }))}
+                />
+              </div>
+              <div className={CELL}>
+                Niños
+                <Stepper
+                  value={form.ninos}
+                  min={0}
+                  max={6}
+                  label="niños"
+                  onChange={(ninos) => setForm((current) => ({ ...current, ninos }))}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-4 border-t border-gray-200 pt-4">
+              <p className="text-label text-gray-500">
+                {form.habitacion || 'Sin habitación'} · sale {weekday(fechaSalida)} {formatDay(fechaSalida)}
+              </p>
+              <p className="shrink-0 text-body">{total ? money(total) : 'A consultar'}</p>
+            </div>
+            {moved ? (
+              <p className="text-label text-amber-700">
+                Estaba ocupada: se libera el {formatDay(form.fechaIngreso)}, tu pase ya tiene esa llegada.
+                Recepción te confirmará que esté lista.
+              </p>
+            ) : null}
+
+          </div>
+          <div
+            className={`grid flex-1 content-start gap-3 p-6 sm:p-8 lg:py-6 ${foot ? '' : 'pt-0 sm:pt-0 lg:pt-0 text-gray-500'}`}
+            style={foot ? { backgroundColor: foot.bg, color: foot.fg } : undefined}
+          >
             {prefilled ? (
-              <p className="flex items-center gap-2 text-label text-white/85">
+              <p className="flex items-center gap-2 text-label">
                 <BadgeCheck className="h-4 w-4 shrink-0" />
                 Cargamos tus datos desde tu cuenta.
               </p>
             ) : null}
-            <label className="grid gap-1 text-label text-white/80">
+            <label className="grid gap-1 text-label">
               Nombre completo
               <input
                 type="text"
@@ -571,7 +627,7 @@ export default function BookingSection() {
                 className={FIELD}
               />
             </label>
-            <div className="grid gap-1 text-label text-white/80">
+            <div className="grid gap-1 text-label">
               Celular (WhatsApp)
               <CountryPhoneInput
                 countries={countries}
@@ -587,12 +643,12 @@ export default function BookingSection() {
                   setPhoneTouched(true);
                 }}
                 placeholder="Número de celular"
-                className="bg-white/90 text-gray-900"
+                className="h-12"
                 showCountryName={false}
                 dropUp
               />
             </div>
-            <label className="grid gap-1 text-label text-white/80">
+            <label className="grid gap-1 text-label">
               Mensaje (opcional)
               <input
                 type="text"
@@ -602,148 +658,23 @@ export default function BookingSection() {
                 className={FIELD}
               />
             </label>
-          </div>
-        </div>
-      </div>
 
-      {/* ── Talón: pegado a los bordes, del color del tema ── */}
-      <aside
-        className="grid content-center gap-4 border-t border-white/10 p-6 backdrop-blur-md sm:p-8 lg:border-l lg:border-t-0 lg:p-10"
-        style={{ backgroundColor: tone(86) }}
-        aria-live="polite"
-      >
-        {sent ? (
-          <>
-            <p className="text-label text-white/70">Solicitud recibida</p>
-            <h3 className="font-serif text-subtitle">Gracias, {sent.name}</h3>
-            <dl className="grid gap-3 text-label">
-              <div className="grid gap-0.5">
-                <dt className="text-white/65">Habitación</dt>
-                <dd className="text-body">{sent.type}</dd>
-              </div>
-              <div className="grid gap-0.5">
-                <dt className="text-white/65">Fechas</dt>
-                <dd className="text-body">{sent.when}</dd>
-              </div>
-            </dl>
-            <p className="text-label text-white/80">
-              Te apartamos la habitación mientras recepción la revisa. La disponibilidad puede cambiar a último
-              momento (por ejemplo, si un huésped extiende su estadía), así que recepción te confirmará por
-              WhatsApp.
-              {isClient ? ' Quedó asociada a tu cuenta: puedes seguirla desde Mi cuenta.' : ''}
-            </p>
-            <a
-              href={`https://wa.me/${whatsappNumber}?text=${sent.waText}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-full px-6 text-label font-semibold"
-              style={{ backgroundColor: 'var(--brand-accent)', color: 'var(--brand-secondary)' }}
-            >
-              Seguir por WhatsApp
-            </a>
             <button
               type="button"
-              onClick={() => setSent(null)}
-              className="min-h-[44px] rounded-full border border-white/30 px-6 text-label text-white/85 hover:bg-white/10"
+              onClick={() => void submit()}
+              disabled={!ready || submitting}
+              className="h-12 rounded-full px-6 text-body text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:!bg-gray-200 disabled:text-gray-500"
+              style={{ backgroundColor: 'var(--brand-secondary)' }}
             >
-              Hacer otra solicitud
+              {submitting ? 'Enviando…' : ready ? 'Enviar solicitud' : missing}
             </button>
-          </>
-        ) : (
-          <>
-            <p className="text-label text-white/70">Pase de solicitud</p>
-            <div>
-              <p className="text-label text-white/70">{selectedType?.grupo === 'departamento' ? 'Departamento' : 'Habitación'}</p>
-              <p className="font-serif text-title leading-none" style={{ color: 'var(--brand-accent)' }}>
-                {form.habitacion ? unitNumber(form.habitacion.replace(/^(Habitación|Departamento)\s*/, '')) : '—'}
-              </p>
-            </div>
-            <dl className="grid grid-cols-2 gap-3 text-label">
-              <div className="col-span-2 grid gap-0.5">
-                <dt className="text-white/65">Tipo</dt>
-                <dd className="text-body">{selectedType?.name ?? '—'}</dd>
-              </div>
-              <div className="grid gap-0.5">
-                <dt className="text-white/65">Llegada</dt>
-                <dd className="text-body">
-                  {weekday(form.fechaIngreso)} {formatDay(form.fechaIngreso)}
-                </dd>
-              </div>
-              <div className="grid gap-0.5">
-                <dt className="text-white/65">Salida</dt>
-                <dd className="text-body">
-                  {weekday(fechaSalida)} {formatDay(fechaSalida)}
-                </dd>
-              </div>
-              <div className="grid gap-0.5">
-                <dt className="text-white/65">Huéspedes</dt>
-                <dd className="text-body">{guests}</dd>
-              </div>
-              <div className="grid gap-0.5">
-                <dt className="text-white/65">Noches</dt>
-                <dd className="text-body">{form.noches}</dd>
-              </div>
-              <div className="col-span-2 grid gap-0.5">
-                <dt className="text-white/65">Total estimado</dt>
-                <dd className="font-serif text-subtitle" style={{ color: 'var(--brand-accent)' }}>
-                  {total ? money(total) : 'A consultar'}
-                </dd>
-              </div>
-            </dl>
-            {moved ? (
-              <p className="text-label text-amber-200">
-                Estaba ocupada: se libera el {formatDay(form.fechaIngreso)}, tu pase ya tiene esa llegada.
-                Recepción te confirmará que esté lista.
-              </p>
-            ) : null}
-
-            <div
-              ref={trackRef}
-              className={`relative h-14 select-none overflow-hidden rounded-full bg-white/10 ${ready ? '' : 'opacity-50'}`}
-            >
-              <span className="pointer-events-none absolute inset-0 grid place-items-center text-label text-white/80">
-                {submitting ? 'Enviando…' : ready ? 'Desliza para enviar' : missing}
-              </span>
-              <button
-                type="button"
-                aria-label="Enviar solicitud"
-                disabled={!ready || submitting}
-                onClick={(event) => {
-                  // Teclado (Enter o Espacio): envía directo. Con el mouse hay que deslizar.
-                  if (event.detail === 0) void submit();
-                }}
-                onPointerDown={(event) => {
-                  if (!ready || submitting) return;
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  setDrag({ start: event.clientX, dx: 0 });
-                }}
-                onPointerMove={(event) => {
-                  if (!drag) return;
-                  setDrag({ ...drag, dx: Math.min(maxDrag(), Math.max(0, event.clientX - drag.start)) });
-                }}
-                onPointerUp={() => {
-                  if (!drag) return;
-                  const done = drag.dx >= maxDrag() * 0.85;
-                  setDrag(null);
-                  if (done) void submit();
-                }}
-                onPointerCancel={() => setDrag(null)}
-                className="absolute left-1 top-1 grid h-12 w-12 touch-none place-items-center rounded-full disabled:cursor-not-allowed"
-                style={{
-                  backgroundColor: 'var(--brand-accent)',
-                  color: 'var(--brand-secondary)',
-                  transform: `translateX(${drag?.dx ?? 0}px)`,
-                  transition: drag ? 'none' : 'transform .25s ease',
-                }}
-              >
-                <ArrowRight className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="text-label text-white/70">
+            <p className="text-label leading-relaxed opacity-90">
               Te la apartamos al enviar. La disponibilidad puede cambiar a último momento; recepción te confirmará por WhatsApp.
             </p>
+          </div>
           </>
         )}
+        {sent && foot ? <div className="flex-1" aria-hidden="true" style={{ backgroundColor: foot.bg }} /> : null}
       </aside>
     </section>
   );

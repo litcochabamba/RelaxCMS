@@ -4,6 +4,7 @@ import { useHotels, useServices, useHotelConfig } from '../../hooks/useQueries';
 import { Loader2 } from 'lucide-react';
 import { getServiceIcon } from '../../utils/serviceIcons';
 import Media from '../common/Media';
+import { serviceImage } from '../../utils/serviceImages';
 import type { Service, Hotel } from '../../types';
 
 const DEFAULT_TITLE = 'Servicios del hotel';
@@ -72,7 +73,7 @@ export default function ServicesSection() {
   if (!isLoading && services.length === 0) return null;
 
   return (
-    <section className="py-12 lg:py-16 bg-gray-50">
+    <section className="py-12 lg:py-16 bg-white">
       <div className="container-wide" ref={ref}>
         {/* Header */}
         <motion.div
@@ -104,7 +105,7 @@ export default function ServicesSection() {
                 name={service.name}
                 description={service.description}
                 icon={service.icon}
-                imageUrl={service.image_url}
+                imageUrl={serviceImage(service)}
                 delay={index * 0.05}
                 isVisible={isVisible}
               />

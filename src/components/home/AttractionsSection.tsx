@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Loader2, MapPin } from 'lucide-react';
-import { useIntersectionObserver } from '../../hooks/useUtils';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAttractionsWithImages, useHotelConfig, useHotels } from '../../hooks/useQueries';
 import {
   parseFolderOverrides,
@@ -9,7 +7,15 @@ import {
   useAttractionsMedia,
   type AttractionMediaFile,
 } from '../../hooks/useAttractionsMedia';
-import AttractionMap from './AttractionMap';
+import Media from '../common/Media';
+import {
+  DEFAULT_NEARBY,
+  NEARBY_PLACES_KEY,
+  formatDistance,
+  haversine,
+  parseNearbyConfig,
+  type LatLng,
+} from '../../utils/nearbyPlaces';
 import type { Attraction, AttractionImage, Hotel } from '../../types';
 
 const DEMO_MEDIA = 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80';
@@ -54,24 +60,8 @@ function getConfigValue(configs: Array<{ key: string; value: string }>, key: str
   return item?.value || fallback;
 }
 
-function clampNumber(value: string | undefined, fallback: number, min: number, max: number): number {
-  const parsed = Number.parseFloat(value ?? '');
-  if (!Number.isFinite(parsed)) return fallback;
-  return Math.min(max, Math.max(min, parsed));
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '').trim();
-  const full = clean.length === 3 ? clean.split('').map((char) => char + char).join('') : clean;
-  if (!/^[0-9a-fA-F]{6}$/.test(full)) return [255, 255, 255];
-  return [
-    Number.parseInt(full.slice(0, 2), 16),
-    Number.parseInt(full.slice(2, 4), 16),
-    Number.parseInt(full.slice(4, 6), 16),
-  ];
-}
-
-const DEFAULT_ROTATION_SECONDS = 6;
+/** Segundos que cada atractivo queda destacado (se ajusta por atractivo en el CMS). */
+const DEFAULT_ROTATION_SECONDS = 10;
 const MIN_ROTATION_SECONDS = 3;
 const MAX_ROTATION_SECONDS = 30;
 
@@ -95,31 +85,75 @@ function parseDurations(value?: string | null): Record<string, number> {
   }
 }
 
+/*
+ * Mosaico de rombos (diseño «Turismo · Mosaico»). Las posiciones están en un
+ * lienzo de 1440 × 680 px: una red con el mismo espacio entre todos los rombos;
+ * dos grandes (ocupan el lugar de cuatro chicos) y siete chicos. En pantallas
+ * anchas los de arriba y abajo se salen de la sección sin recortarse; los del
+ * borde derecho se cortan con la ventana. Si hay más o menos atractivos que rombos, se turnan.
+ */
+const CANVAS_W = 1440;
+const CANVAS_H = 680;
+const SMALL = 185;
+const BIG = 406;
+const SLOTS: Array<[x: number, y: number, size: number]> = [
+  [972, 456, BIG],
+  [1284, 768, BIG],
+  [1284, 300, SMALL],
+  [1128, 144, SMALL],
+  [1284, -12, SMALL],
+  [816, 144, SMALL],
+  [1440, 144, SMALL],
+  [1440, 456, SMALL],
+  [972, -12, SMALL],
+];
+/** El destacado se turna entre los dos rombos grandes. */
+const SPOTS = [0, 1];
+/** Desde este ancho el texto va a la izquierda del mosaico; antes, debajo. */
+const WIDE_FROM = 1280;
+
+function coordsOf(item: Pick<Attraction, 'latitude' | 'longitude'>): LatLng | null {
+  if (item.latitude === null || item.longitude === null) return null;
+  const lat = Number(item.latitude);
+  const lng = Number(item.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
+}
+
+function directionsUrl(origin: LatLng, item: SectionAttraction): string {
+  const to = coordsOf(item);
+  const destination = to ? `${to.lat},${to.lng}` : item.location || item.title;
+  const params = new URLSearchParams({ api: '1', origin: `${origin.lat},${origin.lng}`, destination });
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
+
+/** Foto que representa al atractivo en su rombo: la primera imagen o, si solo hay video, el video. */
+function coverOf(item: SectionAttraction): string {
+  return (item.media.find((file) => file.type === 'image') || item.media[0])?.url || DEMO_MEDIA;
+}
+
 export default function AttractionsSection() {
-  const { ref, isVisible } = useIntersectionObserver();
-  const [activeAttraction, setActiveAttraction] = useState(0);
-  const [activeMedia, setActiveMedia] = useState(0);
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const reduce = useReducedMotion();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [width, setWidth] = useState(CANVAS_W);
+  const [cur, setCur] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   const { data: hotels } = useHotels();
   const hotelId = (hotels as Hotel[] | null)?.[0]?.id || '';
-  const { data: dbAttractions = [], isLoading } = useAttractionsWithImages(hotelId);
+  const { data: dbAttractions = [] } = useAttractionsWithImages(hotelId);
   const { data: configsData = [] } = useHotelConfig(hotelId);
   const { folders } = useAttractionsMedia();
 
   const configs = (Array.isArray(configsData) ? configsData : []) as Array<{ key: string; value: string }>;
-
-  const cardColor = getConfigValue(configs, 'attractions_card_color', '#ffffff');
-  const cardOpacity = clampNumber(getConfigValue(configs, 'attractions_card_opacity', '82'), 82, 0, 100);
-  const cardBlur = clampNumber(getConfigValue(configs, 'attractions_card_blur', '12'), 12, 0, 40);
+  const title = getConfigValue(configs, 'attractions_title', 'Atractivos turísticos');
   const folderOverridesValue = getConfigValue(configs, 'attractions_media_folders', '');
-  const folderOverrides = useMemo(
-    () => parseFolderOverrides(folderOverridesValue),
-    [folderOverridesValue]
-  );
+  const folderOverrides = useMemo(() => parseFolderOverrides(folderOverridesValue), [folderOverridesValue]);
   const durationsValue = getConfigValue(configs, 'attractions_durations', '');
   const durations = useMemo(() => parseDurations(durationsValue), [durationsValue]);
+  // El hostal es el mismo punto de partida que usa «Cerca de todo».
+  const nearbyValue = getConfigValue(configs, NEARBY_PLACES_KEY, '');
+  const origin = useMemo(() => (parseNearbyConfig(nearbyValue) || DEFAULT_NEARBY).origin, [nearbyValue]);
 
   const attractions: SectionAttraction[] = useMemo(() => {
     const rows = (Array.isArray(dbAttractions) ? dbAttractions : []) as AttractionLike[];
@@ -139,204 +173,185 @@ export default function AttractionsSection() {
     })) as SectionAttraction[];
   }, [dbAttractions, folders, folderOverrides, hotelId]);
 
-  const attraction = attractions[activeAttraction] || attractions[0];
-  const media = attraction?.media || [];
+  const n = attractions.length;
+  const current = attractions[cur % Math.max(n, 1)];
 
-  // Si hay video en la carpeta del atractivo, se usa como fondo fijo; si no,
-  // se rotan las imágenes del atractivo.
-  const backgroundVideo = useMemo(() => media.find((file) => file.type === 'video'), [media]);
-  const images = useMemo(() => media.filter((file) => file.type === 'image'), [media]);
-  const posterImage = images[0]?.url;
-
-  const activeFile = backgroundVideo || images[activeMedia % Math.max(images.length, 1)];
-
-  // Duración propia de cada atractivo; mismo criterio que el hero.
-  const rotationSeconds = clampRotation(attraction ? durations[attraction.id] : undefined);
+  // Si cambia la cantidad de atractivos, el índice vuelve a entrar en rango.
+  useEffect(() => {
+    if (n > 0 && cur >= n) setCur(0);
+  }, [cur, n]);
 
   useEffect(() => {
-    setActiveMedia(0);
-  }, [activeAttraction]);
+    const node = sectionRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
-  // Mantiene visible el atractivo activo dentro del panel derecho.
+  // Cambio automático: cada atractivo queda destacado su tiempo (10 s por defecto).
+  const seconds = clampRotation(current ? durations[current.id] ?? DEFAULT_ROTATION_SECONDS : undefined);
   useEffect(() => {
-    const list = listRef.current;
-    const item = attraction ? itemRefs.current[attraction.id] : null;
-    if (!list || !item) return;
-    const listRect = list.getBoundingClientRect();
-    const itemRect = item.getBoundingClientRect();
-    if (itemRect.top < listRect.top) list.scrollTop -= listRect.top - itemRect.top + 8;
-    else if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.top - listRect.top - 8;
-  }, [attraction?.id]);
+    if (reduce || paused || n < 2) return;
+    const timer = window.setTimeout(() => setCur((value) => (value + 1) % n), seconds * 1000);
+    return () => window.clearTimeout(timer);
+  }, [cur, n, paused, reduce, seconds]);
 
-  useEffect(() => {
-    if (backgroundVideo || images.length < 2) return;
-    const interval = setInterval(
-      () => setActiveMedia((prev) => (prev + 1) % images.length),
-      rotationSeconds * 1000
-    );
-    return () => clearInterval(interval);
-  }, [backgroundVideo, images.length, activeAttraction, rotationSeconds]);
+  // Qué atractivo va en cada rombo: todos avanzan juntos y el destacado salta
+  // entre los grandes. Tocar un rombo trae su atractivo al destacado.
+  const M = SLOTS.length;
+  const featured = SPOTS[cur % SPOTS.length];
+  const tiles = SLOTS.map(([x, y, size], pos) => {
+    const index = n ? (cur + ((pos - featured + M) % M)) % n : 0;
+    return { x, y, size, index, item: attractions[index], feat: pos === featured };
+  });
 
-  const [r, g, b] = hexToRgb(cardColor);
-  const cardStyle = {
-    backgroundColor: `rgba(${r}, ${g}, ${b}, ${cardOpacity / 100})`,
-    backdropFilter: cardBlur > 0 ? `blur(${cardBlur}px)` : undefined,
-    WebkitBackdropFilter: cardBlur > 0 ? `blur(${cardBlur}px)` : undefined,
-  } as React.CSSProperties;
+  const wide = width >= WIDE_FROM;
+  const mosaicH = wide ? CANVAS_H * Math.min(1, width / CANVAS_W) : Math.min(600, Math.max(360, width * 0.62));
+  const scale = mosaicH / CANVAS_H;
+  const background = current?.media.find((file) => file.type === 'video')?.url || (current ? coverOf(current) : DEMO_MEDIA);
+  const coords = current ? coordsOf(current) : null;
+  const distance = coords ? haversine([origin.lng, origin.lat], [coords.lng, coords.lat]) : null;
 
   return (
-    <section id="atractivos" className="relative isolate overflow-hidden py-12 lg:py-16 scroll-mt-20">
-      {/* Fondo: medio del atractivo activo, cubriendo toda la sección */}
-      <div className="absolute inset-0 -z-10 bg-gray-900">
+    <section
+      id="atractivos"
+      ref={sectionRef}
+      aria-labelledby="atractivos-titulo"
+      // En pantallas anchas los rombos del borde se salen de la sección y se
+      // dibujan encima de las vecinas (z-10); el fondo sí queda dentro.
+      className={`relative isolate bg-white scroll-mt-20 ${wide ? 'z-10' : 'overflow-hidden'}`}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <h2 id="atractivos-titulo" className="sr-only">{title}</h2>
+
+      {/* Fondo: la foto (o el video) del atractivo destacado, con un velo del color de la página */}
+      <div className="absolute inset-0 -z-10" aria-hidden="true">
         <AnimatePresence mode="sync">
-          {activeFile ? (
-            <motion.div
-              key={`${attraction?.id}-${backgroundVideo ? 'video' : activeFile.url}`}
-              initial={{ opacity: 0, scale: 1.04 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.9, ease: 'easeInOut' }}
-              className="absolute inset-0"
-            >
-              {backgroundVideo ? (
-                <video
-                  key={backgroundVideo.url}
-                  className="h-full w-full object-cover"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  poster={posterImage}
+          <motion.div
+            key={background}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 1 }}
+            className="absolute inset-0"
+          >
+            <Media src={background} alt="" />
+          </motion.div>
+        </AnimatePresence>
+        <div
+          className="absolute inset-0"
+          style={{
+            background: wide
+              ? 'linear-gradient(90deg, rgb(var(--surface) / .96) 0%, rgb(var(--surface) / .9) 30%, rgb(var(--surface) / .35) 55%, rgb(var(--gray-900) / .25) 100%)'
+              : 'linear-gradient(180deg, rgb(var(--gray-900) / .2) 0%, rgb(var(--surface) / .5) 45%, rgb(var(--surface) / .96) 60%)',
+          }}
+        />
+      </div>
+
+      {/* Mosaico: lienzo de 1440 × 680 escalado, pegado al borde derecho */}
+      <div className={wide ? 'absolute inset-0' : 'relative overflow-hidden'} style={{ height: mosaicH }}>
+        <div
+          className="absolute right-0 top-0"
+          style={{ width: CANVAS_W, height: CANVAS_H, transform: `scale(${scale})`, transformOrigin: 'top right' }}
+        >
+          {tiles.map((tile, pos) =>
+            tile.item ? (
+              <button
+                key={pos}
+                type="button"
+                onClick={() => {
+                  if (!tile.feat) setCur(tile.index);
+                }}
+                aria-label={tile.feat ? `Destacado: ${tile.item.title}` : `Ver ${tile.item.title}`}
+                aria-current={tile.feat ? 'true' : undefined}
+                className="absolute overflow-hidden rounded-md bg-gray-900 transition-[filter] duration-300 hover:brightness-110 focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:outline-offset-4"
+                style={{
+                  left: tile.x - tile.size / 2,
+                  top: tile.y - tile.size / 2,
+                  width: tile.size,
+                  height: tile.size,
+                  transform: 'rotate(45deg)',
+                  border: '3px solid rgb(var(--surface))',
+                  zIndex: tile.size === BIG ? 2 : 1,
+                }}
+              >
+                <span
+                  className="absolute left-1/2 top-1/2 block"
+                  style={{ width: '142%', height: '142%', transform: 'translate(-50%, -50%) rotate(-45deg)' }}
                 >
-                  <source src={backgroundVideo.url} type="video/mp4" />
-                </video>
-              ) : (
-                <div
-                  className="h-full w-full bg-cover bg-center"
-                  style={{ backgroundImage: `url(${activeFile.url})` }}
-                />
-              )}
+                  <AnimatePresence mode="sync">
+                    <motion.span
+                      key={coverOf(tile.item)}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : pos * 0.04 }}
+                      className="absolute inset-0 block"
+                    >
+                      <Media src={coverOf(tile.item)} alt="" />
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+                {tile.feat ? (
+                  <>
+                    <span className="absolute inset-0 rounded-[4px] border-4 border-[var(--brand-accent)]" />
+                    <span
+                      className="absolute left-1/2 top-1/2 w-3/5 text-center font-serif text-subtitle leading-tight text-white"
+                      style={{ transform: 'translate(-50%, -50%) rotate(-45deg)', textShadow: '0 2px 12px rgba(0,0,0,.75)' }}
+                    >
+                      {tile.item.title}
+                    </span>
+                  </>
+                ) : null}
+              </button>
+            ) : null
+          )}
+        </div>
+      </div>
+
+      {/* Texto del atractivo destacado */}
+      <div
+        className={wide ? 'pointer-events-none relative container-wide flex items-center' : 'relative container-wide py-10'}
+        style={wide ? { height: mosaicH } : undefined}
+      >
+        <AnimatePresence mode="wait">
+          {current ? (
+            <motion.div
+              key={current.id}
+              initial={{ opacity: 0, y: reduce ? 0 : 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.35 }}
+              className="pointer-events-auto flex max-w-[460px] flex-col gap-3.5"
+              aria-live="polite"
+            >
+              {current.location || distance !== null ? (
+                <span className="text-label text-gray-600">
+                  {[current.location, distance !== null ? `${formatDistance(distance)} del hostal` : '']
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              ) : null}
+              <h3 className="font-serif text-title leading-tight text-gray-900">{current.title}</h3>
+              {current.description ? (
+                <p className="text-body leading-relaxed text-gray-600">{current.description}</p>
+              ) : null}
+              <a
+                href={directionsUrl(origin, current)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center self-start rounded-full px-6 text-label text-white transition-transform hover:-translate-y-px"
+                style={{ backgroundColor: 'var(--brand-secondary)' }}
+              >
+                Cómo llegar ↗
+              </a>
             </motion.div>
           ) : null}
         </AnimatePresence>
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/20" />
-      </div>
-
-      <div className="container-wide relative" ref={ref}>
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-stretch lg:gap-6">
-          {/* Columna izquierda: encabezado arriba y la imagen libre debajo */}
-          <div className="flex flex-col gap-6 lg:min-h-[620px]">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8 }}
-              className="rounded-3xl border border-white/40 p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.65)] sm:p-8 lg:p-10"
-              style={cardStyle}
-            >
-              <h2 className="mb-4 font-serif text-title text-gray-900">
-                {getConfigValue(configs, 'attractions_title', 'Atractivos Turísticos')}
-              </h2>
-              <p className="text-body leading-relaxed text-gray-700">
-                {getConfigValue(
-                  configs,
-                  'attractions_description',
-                  'Pasa tus mejores momentos visitando los hermosos atractivos turísticos que Cochabamba tiene para ti y recupera energías hospedándote en nuestros hoteles. Será un placer recibirte.'
-                )}
-              </p>
-            </motion.div>
-
-            {/* Mapa del atractivo activo: reutiliza la ubicación y el pin */}
-            <AttractionMap
-              title={attraction?.title || ''}
-              location={attraction?.location}
-              latitude={attraction?.latitude}
-              longitude={attraction?.longitude}
-              className="min-h-[200px] flex-1 sm:min-h-[230px]"
-            />
-
-          </div>
-
-          {/* Panel derecho: nombre y descripción de cada atractivo, con scroll propio */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={isVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="flex max-h-[560px] flex-col overflow-hidden rounded-3xl border border-white/40 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.65)] lg:max-h-[620px]"
-            style={cardStyle}
-          >
-            <div className="flex items-center justify-between gap-3 border-b border-gray-900/10 px-5 py-4">
-              <p className="text-label font-medium uppercase tracking-[0.25em] text-gray-600">
-                Atractivos
-              </p>
-              {attractions.length > 1 ? (
-                <span className="text-label text-gray-500">
-                  {activeAttraction + 1} / {attractions.length}
-                </span>
-              ) : null}
-            </div>
-
-            {isLoading ? (
-              <div className="flex items-center justify-center py-16 text-gray-700">
-                <Loader2 className="h-6 w-6 animate-spin" />
-                <span className="ml-3 text-label">Cargando atractivos...</span>
-              </div>
-            ) : (
-              <div
-                ref={listRef}
-                className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 [scrollbar-color:rgba(17,24,39,0.35)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-900/35 [&::-webkit-scrollbar-track]:bg-transparent"
-              >
-                {attractions.map((item, index) => {
-                  const isActive = index === activeAttraction;
-                  return (
-                    <button
-                      key={item.id}
-                      ref={(node) => {
-                        itemRefs.current[item.id] = node;
-                      }}
-                      type="button"
-                      onClick={() => setActiveAttraction(index)}
-                      aria-current={isActive ? 'true' : undefined}
-                      className={`block w-full rounded-2xl px-4 py-3 text-left transition-all duration-300 ${
-                        isActive
-                          ? 'bg-gray-900 text-white shadow-lg'
-                          : 'bg-white/55 text-gray-800 hover:bg-white hover:shadow-sm'
-                      }`}
-                    >
-                      <span className="flex items-start justify-between gap-3">
-                        <span className="font-serif text-body leading-snug">{item.title}</span>
-                        <ChevronRight
-                          className={`mt-1 h-4 w-4 shrink-0 transition-transform ${
-                            isActive ? 'translate-x-0.5 text-white/70' : 'text-gray-400'
-                          }`}
-                        />
-                      </span>
-                      {item.description ? (
-                        <span
-                          className={`mt-1 line-clamp-3 block text-label leading-relaxed ${
-                            isActive ? 'text-white/75' : 'text-gray-600'
-                          }`}
-                        >
-                          {item.description}
-                        </span>
-                      ) : null}
-                      {item.location ? (
-                        <span
-                          className={`mt-2 flex items-center gap-1.5 text-label ${
-                            isActive ? 'text-white/60' : 'text-gray-500'
-                          }`}
-                        >
-                          <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.6} />
-                          <span className="truncate">{item.location}</span>
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </motion.div>
-        </div>
       </div>
     </section>
   );
