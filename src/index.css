@@ -140,13 +140,21 @@
     @apply py-24 lg:py-32;
   }
 
+  /* Móvil primero: en teléfonos se resta menos margen para no estrechar el
+     contenido; desde tablet (768 px) vuelve el margen amplio. */
   .container-wide {
-    width: calc(100% - 160px);
+    width: calc(100% - 60px);
     max-width: none;
     margin-left: auto;
     margin-right: auto;
     padding-left: 10px;
     padding-right: 10px;
+  }
+
+  @media (min-width: 768px) {
+    .container-wide {
+      width: calc(100% - 160px);
+    }
   }
 
   .card-elegant {
