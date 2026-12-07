@@ -3,6 +3,8 @@ export interface MenuItem {
   label: string;
   /** Trazo SVG (24×24) del ícono. */
   icon: string;
+  /** Si tiene hijos, el ítem es un desplegable y las páginas son los hijos. */
+  children?: MenuItem[];
 }
 
 export interface MenuGroup {
@@ -49,7 +51,32 @@ export const menuGroups: MenuGroup[] = [
       { id: 'country-codes', label: 'Códigos de país', icon: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
     ],
   },
+  {
+    label: 'Guía del usuario',
+    items: [
+      {
+        id: 'manual',
+        label: 'Manual',
+        icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+        children: [
+          {
+            id: 'guide-gallery',
+            label: 'Galería',
+            icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
-/** Lista plana, para buscar el título de la sección activa. */
-export const menuItems: MenuItem[] = menuGroups.flatMap((group) => group.items);
+/**
+ * Lista plana de páginas, para buscar el título de la sección activa. Los
+ * desplegables no son páginas: entran sus hijos. El título de una página de la
+ * guía lleva delante el del desplegable («Manual · Galería»).
+ */
+export const menuItems: MenuItem[] = menuGroups.flatMap((group) =>
+  group.items.flatMap((item) =>
+    item.children ? item.children.map((child) => ({ ...child, label: `${item.label} · ${child.label}` })) : [item]
+  )
+);

@@ -12,7 +12,8 @@ import PageHeaderSettings from '../../components/admin/PageHeaderSettings';
 import HotelSettingsForm from '../../components/admin/HotelSettingsForm';
 import { useHotels, adminPromotionsQueryOptions } from '../../hooks/useQueries';
 import { Loader2 } from 'lucide-react';
-import { menuGroups, menuItems } from './shared/menuItems';
+import { menuGroups, menuItems, type MenuItem } from './shared/menuItems';
+import GalleryGuide from './guide/GalleryGuide';
 
 const sectionLoaders = {
   dashboard: () => import('./sections/DashboardOverview'),
@@ -49,6 +50,14 @@ function SectionFallback() {
 export default function AdminDashboard() {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [openMenus, setOpenMenus] = useState<Set<string>>(() => new Set());
+  const toggleMenu = (id: string) =>
+    setOpenMenus((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const { user, logout } = useAuthStore();
   // El título del menú es el nombre del hotel que se edita en Administración › Sistema.
   const { hotelName, logoUrl } = useHotelDataStore();
@@ -96,29 +105,65 @@ export default function AdminDashboard() {
                 ) : (
                   <div className={`mx-auto w-8 border-t border-white/10 ${index === 0 ? '' : 'my-3'}`} aria-hidden="true" />
                 ))}
-              {group.items.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveSection(item.id)}
-                  onMouseEnter={() => prefetchSection(item.id)}
-                  onFocus={() => prefetchSection(item.id)}
-                  title={sidebarOpen ? undefined : item.label}
-                  aria-current={activeSection === item.id ? 'page' : undefined}
-                  className={`flex items-center text-label transition-all ${
-                    sidebarOpen ? 'w-full gap-3 px-6 py-2.5' : 'mx-auto my-0.5 h-11 w-11 justify-center rounded-lg'
-                  } ${
-                    activeSection === item.id
-                      ? `bg-white/10 text-white ${sidebarOpen ? 'border-r-2 border-white' : ''}`
-                      : 'text-white/60 hover:text-white hover:bg-white/5'
-                  }`}
-                >
-                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
-                  </svg>
-                  {sidebarOpen ? <span>{item.label}</span> : <span className="sr-only">{item.label}</span>}
-                </button>
-              ))}
+              {group.items.map((item) => {
+                const renderItem = (entry: MenuItem, nested = false) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() => setActiveSection(entry.id)}
+                    onMouseEnter={() => prefetchSection(entry.id)}
+                    onFocus={() => prefetchSection(entry.id)}
+                    title={sidebarOpen ? undefined : entry.label}
+                    aria-current={activeSection === entry.id ? 'page' : undefined}
+                    className={`flex items-center text-label transition-all ${
+                      sidebarOpen ? `w-full gap-3 py-2.5 ${nested ? 'pl-12 pr-6' : 'px-6'}` : 'mx-auto my-0.5 h-11 w-11 justify-center rounded-lg'
+                    } ${
+                      activeSection === entry.id
+                        ? `bg-white/10 text-white ${sidebarOpen ? 'border-r-2 border-white' : ''}`
+                        : 'text-white/60 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={entry.icon} />
+                    </svg>
+                    {sidebarOpen ? <span>{entry.label}</span> : <span className="sr-only">{entry.label}</span>}
+                  </button>
+                );
+
+                if (!item.children) return renderItem(item);
+
+                // Desplegable (Manual): contraído el menú, se ven directo sus páginas.
+                if (!sidebarOpen) return item.children.map((child) => renderItem(child));
+                const childActive = item.children.some((child) => child.id === activeSection);
+                const expanded = openMenus.has(item.id) || childActive;
+                return (
+                  <div key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => toggleMenu(item.id)}
+                      aria-expanded={expanded}
+                      className={`flex w-full items-center gap-3 px-6 py-2.5 text-label transition-all ${
+                        childActive ? 'text-white' : 'text-white/60 hover:text-white hover:bg-white/5'
+                      }`}
+                    >
+                      <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
+                      </svg>
+                      <span className="flex-1 text-left">{item.label}</span>
+                      <svg
+                        className={`w-4 h-4 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    {expanded ? item.children.map((child) => renderItem(child, true)) : null}
+                  </div>
+                );
+              })}
             </div>
           ))}
         </nav>
@@ -215,6 +260,7 @@ export default function AdminDashboard() {
             {activeSection === 'promotions' && <PromotionsSection />}
             {activeSection === 'users' && <UsersSection />}
             {activeSection === 'clients' && <ClientsSection />}
+            {activeSection === 'guide-gallery' && <GalleryGuide />}
           </Suspense>
         </main>
       </div>

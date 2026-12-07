@@ -11,6 +11,17 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PageHeader from '../../components/layout/PageHeader';
+import {
+  canReserve,
+  detailStatus,
+  INFO_CARD_CLASS,
+  RESERVE_ACTIVE_STYLE,
+  RESERVE_BUTTON_CLASS,
+  StatusLegend,
+  tone,
+  UNITS_PANEL_CLASS,
+  UnitTile,
+} from '../../components/gallery/UnitTile';
 import { bookingApi, clientApi } from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
 import CountryPhoneInput from '../../components/common/CountryPhoneInput';
@@ -86,12 +97,6 @@ function hotelToday(): string {
   }).format(new Date());
 }
 
-/** «07/12»: día y mes, para el mosaico de una unidad. */
-function shortDate(value: string): string {
-  const [, month, day] = value.split('-');
-  return month && day ? `${day}/${month}` : value;
-}
-
 function isoDaysFromNow(days: number): string {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -117,8 +122,6 @@ function unitCountLabel(type: RoomTypeInventory, count: number, singular: string
   return `${count} ${count === 1 ? singular.toLowerCase() : plural}`;
 }
 
-/** El color del tema con transparencia (Azul noche o Grafito cálido). */
-const tone = (percent: number) => `color-mix(in srgb, var(--brand-secondary) ${percent}%, transparent)`;
 
 interface TypeViewerProps {
   type: RoomTypeInventory;
@@ -234,10 +237,7 @@ function TypeViewer({
 
       <div className="grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(320px,440px)]">
         {/* Información del tipo y de la unidad elegida */}
-        <div
-          className="grid max-w-[460px] gap-3 rounded-3xl border border-white/10 p-4 backdrop-blur-md sm:p-5"
-          style={{ backgroundColor: tone(82) }}
-        >
+        <div className={INFO_CARD_CLASS} style={{ backgroundColor: tone(82) }}>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-label text-white/80">
             {capacity ? (
               <span className="inline-flex items-center gap-1.5">
@@ -269,11 +269,7 @@ function TypeViewer({
                   {singular} {label(selected)}
                 </span>
                 <span title={selectedRange ? `Ocupada hasta el ${formatDay(selectedRange.check_out)}` : undefined}>
-                  {selectedBusy
-                    ? selectedFree
-                      ? `Ocupada · reservable desde el ${formatDay(selectedFree)}`
-                      : 'Ocupada · por ahora no se puede reservar'
-                    : 'Disponible'}
+                  {detailStatus(selectedBusy, selectedFree)}
                   {selected.floor ? ` · ${selected.floor}` : ''}
                 </span>
               </p>
@@ -283,17 +279,13 @@ function TypeViewer({
             <button
               type="button"
               onClick={() => selected && onReserve(selected)}
-              disabled={!selected || (selectedBusy && !selectedFree)}
-              className="min-h-[44px] rounded-full px-5 text-label font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/60"
-              style={
-                !selected || (selectedBusy && !selectedFree)
-                  ? undefined
-                  : { backgroundColor: 'var(--brand-accent)', color: 'var(--brand-secondary)' }
-              }
+              disabled={!selected || !canReserve(selectedBusy, selectedFree)}
+              className={RESERVE_BUTTON_CLASS}
+              style={!selected || !canReserve(selectedBusy, selectedFree) ? undefined : RESERVE_ACTIVE_STYLE}
             >
               {!selected
                 ? 'Reservar'
-                : selectedBusy && !selectedFree
+                : !canReserve(selectedBusy, selectedFree)
                   ? 'No disponible'
                   : `Reservar${price ? ` · ${price}` : ''}`}
             </button>
@@ -301,19 +293,10 @@ function TypeViewer({
         </div>
 
         {/* Unidades */}
-        <div className="grid gap-3 rounded-3xl border border-white/30 bg-white/15 p-3 backdrop-blur-lg sm:p-4">
+        <div className={UNITS_PANEL_CLASS}>
           <div className="flex items-center justify-between gap-2 text-label">
             <span className="text-body font-medium">Unidades</span>
-            <span className="flex gap-3 text-white/80">
-              <span className="inline-flex items-center gap-1.5">
-                <i className="inline-block h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
-                libre
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i className="inline-block h-2 w-2 rounded-full bg-orange-300" aria-hidden="true" />
-                ocupada
-              </span>
-            </span>
+            <StatusLegend />
           </div>
           <ul className="grid max-h-[150px] grid-cols-3 gap-1.5 overflow-y-auto sm:grid-cols-4 md:max-h-[208px]">
             {units.map((unit) => {
@@ -322,27 +305,14 @@ function TypeViewer({
               const active = unit.id === selectedId;
               return (
                 <li key={unit.id}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
+                  <UnitTile
+                    label={label(unit)}
+                    busy={busy}
+                    freeFrom={unitFree}
+                    hasPhoto={Boolean(unit.image_url)}
+                    active={active}
                     onClick={() => setSelectedId(active ? null : unit.id)}
-                    className={`grid h-full min-h-[64px] w-full content-start justify-items-center gap-1 rounded-2xl border px-1.5 py-2 transition-colors ${
-                      active
-                        ? 'border-white bg-white'
-                        : 'border-white/30 bg-white/10 hover:bg-white/20'
-                    }`}
-                    style={active ? { color: 'var(--brand-secondary)' } : undefined}
-                  >
-                    <span className="text-body font-semibold leading-none">{label(unit)}</span>
-                    <span className="inline-flex items-center gap-1 text-label opacity-85">
-                      <i
-                        className={`inline-block h-2 w-2 rounded-full ${busy ? 'bg-orange-300' : 'bg-emerald-300'}`}
-                        aria-hidden="true"
-                      />
-                      {busy ? (unitFree ? `Desde ${shortDate(unitFree)}` : 'Ocupada') : 'Libre'}
-                    </span>
-                    {unit.image_url ? <Camera className="h-3 w-3 opacity-70" aria-label="con foto" /> : null}
-                  </button>
+                  />
                 </li>
               );
             })}
