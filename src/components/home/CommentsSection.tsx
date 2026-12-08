@@ -3,6 +3,7 @@ import { useReducedMotion } from 'framer-motion';
 import { useIntersectionObserver } from '../../hooks/useUtils';
 import { useHotels, useComments, useHotelConfig, useSubmitComment } from '../../hooks/useQueries';
 import type { Comment } from '../../types';
+import { useClientProfile } from '../../hooks/useClientProfile';
 import toast from 'react-hot-toast';
 
 /**
@@ -57,6 +58,15 @@ export default function CommentsSection() {
   const submitComment = useSubmitComment();
   const [form, setForm] = useState({ name: '', email: '', content: '' });
   const [submitted, setSubmitted] = useState(false);
+
+  // Cliente con sesión: nombre y correo de su cuenta, solo en campos vacíos.
+  const profile = useClientProfile();
+  const withProfile = (base: { name: string; email: string; content: string }) =>
+    profile ? { ...base, name: base.name || profile.name, email: base.email || profile.email } : base;
+  useEffect(() => {
+    if (profile) setForm((current) => withProfile(current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
 
   // Qué reseña va en cada tarjeta y cuántas letras lleva escritas.
   const [shown, setShown] = useState<number[]>([]);
@@ -113,7 +123,7 @@ export default function CommentsSection() {
     try {
       await submitComment.mutateAsync({ hotel_id: hotelId, ...form });
       toast.success('Comentario enviado. Será revisado antes de publicarse.');
-      setForm({ name: '', email: '', content: '' });
+      setForm(withProfile({ name: '', email: '', content: '' }));
       setSubmitted(true);
     } catch {
       toast.error('Error al enviar el comentario');

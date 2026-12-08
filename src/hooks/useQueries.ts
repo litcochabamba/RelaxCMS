@@ -481,6 +481,7 @@ export function useSubmitComment() {
       // backend valida y fuerza el estado `pending`.
       const response = await fetch(`${import.meta.env.BASE_URL}api/public/comment`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(comment),
       });

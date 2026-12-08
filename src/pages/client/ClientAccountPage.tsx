@@ -246,6 +246,7 @@ interface ProfileFormProps {
  * El alias no se edita: es su forma de ingresar.
  */
 function ProfileForm({ client, onSaved }: ProfileFormProps) {
+  const queryClient = useQueryClient();
   const { data: countries = [], isLoading: loadingCountries } = useCountryCodes();
 
   const [name, setName] = useState(client.name);
@@ -300,6 +301,8 @@ function ProfileForm({ client, onSaved }: ProfileFormProps) {
       return;
     }
     toast.success('Datos actualizados');
+    // Los formularios del sitio (Contacto, Comentarios) se autocompletan con estos datos.
+    void queryClient.invalidateQueries({ queryKey: ['clientProfile'] });
     onSaved(result.data as ClientAccount);
   };
 

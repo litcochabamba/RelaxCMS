@@ -8,6 +8,7 @@ import { cn, formatWhatsApp, whatsAppNumbers } from '../../utils/helpers';
 import CountryPhoneInput from '../common/CountryPhoneInput';
 import { useCountryCodes } from '../../hooks/useCountryCodes';
 import { detectCountryIso } from '../../utils/detectCountry';
+import { splitClientPhone, useClientProfile } from '../../hooks/useClientProfile';
 import Bellhop, { type BellhopPose } from '../contact/Bellhop';
 
 function getConfigValue(configs: any[], key: string, fallback: string): string {
@@ -117,10 +118,55 @@ export default function ContactSection({ hideIntro = false }: { hideIntro?: bool
     }
   };
 
+  // ---------- Cliente con sesión: nombre, correo y WhatsApp de su cuenta ----------
+  // Solo se completan los campos vacíos; lo que falte en la cuenta se ignora y
+  // el botones salta directo al primer paso pendiente.
+  const profile = useClientProfile();
+  const prefilledFor = useRef('');
+  const fromProfile = () => {
+    if (!profile) return null;
+    const phone = splitClientPhone(profile, countries);
+    const loose = profile.phone.replace(/\D/g, '');
+    return {
+      name: profile.name,
+      email: profile.email,
+      phone: phone?.local ?? loose,
+      country: phone ? { iso: phone.iso, dial: phone.dial } : null,
+    };
+  };
+  const applyProfile = (base: typeof EMPTY) => {
+    const data = fromProfile();
+    if (!data) return false;
+    const next = {
+      ...base,
+      name: base.name || data.name,
+      email: base.email || data.email,
+      phone: base.phone || data.phone,
+    };
+    setForm(next);
+    if (!base.phone && data.phone && data.country) setCountry(data.country);
+    setDone((current) => ({
+      name: current.name || isValid('name', next.name),
+      email: current.email || isValid('email', next.email),
+      phone: current.phone || isValid('phone', next.phone),
+      message: current.message,
+    }));
+    return true;
+  };
+  useEffect(() => {
+    // Una vez por cuenta, cuando ya cargaron perfil y códigos de país.
+    if (!profile || countries.length === 0 || !country) return;
+    const key = `${profile.email}|${profile.phone}|${profile.name}`;
+    if (prefilledFor.current === key) return;
+    prefilledFor.current = key;
+    applyProfile(form);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, countries, country]);
+
   const resetForm = () => {
-    setForm(EMPTY);
     setDone(NOT_DONE);
     setGrumble(false);
+    if (!applyProfile(EMPTY)) setForm(EMPTY);
   };
 
   // Rectángulo de un elemento relativo al contenedor donde viaja el botones.
@@ -240,7 +286,8 @@ export default function ContactSection({ hideIntro = false }: { hideIntro?: bool
     name: '¿Quieres comunicarte con nosotros? Primero escribe tu nombre.',
     email: `¡Un gusto, ${first}! Ahora tu correo, para poder responderte.`,
     phone: '¿Nos dejas tu WhatsApp? Es opcional, pero así te respondemos más rápido.',
-    message: 'Perfecto. Cuéntanos en qué podemos ayudarte.',
+    // Con los datos de la cuenta ya puestos, el saludo va con el nombre.
+    message: profile && first ? `¡Hola, ${first}! Ya completé tus datos. Cuéntanos en qué podemos ayudarte.` : 'Perfecto. Cuéntanos en qué podemos ayudarte.',
     ready: '¿Quieres que envíe el mensaje por ti?',
   };
   const said = phase === 'sent' ? (grumble ? '¡Eh, ese era mi trabajo! Bueno… ¡enviado!' : '¡Listo, enviado!') : lines[step];

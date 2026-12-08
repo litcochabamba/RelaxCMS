@@ -1,4 +1,4 @@
-import { json, type Env } from '../../_lib/env';
+import { json, readSession, type Env } from '../../_lib/env';
 import { serviceRequest } from '../../_lib/supabase';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -39,9 +39,29 @@ export async function handlePublicComment(request: Request, env: Env): Promise<R
   if (hotel.status === 503) return json({ error: 'Servicio no disponible. Probá más tarde.' }, 503);
   if (hotel.error || !hotel.data?.length) return json({ error: 'Hotel no encontrado' }, 404);
 
+  // Con la sesión de un cliente activo, el comentario queda en su cuenta y lo
+  // ve en Mi cuenta. Sin sesión, es de un visitante.
+  let clienteId: string | null = null;
+  const session = await readSession(env, request);
+  if (session?.role === 'client') {
+    const client = await serviceRequest<Array<{ id: string; active: boolean | null }>>(
+      env,
+      `clientes?id=eq.${encodeURIComponent(session.sub)}&select=id,active&limit=1`
+    );
+    const row = client.data?.[0];
+    if (row && row.active !== false) clienteId = row.id;
+  }
+
   const inserted = await serviceRequest<Record<string, unknown>>(env, 'comentarios', {
     method: 'POST',
-    body: JSON.stringify({ hotel_id: hotelId, name, email, content, status: 'pending' }),
+    body: JSON.stringify({
+      hotel_id: hotelId,
+      ...(clienteId ? { cliente_id: clienteId } : {}),
+      name,
+      email,
+      content,
+      status: 'pending',
+    }),
     prefer: 'return=minimal',
   });
 
