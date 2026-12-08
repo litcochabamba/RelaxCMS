@@ -387,7 +387,7 @@ export default function ContactSection({ hideIntro = false }: { hideIntro?: bool
               onSubmit={handleSubmit}
               className="bg-gray-50 rounded-2xl p-8 lg:p-10 shadow-sm border border-gray-100"
             >
-              <h3 className="text-subtitle font-serif text-gray-900 mb-8">Envíanos un mensaje</h3>
+              <h3 className="hidden text-subtitle font-serif text-gray-900 mb-8 lg:block">Envíanos un mensaje</h3>
               <div className="space-y-5">
                 <div>
                   <label htmlFor="contact-name" className="block text-label font-medium text-gray-700 mb-2">Nombre *</label>
