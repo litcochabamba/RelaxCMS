@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './queryClient';
 import { Toaster } from 'react-hot-toast';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -18,17 +19,6 @@ const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const ClientAccountPage = lazy(() => import('./pages/client/ClientAccountPage'));
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,
-      gcTime: 10 * 60 * 1000,
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
-
 function LoadingSpinner() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-white">
@@ -44,8 +34,13 @@ function LoadingSpinner() {
 // mientras baja el chunk de la ruta, en lugar de tapar todo el sitio.
 function PageLoading() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center bg-white pt-24">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-gray-900" />
+    <div className="flex min-h-screen items-center justify-center bg-white">
+      <div
+        className="h-9 w-9 animate-spin rounded-full border-2 border-t-transparent"
+        style={{ borderColor: 'var(--brand-accent)', borderTopColor: 'transparent' }}
+        role="status"
+        aria-label="Cargando"
+      />
     </div>
   );
 }
@@ -75,8 +70,12 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Navbar />
-      <Suspense fallback={<PageLoading />}>{children}</Suspense>
-      <Footer />
+      <Suspense fallback={<PageLoading />}>
+        {/* La altura mínima mantiene el footer fuera de la primera pantalla mientras
+            llegan los datos, y el footer espera a la página: aparecen juntos. */}
+        <div className="min-h-screen">{children}</div>
+        <Footer />
+      </Suspense>
       {showCms && <CmsPanel />}
     </>
   );

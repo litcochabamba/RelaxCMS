@@ -140,6 +140,8 @@ export default function HeroSection({ slides: propSlides }: HeroSectionProps) {
                   key={desktopImageUrl}
                   src={desktopImageUrl}
                   alt=""
+                  decoding="async"
+                  {...({ fetchpriority: 'high' } as Record<string, string>)}
                   className="h-full w-full object-cover"
                   initial={{ scale: 1 }}
                   animate={{ scale: 1.08 }}

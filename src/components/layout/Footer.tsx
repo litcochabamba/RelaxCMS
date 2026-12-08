@@ -164,7 +164,7 @@ export default function Footer() {
     ) : null;
 
   return (
-    <footer className="text-white" style={{ backgroundColor: 'var(--brand-secondary)' }}>
+    <footer className="footer-fade text-white" style={{ backgroundColor: 'var(--brand-secondary)' }}>
       {/* Doble filete dorado */}
       <div aria-hidden="true" className="flex flex-col gap-[3px]">
         <div className="h-[3px] w-full" style={{ backgroundColor: GOLD }} />

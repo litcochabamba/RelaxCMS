@@ -45,9 +45,10 @@ export function useHotel(slug: string) {
 }
 
 // Hero Slides
-export function useHeroSlides(hotelId: string, includeInactive = false) {
-  return useQuery({
-    queryKey: ['heroSlides', hotelId, includeInactive],
+// Las opciones se exportan para precargar el hero antes de que se monte la página.
+export function heroSlidesQueryOptions(hotelId: string, includeInactive = false) {
+  return {
+    queryKey: ['heroSlides', hotelId, includeInactive] as const,
     queryFn: async () => {
       const params = {
         filters: includeInactive ? { hotel_id: hotelId } : { hotel_id: hotelId, active: true },
@@ -61,7 +62,11 @@ export function useHeroSlides(hotelId: string, includeInactive = false) {
       return data || [];
     },
     enabled: !!hotelId,
-  });
+  };
+}
+
+export function useHeroSlides(hotelId: string, includeInactive = false) {
+  return useQuery(heroSlidesQueryOptions(hotelId, includeInactive));
 }
 
 export function useCreateHeroSlide() {
@@ -736,6 +741,21 @@ export function useSetCommentStatus() {
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: 'pending' | 'approved' | 'rejected' }) => {
       const { error } = await db.update('comentarios', { status }, { id });
+      if (error) throw new Error(error);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['allComments'] });
+      queryClient.invalidateQueries({ queryKey: ['comments'] });
+    },
+  });
+}
+
+/** Corrige el texto de un comentario existente (misma fila, por id). */
+export function useUpdateCommentContent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, content }: { id: string; content: string }) => {
+      const { error } = await db.update('comentarios', { content }, { id });
       if (error) throw new Error(error);
     },
     onSuccess: () => {

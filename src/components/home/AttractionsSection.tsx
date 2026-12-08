@@ -223,6 +223,8 @@ function MobileAttractions({ title, attractions, current, cur, background, meta,
                       key={cover}
                       src={cover}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       {...fade}
                       className="absolute max-w-none object-cover"
                       style={{

@@ -1,0 +1,4 @@
+# Los archivos de /assets llevan un hash en el nombre: si cambian, cambia la URL.
+# Se guardan un año y el navegador no vuelve a consultarlos en cada visita.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

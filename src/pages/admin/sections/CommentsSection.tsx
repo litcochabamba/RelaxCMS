@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { useSectionPermissions } from '../../../hooks/usePermissions';
 import toast from 'react-hot-toast';
 import ConfirmDialog from '../../../components/common/ConfirmDialog';
-import { useHotels, useAllComments, useSetCommentStatus, useDeleteComment } from '../../../hooks/useQueries';
-import { Star, Trash2, Check, Mail } from 'lucide-react';
+import { useHotels, useAllComments, useSetCommentStatus, useDeleteComment, useUpdateCommentContent } from '../../../hooks/useQueries';
+import { Star, Trash2, Check, Mail, Pencil, Save } from 'lucide-react';
 import { DataSection } from '../shared/DataSection';
 import DetailModal, { Field, Panel, modalButton } from '../shared/DetailModal';
 import { formatDateTime } from '../shared/format';
+
+const MIN_CONTENT = 5;
+const MAX_CONTENT = 2000;
 
 const STATUS_STYLES: Record<string, string> = {
   approved: 'bg-green-100 text-green-800',
@@ -46,16 +49,54 @@ export default function CommentsSection() {
   const { data: comments, isLoading, error } = useAllComments(selectedHotelId || '');
   const setStatus = useSetCommentStatus();
   const deleteComment = useDeleteComment();
+  const updateContent = useUpdateCommentContent();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Se busca en la lista viva: si el estado cambia, el detalle lo refleja.
   const selected = ((comments || []) as any[]).find((item) => item.id === selectedId) || null;
 
+  const trimmed = draft.trim();
+  const dirty = editing && selected ? draft !== selected.content : false;
+  const validDraft = trimmed.length >= MIN_CONTENT && trimmed.length <= MAX_CONTENT;
+
+  const startEdit = () => {
+    if (!selected) return;
+    setDraft(selected.content || '');
+    setEditing(true);
+  };
+  const cancelEdit = () => {
+    setEditing(false);
+    setDraft('');
+  };
+
   const close = () => {
-    if (deleteComment.isPending) return;
+    if (deleteComment.isPending || updateContent.isPending) return;
+    // Sin esto, un clic fuera del modal perdería lo escrito.
+    if (dirty) {
+      toast('Guarda o cancela los cambios antes de cerrar');
+      return;
+    }
     setConfirmDelete(false);
+    cancelEdit();
     setSelectedId(null);
+  };
+
+  const saveEdit = async () => {
+    if (!selected || !validDraft) return;
+    if (trimmed === selected.content) {
+      cancelEdit();
+      return;
+    }
+    try {
+      await updateContent.mutateAsync({ id: selected.id, content: trimmed });
+      toast.success('Comentario actualizado');
+      cancelEdit();
+    } catch {
+      toast.error('No se pudo guardar el comentario');
+    }
   };
 
   const approve = async () => {
@@ -73,6 +114,7 @@ export default function CommentsSection() {
     try {
       await deleteComment.mutateAsync(selected.id);
       setConfirmDelete(false);
+      cancelEdit();
       setSelectedId(null);
       toast.success('Comentario eliminado');
     } catch {
@@ -88,7 +130,10 @@ export default function CommentsSection() {
         error={error}
         data={comments || []}
         hideActions
-        onRowClick={(item: any) => setSelectedId(item.id)}
+        onRowClick={(item: any) => {
+          cancelEdit();
+          setSelectedId(item.id);
+        }}
         columns={[
           { key: 'name', label: 'Autor' },
           { key: 'content', label: 'Comentario', render: (item: any) => (
@@ -107,24 +152,48 @@ export default function CommentsSection() {
         title={selected?.name || 'Comentario'}
         subtitle={selected ? `Enviado el ${formatDateTime(selected.created_at)}` : undefined}
         badge={selected ? <StatusBadge status={selected.status} /> : null}
-        suspendEscape={confirmDelete}
+        suspendEscape={confirmDelete || editing}
         onClose={close}
         footer={
-          <>
-            {perm.delete && (
-              <button type="button" className={modalButton.dangerSoft} onClick={() => setConfirmDelete(true)}>
-                <Trash2 className="h-4 w-4" /> Eliminar
+          editing ? (
+            <>
+              <span className={`mr-auto text-label ${trimmed.length > MAX_CONTENT ? 'text-red-500' : 'text-gray-500'}`}>
+                {trimmed.length}/{MAX_CONTENT}
+              </span>
+              <button type="button" className={modalButton.neutral} onClick={cancelEdit} disabled={updateContent.isPending}>
+                Cancelar
               </button>
-            )}
-            {perm.edit && selected && selected.status !== 'approved' && (
-              <button type="button" className={modalButton.primary} onClick={() => void approve()} disabled={setStatus.isPending}>
-                <Check className="h-4 w-4" /> Aprobar
+              <button
+                type="button"
+                className={modalButton.primary}
+                onClick={() => void saveEdit()}
+                disabled={!validDraft || !dirty || updateContent.isPending}
+              >
+                <Save className="h-4 w-4" /> Guardar cambios
               </button>
-            )}
-            <button type="button" className={modalButton.neutral} onClick={close}>
-              Cerrar
-            </button>
-          </>
+            </>
+          ) : (
+            <>
+              {perm.delete && (
+                <button type="button" className={modalButton.dangerSoft} onClick={() => setConfirmDelete(true)}>
+                  <Trash2 className="h-4 w-4" /> Eliminar
+                </button>
+              )}
+              {perm.edit && (
+                <button type="button" className={modalButton.neutral} onClick={startEdit}>
+                  <Pencil className="h-4 w-4" /> Editar
+                </button>
+              )}
+              {perm.edit && selected && selected.status !== 'approved' && (
+                <button type="button" className={modalButton.primary} onClick={() => void approve()} disabled={setStatus.isPending}>
+                  <Check className="h-4 w-4" /> Aprobar
+                </button>
+              )}
+              <button type="button" className={modalButton.neutral} onClick={close}>
+                Cerrar
+              </button>
+            </>
+          )
         }
       >
         {selected && (
@@ -155,8 +224,25 @@ export default function CommentsSection() {
                 </div>
               </Panel>
             </div>
-            <Panel title="Comentario">
-              <p className="whitespace-pre-wrap break-words text-body leading-relaxed text-gray-900">{selected.content}</p>
+            <Panel title={editing ? 'Comentario (editando)' : 'Comentario'}>
+              {editing ? (
+                <textarea
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') cancelEdit();
+                  }}
+                  spellCheck
+                  lang="es"
+                  autoFocus
+                  rows={8}
+                  maxLength={MAX_CONTENT + 200}
+                  aria-label="Texto del comentario"
+                  className="w-full resize-y rounded-lg border border-gray-200 bg-white p-3 text-body leading-relaxed text-gray-900 focus:border-gray-400 focus:outline-none"
+                />
+              ) : (
+                <p className="whitespace-pre-wrap break-words text-body leading-relaxed text-gray-900">{selected.content}</p>
+              )}
             </Panel>
           </>
         )}
