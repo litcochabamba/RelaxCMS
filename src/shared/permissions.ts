@@ -29,7 +29,7 @@ export interface PermissionModule {
 const ALL: PermissionAction[] = ['view', 'create', 'edit', 'delete'];
 
 export const PERMISSION_MODULES: PermissionModule[] = [
-  { id: 'reservations', label: 'Reservas', group: 'Operación', actions: ['view', 'edit'], hint: 'Editar = confirmar o cancelar' },
+  { id: 'reservations', label: 'Reservas', group: 'Operación', actions: ['view', 'edit', 'delete'], hint: 'Editar = confirmar, completar o cancelar · Eliminar = borrar canceladas o completadas' },
   { id: 'messages', label: 'Mensajes', group: 'Operación', actions: ALL, hint: 'Crear = responder · Editar = cerrar y marcar leído' },
   { id: 'promotions', label: 'Promociones', group: 'Operación', actions: ALL },
   { id: 'comments', label: 'Comentarios', group: 'Operación', actions: ALL },

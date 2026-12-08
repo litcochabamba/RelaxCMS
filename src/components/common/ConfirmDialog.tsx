@@ -9,6 +9,8 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   busy?: boolean;
+  /** Icono del botón de confirmar (por defecto, papelera). */
+  confirmIcon?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -24,6 +26,7 @@ export default function ConfirmDialog({
   confirmLabel = 'Eliminar',
   cancelLabel = 'Cancelar',
   busy = false,
+  confirmIcon,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -88,7 +91,7 @@ export default function ConfirmDialog({
             disabled={busy}
             className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-label font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : (confirmIcon ?? <Trash2 className="h-4 w-4" />)}
             {confirmLabel}
           </button>
         </div>

@@ -16,6 +16,8 @@ export function DataSection({
   rowActions,
   emptyHint,
   actionsAlign = 'right',
+  onRowClick,
+  hideActions = false,
 }: {
   title: string;
   isLoading: boolean;
@@ -29,6 +31,10 @@ export function DataSection({
   emptyHint?: string;
   /** La columna Acciones se puede centrar cuando hay más de un botón. */
   actionsAlign?: 'center' | 'right';
+  /** Hace clicable cada fila (por ejemplo, para abrir un detalle). */
+  onRowClick?: (item: any) => void;
+  /** Quita la columna Acciones: las acciones viven en el detalle. */
+  hideActions?: boolean;
 }) {
   // Sin «Crear» no hay botón de alta; sin «Editar» ni «Eliminar», no hay acciones por fila.
   const permissions = useSectionPermissions();
@@ -94,23 +100,41 @@ export function DataSection({
                       {col.label}
                     </th>
                   ))}
-                  <th
-                    className={`px-6 py-4 text-label font-medium text-gray-500 ${
-                      actionsAlign === 'center' ? 'text-center' : 'text-right'
-                    }`}
-                  >
-                    Acciones
-                  </th>
+                  {!hideActions && (
+                    <th
+                      className={`px-6 py-4 text-label font-medium text-gray-500 ${
+                        actionsAlign === 'center' ? 'text-center' : 'text-right'
+                      }`}
+                    >
+                      Acciones
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
                 {data.map((item: any, index: number) => (
-                  <tr key={item.id || index} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                  <tr
+                    key={item.id || index}
+                    className={`border-b border-gray-50 hover:bg-gray-50 transition-colors ${onRowClick ? 'cursor-pointer' : ''}`}
+                    {...(onRowClick
+                      ? {
+                          tabIndex: 0,
+                          onClick: () => onRowClick(item),
+                          onKeyDown: (event: React.KeyboardEvent) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              onRowClick(item);
+                            }
+                          },
+                        }
+                      : {})}
+                  >
                     {columns.map((col) => (
                       <td key={col.key} className="px-6 py-4 text-label text-gray-900">
                         {col.render ? col.render(item) : item[col.key]}
                       </td>
                     ))}
+                    {!hideActions && (
                     <td className={`px-6 py-4 ${actionsAlign === 'center' ? 'text-center' : 'text-right'}`}>
                       {rowActions ? (
                         <div
@@ -124,6 +148,7 @@ export function DataSection({
                         <span className="text-label text-gray-300">—</span>
                       )}
                     </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

@@ -648,6 +648,24 @@ export function useSetReservationStatus() {
   });
 }
 
+export function useDeleteReservation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const response = await sessionFetch(
+        `${import.meta.env.BASE_URL}api/admin/reservations?id=${encodeURIComponent(id)}`,
+        { method: 'DELETE' }
+      );
+      const body = (await response.json().catch(() => null)) as { error?: string | null } | null;
+      if (!response.ok) throw new Error(body?.error || 'No se pudo eliminar la reserva');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['reservations'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+    },
+  });
+}
+
 // Update hotel mutation
 export function useUpdateHotel() {
   const queryClient = useQueryClient();
