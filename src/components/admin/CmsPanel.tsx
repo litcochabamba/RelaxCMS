@@ -15,6 +15,9 @@ import HeroMediaPicker, { SlideMediaPreview, type HeroMediaField } from './HeroM
 import ImageFolderPicker from './ImageFolderPicker';
 import ImageUploadButton from './ImageUploadButton';
 import HotelSettingsForm from './HotelSettingsForm';
+import ThemeToneSettings from './ThemeToneSettings';
+import BrandColorsSettings from './BrandColorsSettings';
+import PageHeaderSettings from './PageHeaderSettings';
 import ServicesEditor, { type ServicesEditorHandle } from './ServicesEditor';
 import HomeBlocksEditor from './HomeBlocksEditor';
 import AttractionsEditor, { type AttractionsEditorHandle } from './AttractionsEditor';
@@ -83,7 +86,7 @@ const sections: SectionDefinition[] = [
   { id: 'inventory', label: 'Tipos y unidades', Icon: BedDouble, page: 'gallery' },
   { id: 'promotions_header', label: 'Encabezado', Icon: Megaphone, page: 'promotions' },
   { id: 'contact', label: 'Contacto', Icon: Phone, page: 'contact' },
-  { id: 'colors', label: 'Colores', Icon: Palette, page: 'global' },
+  { id: 'colors', label: 'Apariencia', Icon: Palette, page: 'global' },
   { id: 'settings', label: 'Configuración', Icon: Settings, page: 'global' },
 ];
 
@@ -211,8 +214,6 @@ export default function CmsPanel() {
   const seedHeroSlides = useSeedHeroSlides();
   const upsertConfig = useUpsertHotelConfig();
 
-  const [editingHotel, setEditingHotel] = useState<Record<string, string>>({});
-
   // Hero slides state
   const [editingSlideId, setEditingSlideId] = useState<string | null>(null);
   const [editingSlide, setEditingSlide] = useState<Record<string, string>>({});
@@ -285,42 +286,6 @@ export default function CmsPanel() {
     }
   }, [hotelConfigs]);
 
-  // Sync hotel data when loaded
-  useEffect(() => {
-    if (hotel) {
-      setEditingHotel({
-        primary_color: hotel.primary_color || '#8B0000',
-        secondary_color: hotel.secondary_color || '#1a1a2e',
-        accent_color: hotel.accent_color || '#D4AF37',
-        name: hotel.name || '',
-        whatsapp: hotel.whatsapp || '',
-        email: hotel.email || '',
-        address: hotel.address || '',
-        facebook: hotel.facebook || '',
-        instagram: hotel.instagram || '',
-        tiktok: hotel.tiktok || '',
-        logo_url: hotel.logo_url || '',
-      });
-    }
-  }, [hotel]);
-
-  const handleSaveColors = async () => {
-    if (!hotelId) return;
-    try {
-      await updateHotel.mutateAsync({
-        id: hotelId,
-        data: {
-          primary_color: editingHotel.primary_color,
-          secondary_color: editingHotel.secondary_color,
-          accent_color: editingHotel.accent_color,
-        },
-      });
-      toast.success('Colores actualizados');
-    } catch {
-      toast.error('Error al guardar colores');
-    }
-  };
-
   const handleSaveAttractionDurations = async (durations: Record<string, number>) => {
     if (!hotelId) throw new Error('Falta el hotel');
     await upsertConfig.mutateAsync({
@@ -332,7 +297,6 @@ export default function CmsPanel() {
   };
 
   const handleSave = async (section: string) => {
-    if (section === 'colors') return handleSaveColors();
     if (['info', 'booking', 'services', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(section)) {
       return handleSaveSection(section);
     }
@@ -623,57 +587,12 @@ export default function CmsPanel() {
                     </h3>
 
                     {/* Colors section */}
+                    {/* Apariencia: lo mismo que Panel de control › Apariencia */}
                     {activeSection === 'colors' && (
                       <div className="space-y-5">
-                        {[
-                          { key: 'primary_color', label: 'Color Primario', default: '#8B0000' },
-                          { key: 'secondary_color', label: 'Color Secundario', default: '#1a1a2e' },
-                          { key: 'accent_color', label: 'Color de Acento', default: '#D4AF37' },
-                        ].map(({ key, label, default: def }) => (
-                          <div key={key}>
-                            <label className="block text-label font-medium text-gray-700 mb-2">{label}</label>
-                            <div className="flex gap-3">
-                              <input
-                                type="color"
-                                value={editingHotel[key] || def}
-                                onChange={(e) => setEditingHotel({ ...editingHotel, [key]: e.target.value })}
-                                className="w-12 h-12 rounded-lg border border-gray-200 cursor-pointer"
-                              />
-                              <input
-                                type="text"
-                                value={editingHotel[key] || def}
-                                onChange={(e) => setEditingHotel({ ...editingHotel, [key]: e.target.value })}
-                                className="flex-1 px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 font-mono"
-                              />
-                            </div>
-                          </div>
-                        ))}
-
-                        {/* Muestra cómo quedan los colores en navbar y footer */}
-                        <div className="rounded-xl border border-gray-200 p-3">
-                          <p className="mb-2 text-label font-medium uppercase tracking-wider text-gray-500">
-                            Vista previa
-                          </p>
-                          <div
-                            className="flex items-center justify-between rounded-lg px-3 py-2"
-                            style={{ backgroundColor: editingHotel.secondary_color || '#1a1a2e' }}
-                          >
-                            <span
-                              className="flex h-6 items-center rounded px-2 text-label font-semibold uppercase tracking-wider text-white"
-                              style={{ backgroundColor: editingHotel.primary_color || '#8B0000' }}
-                            >
-                              CMS
-                            </span>
-                            <span
-                              className="h-2 w-10 rounded-full"
-                              style={{ backgroundColor: editingHotel.accent_color || '#D4AF37' }}
-                            />
-                          </div>
-                          <p className="mt-2 text-label text-gray-400">
-                            El secundario pinta el navbar y el footer, el primario la franja y los botones, y el
-                            acento los enlaces activos y los íconos sociales. Se aplica al guardar.
-                          </p>
-                        </div>
+                        <ThemeToneSettings />
+                        <BrandColorsSettings />
+                        <PageHeaderSettings />
                       </div>
                     )}
 
@@ -1369,7 +1288,7 @@ export default function CmsPanel() {
                       />
                     )}
 
-                    {['colors', 'info', 'booking', 'services', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(activeSection || '') && (
+                    {['info', 'booking', 'services', 'contact', 'attractions', 'comments', 'gallery_header', 'promotions_header'].includes(activeSection || '') && (
                       <button
                         onClick={() => handleSave(activeSection || '')}
                         disabled={updateHotel.isPending}

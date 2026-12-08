@@ -8,6 +8,7 @@ import ConnectionStatus from './shared/ConnectionStatus';
 import CountryCodesEditor from '../../components/admin/CountryCodesEditor';
 import StayScheduleSettings from '../../components/admin/StayScheduleSettings';
 import ThemeToneSettings from '../../components/admin/ThemeToneSettings';
+import BrandColorsSettings from '../../components/admin/BrandColorsSettings';
 import PageHeaderSettings from '../../components/admin/PageHeaderSettings';
 import HotelSettingsForm from '../../components/admin/HotelSettingsForm';
 import { useHotels, adminPromotionsQueryOptions } from '../../hooks/useQueries';
@@ -277,6 +278,7 @@ export default function AdminDashboard() {
             {section === 'appearance' && (
               <div className="space-y-6">
                 <ThemeToneSettings />
+                <BrandColorsSettings />
                 <PageHeaderSettings />
               </div>
             )}
