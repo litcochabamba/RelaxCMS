@@ -30,21 +30,6 @@ function LoadingSpinner() {
   );
 }
 
-// Fallback para las páginas públicas: conserva navbar y footer visibles
-// mientras baja el chunk de la ruta, en lugar de tapar todo el sitio.
-function PageLoading() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-white">
-      <div
-        className="h-9 w-9 animate-spin rounded-full border-2 border-t-transparent"
-        style={{ borderColor: 'var(--brand-accent)', borderTopColor: 'transparent' }}
-        role="status"
-        aria-label="Cargando"
-      />
-    </div>
-  );
-}
-
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user } = useAuthStore();
   if (!isAuthenticated) return <Navigate to="/auth/login" replace />;
@@ -70,8 +55,9 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Navbar />
-      <Suspense fallback={<PageLoading />}>
-        {/* La altura mínima mantiene el footer fuera de la primera pantalla mientras
+      <Suspense fallback={null}>
+        {/* Sin loader: mientras baja la página no se muestra nada (el fondo crema del sitio).
+            La altura mínima mantiene el footer fuera de la primera pantalla mientras
             llegan los datos, y el footer espera a la página: aparecen juntos. */}
         <div className="min-h-screen">{children}</div>
         <Footer />
