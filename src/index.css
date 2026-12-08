@@ -147,12 +147,12 @@
   /* Móvil primero: en teléfonos se resta menos margen para no estrechar el
      contenido; desde tablet (768 px) vuelve el margen amplio. */
   .container-wide {
-    width: calc(100% - 60px);
+    width: calc(100% - 12px);
     max-width: none;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: 6px;
+    padding-right: 6px;
   }
 
   @media (min-width: 768px) {
