@@ -96,10 +96,10 @@ function parseDurations(value?: string | null): Record<string, number> {
 const CANVAS_W = 1440;
 const CANVAS_H = 680;
 const SMALL = 185;
-const BIG = 406;
 const SLOTS: Array<[x: number, y: number, size: number]> = [
-  [972, 456, BIG],
-  [1284, 768, BIG],
+  [972, 300, SMALL],
+  [1128, 456, SMALL],
+  [1284, 612, SMALL],
   [1284, 300, SMALL],
   [1128, 144, SMALL],
   [1284, -12, SMALL],
@@ -108,8 +108,24 @@ const SLOTS: Array<[x: number, y: number, size: number]> = [
   [1440, 456, SMALL],
   [972, -12, SMALL],
 ];
-/** El destacado se turna entre los dos rombos grandes. */
-const SPOTS = [0, 1];
+/** Qué atractivo muestra cada rombo del mosaico y cuál de ellos es el destacado. */
+interface Layout {
+  assign: number[];
+  featPos: number;
+}
+/** Reparto inicial: atractivos consecutivos desde `start`, con el destacado en el primer rombo. */
+const layoutFor = (start: number, n: number): Layout => ({
+  assign: Array.from({ length: SLOTS.length }, (_, i) => (n ? (start + i) % n : 0)),
+  featPos: 0,
+});
+const shuffled = (values: number[]) => {
+  const out = [...values];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
 /** Desde este ancho el texto va a la izquierda del mosaico; antes, debajo. */
 const WIDE_FROM = 1280;
 
@@ -327,6 +343,10 @@ export default function AttractionsSection() {
   const [paused, setPaused] = useState(false);
   // En móvil, al elegir un atractivo a mano se detiene el cambio automático.
   const [picked, setPicked] = useState(false);
+  // Escritorio: cada rombo conserva su atractivo; solo cambia el destacado.
+  const [layout, setLayout] = useState<Layout>(() => layoutFor(0, 0));
+  // Cola mezclada: cada atractivo sale una vez antes de que se repita alguno.
+  const queue = useRef<number[]>([]);
 
   const { data: hotels } = useHotels();
   const hotelId = (hotels as Hotel[] | null)?.[0]?.id || '';
@@ -378,24 +398,61 @@ export default function AttractionsSection() {
     return () => observer.disconnect();
   }, []);
 
+  const wide = width >= WIDE_FROM;
+
+  // Al cambiar la cantidad de atractivos o pasar entre móvil y escritorio, el
+  // mosaico se vuelve a repartir con el atractivo actual en el destacado.
+  useEffect(() => {
+    queue.current = [];
+    setLayout(layoutFor(cur, n));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n, wide]);
+
+  // Escritorio: el siguiente atractivo sale de la cola y aparece en un rombo al azar.
+  const advanceDesktop = () => {
+    let next = queue.current.filter((i) => i < n && i !== cur).shift();
+    if (next === undefined) {
+      queue.current = shuffled(Array.from({ length: n }, (_, i) => i).filter((i) => i !== cur));
+      next = queue.current[0];
+    }
+    if (next === undefined) return;
+    queue.current = queue.current.filter((i) => i !== next);
+    const assign = layout.assign.map((i) => i % n);
+    const others = SLOTS.map((_, i) => i).filter((i) => i !== layout.featPos);
+    const target = others[Math.floor(Math.random() * others.length)];
+    const seen = assign.findIndex((i) => i === next);
+    if (seen >= 0) assign[seen] = assign[target];
+    assign[target] = next;
+    setLayout({ assign, featPos: target });
+    setCur(next);
+  };
+
   // Cambio automático: cada atractivo queda destacado su tiempo (10 s por defecto).
   const seconds = clampRotation(current ? durations[current.id] ?? DEFAULT_ROTATION_SECONDS : undefined);
   useEffect(() => {
-    if (reduce || paused || picked || n < 2) return;
-    const timer = window.setTimeout(() => setCur((value) => (value + 1) % n), seconds * 1000);
+    if (reduce || paused || (!wide && picked) || n < 2) return;
+    const timer = window.setTimeout(() => {
+      if (wide) advanceDesktop();
+      else setCur((value) => (value + 1) % n);
+    }, seconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [cur, n, paused, picked, reduce, seconds]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cur, layout, n, paused, picked, reduce, seconds, wide]);
 
-  // Qué atractivo va en cada rombo: todos avanzan juntos y el destacado salta
-  // entre los grandes. Tocar un rombo trae su atractivo al destacado.
-  const M = SLOTS.length;
-  const featured = SPOTS[cur % SPOTS.length];
+  // Tocar un rombo lo deja donde está y lo convierte en el destacado.
+  const pickTile = (pos: number) => {
+    const index = n ? layout.assign[pos] % n : 0;
+    queue.current = queue.current.filter((i) => i !== index);
+    setLayout({ ...layout, featPos: pos });
+    setCur(index);
+  };
+
+  // Qué atractivo va en cada rombo.
   const tiles = SLOTS.map(([x, y, size], pos) => {
-    const index = n ? (cur + ((pos - featured + M) % M)) % n : 0;
-    return { x, y, size, index, item: attractions[index], feat: pos === featured };
+    const index = n ? layout.assign[pos] % n : 0;
+    return { x, y, size, index, item: attractions[index], feat: pos === layout.featPos };
   });
 
-  const wide = width >= WIDE_FROM;
   const mosaicH = CANVAS_H * Math.min(1, width / CANVAS_W);
   const scale = mosaicH / CANVAS_H;
   const background = current?.media.find((file) => file.type === 'video')?.url || (current ? coverOf(current) : DEMO_MEDIA);
@@ -440,7 +497,7 @@ export default function AttractionsSection() {
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, rgb(var(--surface) / .96) 0%, rgb(var(--surface) / .9) 30%, rgb(var(--surface) / .35) 55%, rgb(var(--gray-900) / .25) 100%)',
+                  'linear-gradient(90deg, rgb(var(--surface) / .85) 0%, rgb(var(--surface) / .75) 30%, rgb(var(--surface) / .15) 55%, rgb(var(--gray-900) / .10) 100%)',
               }}
             />
           </div>
@@ -457,7 +514,7 @@ export default function AttractionsSection() {
                     key={pos}
                     type="button"
                     onClick={() => {
-                      if (!tile.feat) setCur(tile.index);
+                      if (!tile.feat) pickTile(pos);
                     }}
                     aria-label={tile.feat ? `Destacado: ${tile.item.title}` : `Ver ${tile.item.title}`}
                     aria-current={tile.feat ? 'true' : undefined}
@@ -469,7 +526,7 @@ export default function AttractionsSection() {
                       height: tile.size,
                       transform: 'rotate(45deg)',
                       border: '3px solid rgb(var(--surface))',
-                      zIndex: tile.size === BIG ? 2 : 1,
+                      zIndex: tile.feat ? 2 : 1,
                     }}
                   >
                     <span
@@ -492,12 +549,6 @@ export default function AttractionsSection() {
                     {tile.feat ? (
                       <>
                         <span className="absolute inset-0 rounded-[4px] border-4 border-[var(--brand-accent)]" />
-                        <span
-                          className="absolute left-1/2 top-1/2 w-3/5 text-center font-serif text-subtitle leading-tight text-white"
-                          style={{ transform: 'translate(-50%, -50%) rotate(-45deg)', textShadow: '0 2px 12px rgba(0,0,0,.75)' }}
-                        >
-                          {tile.item.title}
-                        </span>
                       </>
                     ) : null}
                   </button>
