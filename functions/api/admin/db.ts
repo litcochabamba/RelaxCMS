@@ -1,5 +1,7 @@
 import { json, readSession, type Env } from '../../_lib/env';
 import { serviceRequest } from '../../_lib/supabase';
+import { denyUnless } from '../../_lib/permissions';
+import { moduleForConfigKey, TABLE_MODULES } from '../../../src/shared/permissions';
 
 // Solo las tablas que edita el panel CMS.
 const ALLOWED_TABLES = new Set([
@@ -16,6 +18,24 @@ const ALLOWED_TABLES = new Set([
 ]);
 
 type Action = 'insert' | 'update' | 'delete' | 'select';
+
+const ACTION_PERMISSION = { insert: 'create', update: 'edit', delete: 'delete' } as const;
+
+/**
+ * Módulos que toca una escritura en configuracion_hotel: por la clave que se
+ * envía y, en ediciones filtradas por id, por las claves de las filas afectadas.
+ */
+async function configModules(env: Env, action: Action, data: unknown, query: string): Promise<string[] | null> {
+  const keys = (Array.isArray(data) ? data : [data])
+    .map((row) => (row as { key?: unknown } | null)?.key)
+    .filter((key): key is string => typeof key === 'string');
+  if (action !== 'insert') {
+    const existing = await serviceRequest<{ key: string }[]>(env, `configuracion_hotel?${query}&select=key`);
+    if (existing.error) return null;
+    keys.push(...(existing.data ?? []).map((row) => row.key));
+  }
+  return [...new Set(keys.map(moduleForConfigKey))];
+}
 
 function buildFilters(filters?: Record<string, unknown>): string {
   if (!filters) return '';
@@ -87,6 +107,23 @@ export async function handleDb(request: Request, env: Env): Promise<Response> {
   if (action !== 'insert' && !query) return json({ error: 'La operación necesita filtros' }, 400);
 
   const path = query ? `${table}?${query}` : table;
+
+  // Cada escritura pide el permiso de su módulo (el Administrador los tiene todos).
+  // Las lecturas no: son contenido del sitio que también ve el público.
+  if (session.role !== 'admin') {
+    const permission = ACTION_PERMISSION[action];
+    // Un valor de configuración se crea o se cambia siempre «editando» el ajuste.
+    const modules =
+      table === 'configuracion_hotel'
+        ? await configModules(env, action, body?.data, query)
+        : [TABLE_MODULES[table] ?? 'system'];
+    if (!modules) return json({ error: 'No se pudo comprobar el permiso' }, 500);
+    for (const module of modules) {
+      const denied = await denyUnless(env, session, module, table === 'configuracion_hotel' ? 'edit' : permission);
+      if (denied) return denied;
+    }
+  }
+
 
   if (action === 'insert') {
     const result = await serviceRequest<Record<string, unknown>[]>(env, path, {

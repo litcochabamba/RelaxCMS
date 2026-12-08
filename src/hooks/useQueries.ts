@@ -499,8 +499,10 @@ export function useSubmitInquiry() {
     mutationFn: async (inquiry: { hotel_id: string; name: string; email: string; phone?: string; message: string }) => {
       // Endpoint público (valida, limita por IP e inserta con la clave secreta):
       // el CRUD del CMS exige sesión y un visitante no la tiene.
+      // Con la cookie de sesión: si escribe un cliente, el mensaje queda en su cuenta.
       const response = await fetch(`${import.meta.env.BASE_URL}api/public/inquiry`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(inquiry),
       });

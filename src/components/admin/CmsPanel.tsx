@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCmsPanelStore } from '../../store/cmsStore';
+import { usePermissions } from '../../hooks/usePermissions';
 import {
   useHotels, useServices,
   useUpdateHotel,
@@ -175,7 +176,9 @@ export default function CmsPanel() {
         ? 'contact'
         : 'home';
   const pageSections = sections.filter((section) => section.page === currentPage);
-  const globalSections = sections.filter((section) => section.page === 'global');
+  // Colores y Configuración son del Administrador; el Responsable edita el contenido.
+  const { can } = usePermissions();
+  const globalSections = can('system', 'view') ? sections.filter((section) => section.page === 'global') : [];
 
   const { data: hotels } = useHotels();
   // useHotels devuelve la lista; el panel edita el primer hotel activo.

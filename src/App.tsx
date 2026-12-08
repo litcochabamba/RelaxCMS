@@ -7,6 +7,7 @@ import Footer from './components/layout/Footer';
 import CmsPanel from './components/admin/CmsPanel';
 import { useAuthStore } from './store/authStore';
 import { useHotelBranding } from './hooks/useHotelBranding';
+import { usePermissions } from './hooks/usePermissions';
 
 // Lazy loaded pages
 const HomePage = lazy(() => import('./pages/public/HomePage'));
@@ -66,8 +67,10 @@ function ClientRoute({ children }: { children: React.ReactNode }) {
 }
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, user } = useAuthStore();
-  const showCms = isAuthenticated && (user?.role === 'admin' || user?.role === 'moderator');
+  const { isAuthenticated } = useAuthStore();
+  // El editor sobre la web pública: Administrador, o Responsable con «Ver» en Editor del sitio.
+  const { can } = usePermissions();
+  const showCms = isAuthenticated && can('site-content', 'view');
 
   return (
     <>
@@ -106,10 +109,9 @@ function AppRoutes() {
         <Route
           path="/cuenta"
           element={
+            // Página propia: sin navbar ni footer del sitio público, igual que /admin.
             <ClientRoute>
-              <PublicLayout>
-                <ClientAccountPage />
-              </PublicLayout>
+              <ClientAccountPage />
             </ClientRoute>
           }
         />

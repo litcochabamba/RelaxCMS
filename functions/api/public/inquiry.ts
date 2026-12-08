@@ -1,4 +1,4 @@
-import { json, type Env } from '../../_lib/env';
+import { json, readSession, type Env } from '../../_lib/env';
 import { checkInquiryAttempts } from '../../_lib/rateLimit';
 import { serviceRequest } from '../../_lib/supabase';
 
@@ -58,10 +58,24 @@ export async function handlePublicInquiry(request: Request, env: Env): Promise<R
   if (hotel.status === 503) return json({ error: 'Servicio no disponible. Probá más tarde.' }, 503);
   if (hotel.error || !hotel.data?.length) return json({ error: 'Hotel no encontrado' }, 404);
 
+  // Con la sesión de un cliente activo, el mensaje queda en su cuenta y el
+  // hotel puede seguir la conversación desde Mensajes. Sin sesión, es de un visitante.
+  let clienteId: string | null = null;
+  const session = await readSession(env, request);
+  if (session?.role === 'client') {
+    const client = await serviceRequest<Array<{ id: string; active: boolean | null }>>(
+      env,
+      `clientes?id=eq.${encodeURIComponent(session.sub)}&select=id,active&limit=1`
+    );
+    const row = client.data?.[0];
+    if (row && row.active !== false) clienteId = row.id;
+  }
+
   const inserted = await serviceRequest<Record<string, unknown>>(env, 'consultas', {
     method: 'POST',
     body: JSON.stringify({
       hotel_id: hotelId,
+      ...(clienteId ? { cliente_id: clienteId } : {}),
       name,
       email,
       phone: phone || null,

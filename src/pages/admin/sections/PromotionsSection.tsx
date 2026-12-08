@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSectionPermissions } from '../../../hooks/usePermissions';
 import toast from 'react-hot-toast';
 import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import ImageUploadButton from '../../../components/admin/ImageUploadButton';
@@ -36,6 +37,7 @@ const EMPTY_PROMOTION = {
 // Promociones: CRUD real contra la tabla `promociones` (el panel las ve todas,
 // la web solo las activas y vigentes).
 export default function PromotionsSection() {
+  const perm = useSectionPermissions();
   const { data: hotels } = useHotels();
   const selectedHotelId = hotels?.[0]?.id;
   const { data: promotions, isLoading, error } = useAdminPromotions(selectedHotelId || '');
@@ -170,6 +172,7 @@ export default function PromotionsSection() {
         }}
       />
       <div className="flex items-center justify-end gap-3">
+{perm.create && (
         <button
           type="button"
           onClick={openNew}
@@ -177,6 +180,7 @@ export default function PromotionsSection() {
         >
           <Plus className="h-4 w-4" /> Nueva
         </button>
+)}
       </div>
 
       {formOpen ? (
@@ -341,6 +345,7 @@ export default function PromotionsSection() {
           <Tag className="mx-auto mb-3 h-10 w-10 text-gray-300" />
           <p className="text-body text-gray-900">No hay promociones registradas</p>
           <p className="mt-1 text-label text-gray-500">Creá la primera para que aparezca en /promociones.</p>
+{perm.create && (
           <button
             type="button"
             onClick={() => openNew()}
@@ -348,6 +353,7 @@ export default function PromotionsSection() {
           >
             Crear promoción
           </button>
+)}
         </div>
       ) : (
         <div className="grid gap-3">
@@ -387,6 +393,7 @@ export default function PromotionsSection() {
                 {promotion.active ? 'Visible' : 'Oculta'}
               </span>
               <div className="flex items-center gap-1">
+{perm.edit && (
                 <button
                   type="button"
                   onClick={() => openEdit(promotion)}
@@ -395,6 +402,8 @@ export default function PromotionsSection() {
                 >
                   <Edit className="h-4 w-4" />
                 </button>
+)}
+{perm.delete && (
                 <button
                   type="button"
                   onClick={() => setPromotionToDelete(promotion)}
@@ -408,6 +417,7 @@ export default function PromotionsSection() {
                     <Trash2 className="h-4 w-4" />
                   )}
                 </button>
+)}
               </div>
             </div>
           ))}

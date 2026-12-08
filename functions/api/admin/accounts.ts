@@ -1,5 +1,7 @@
 import { json, readSession, type Env } from '../../_lib/env';
 import { hashPassword, serviceRequest } from '../../_lib/supabase';
+import { denyUnless } from '../../_lib/permissions';
+import type { PermissionAction } from '../../../src/shared/permissions';
 import { sendCredentialsEmail, type EmailResult } from '../../_lib/email';
 
 /**
@@ -35,14 +37,22 @@ function accountType(request: Request): 'users' | 'clients' {
   return value === 'clients' ? 'clients' : 'users';
 }
 
-async function authorize(env: Env, request: Request, write: boolean): Promise<Response | null> {
+/**
+ * Usuarios del panel: solo el Administrador. Clientes: según los permisos del
+ * módulo Clientes en Roles y permisos.
+ */
+async function authorize(
+  env: Env,
+  request: Request,
+  type: 'clients' | 'users',
+  action: PermissionAction
+): Promise<Response | null> {
   const session = await readSession(env, request);
   if (!session) return json({ error: 'Sesión no válida o expirada' }, 401);
-  const isAdmin = session.role === 'admin';
-  if (write ? !isAdmin : !(isAdmin || session.role === 'moderator')) {
-    return json({ error: 'La cuenta no tiene permisos para esta acción' }, 403);
+  if (type === 'users') {
+    return session.role === 'admin' ? null : json({ error: 'Solo el Administrador gestiona los usuarios' }, 403);
   }
-  return null;
+  return denyUnless(env, session, 'clients', action);
 }
 
 export async function handleAccounts(request: Request, env: Env): Promise<Response> {
@@ -50,7 +60,7 @@ export async function handleAccounts(request: Request, env: Env): Promise<Respon
   const table = type === 'clients' ? 'clientes' : 'usuarios';
 
   if (request.method === 'GET') {
-    const denied = await authorize(env, request, false);
+    const denied = await authorize(env, request, type, 'view');
     if (denied) return denied;
 
     const select =
@@ -68,7 +78,7 @@ export async function handleAccounts(request: Request, env: Env): Promise<Respon
   }
 
   if (request.method === 'POST') {
-    const denied = await authorize(env, request, true);
+    const denied = await authorize(env, request, type, 'create');
     if (denied) return denied;
 
     const body = (await request.json().catch(() => null)) as AccountBody | null;
@@ -152,7 +162,7 @@ export async function handleAccounts(request: Request, env: Env): Promise<Respon
   }
 
   if (request.method === 'PATCH') {
-    const denied = await authorize(env, request, true);
+    const denied = await authorize(env, request, type, 'edit');
     if (denied) return denied;
 
     const id = new URL(request.url).searchParams.get('id');
@@ -249,7 +259,7 @@ export async function handleAccounts(request: Request, env: Env): Promise<Respon
   }
 
   if (request.method === 'DELETE') {
-    const denied = await authorize(env, request, true);
+    const denied = await authorize(env, request, type, 'delete');
     if (denied) return denied;
 
     const id = new URL(request.url).searchParams.get('id');

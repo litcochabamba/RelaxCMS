@@ -17,6 +17,12 @@ interface CountryPhoneInputProps {
   showCountryName?: boolean;
   /** Abre la lista hacia arriba, para campos al pie de una sección. */
   dropUp?: boolean;
+  /**
+   * Agrega «Otro» arriba de la lista: el código de área se escribe a mano
+   * (país sin cargar en el panel). En ese modo `iso` llega vacío.
+   */
+  allowOther?: boolean;
+  onOtherDialChange?: (dial: string) => void;
 }
 
 /**
@@ -38,6 +44,8 @@ export default function CountryPhoneInput({
   className = '',
   showCountryName = true,
   dropUp = false,
+  allowOther = false,
+  onOtherDialChange,
 }: CountryPhoneInputProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -48,6 +56,8 @@ export default function CountryPhoneInput({
     () => countries.find((country) => country.iso === iso && country.dial === dial) || null,
     [countries, iso, dial]
   );
+
+  const isOther = allowOther && !selected;
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -97,9 +107,26 @@ export default function CountryPhoneInput({
           className="flex items-center gap-1.5 px-3 bg-gray-50 border-r border-gray-200 text-label text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50"
         >
           <span className="text-body leading-none">{selected?.flag || '🌐'}</span>
-          <span className="font-medium tabular-nums">{selected?.dial || dial || '—'}</span>
+          <span className="font-medium tabular-nums">{isOther ? 'Otro' : selected?.dial || dial || '—'}</span>
           <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
         </button>
+        {isOther && (
+          // País no disponible: el visitante escribe su propio código de área.
+          <input
+            type="text"
+            inputMode="tel"
+            autoComplete="tel-country-code"
+            disabled={disabled}
+            value={dial}
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, '').slice(0, 4);
+              onOtherDialChange?.(`+${digits}`);
+            }}
+            placeholder="+00"
+            aria-label="Código de área"
+            className="w-20 shrink-0 border-r border-gray-200 bg-transparent px-3 py-3 tabular-nums text-gray-900 placeholder:text-gray-400 focus:outline-none"
+          />
+        )}
         <input
           type="tel"
           inputMode="tel"
@@ -108,7 +135,7 @@ export default function CountryPhoneInput({
           value={phone}
           onChange={(event) => onPhoneChange(event.target.value.replace(/[^\d\s-]/g, ''))}
           placeholder={placeholder}
-          className="flex-1 min-w-0 px-3 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none disabled:bg-gray-50"
+          className="flex-1 min-w-0 bg-transparent px-3 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none disabled:bg-gray-50"
         />
       </div>
 
@@ -130,6 +157,24 @@ export default function CountryPhoneInput({
             />
           </div>
           <ul role="listbox" className="max-h-56 overflow-y-auto py-1">
+            {allowOther && !query.trim() && (
+              <li className="border-b border-gray-100">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={isOther}
+                  onClick={() => {
+                    onCountryChange({ iso: '', name: 'Otro', dial: '+', flag: '', active: true });
+                    setOpen(false);
+                  }}
+                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-label text-gray-700 hover:bg-gray-50"
+                >
+                  <span className="text-body leading-none">🌐</span>
+                  <span className="flex-1 truncate">Otro (escribir el código)</span>
+                  {isOther && <Check className="w-4 h-4 text-gray-900" />}
+                </button>
+              </li>
+            )}
             {filtered.length === 0 && (
               <li className="px-3 py-3 text-label text-gray-500">Sin resultados</li>
             )}

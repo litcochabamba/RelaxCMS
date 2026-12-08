@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Plus, Loader2, AlertCircle } from 'lucide-react';
 import { menuItems } from './menuItems';
+import { useSectionPermissions } from '../../../hooks/usePermissions';
 
 // Generic section component for data tables
 export function DataSection({ 
@@ -29,6 +30,10 @@ export function DataSection({
   /** La columna Acciones se puede centrar cuando hay más de un botón. */
   actionsAlign?: 'center' | 'right';
 }) {
+  // Sin «Crear» no hay botón de alta; sin «Editar» ni «Eliminar», no hay acciones por fila.
+  const permissions = useSectionPermissions();
+  if (!permissions.create) onAdd = undefined;
+  if (!permissions.edit && !permissions.delete) rowActions = undefined;
   if (isLoading) {
     return (
       <motion.div

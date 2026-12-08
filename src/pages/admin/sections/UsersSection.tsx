@@ -45,7 +45,7 @@ export default function UsersSection() {
 
   const roleLabels: Record<string, string> = {
     admin: 'Administrador',
-    moderator: 'Moderador',
+    moderator: 'Responsable',
     client: 'Cliente',
   };
 
@@ -281,7 +281,7 @@ export default function UsersSection() {
               disabled={editing?.id === currentUser?.id}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg text-label bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 disabled:bg-gray-50 disabled:text-gray-500"
             >
-              <option value="moderator">Moderador</option>
+              <option value="moderator">Responsable</option>
               <option value="admin">Administrador</option>
             </select>
             {editing ? (

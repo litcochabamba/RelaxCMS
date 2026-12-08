@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSectionPermissions } from '../../../hooks/usePermissions';
 import toast from 'react-hot-toast';
 import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import { useHotels, useAllComments, useSetCommentStatus, useDeleteComment } from '../../../hooks/useQueries';
@@ -7,6 +8,7 @@ import { DataSection } from '../shared/DataSection';
 
 // Comments Section
 export default function CommentsSection() {
+  const perm = useSectionPermissions();
   const { data: hotels } = useHotels();
   const selectedHotelId = hotels?.[0]?.id;
   const { data: comments, isLoading, error } = useAllComments(selectedHotelId || '');
@@ -68,7 +70,7 @@ export default function CommentsSection() {
       emptyMessage="No hay comentarios registrados"
       rowActions={(item: any) => (
         <>
-          {item.status !== 'approved' && (
+          {perm.edit && item.status !== 'approved' && (
             <button
               type="button"
               onClick={() => setStatus.mutate({ id: item.id, status: 'approved' })}
@@ -79,7 +81,7 @@ export default function CommentsSection() {
               <Check className="w-4 h-4" />
             </button>
           )}
-          <button
+          {perm.delete && <button
             type="button"
             onClick={() => setCommentToDelete({ id: item.id, name: item.name })}
             disabled={deleteComment.isPending}
@@ -87,7 +89,7 @@ export default function CommentsSection() {
             className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-40"
           >
             <Trash2 className="w-4 h-4" />
-          </button>
+          </button>}
         </>
       )}
       />

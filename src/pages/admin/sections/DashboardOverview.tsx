@@ -52,9 +52,9 @@ export default function DashboardOverview() {
                 <Loader2 className="w-5 h-5 animate-spin" />
               </div>
             ) : (
-              <p className="text-subtitle font-bold text-gray-900">{card.value}</p>
+              <p className="text-subtitle font-bold text-[var(--brand-accent)]">{card.value}</p>
             )}
-            <p className="text-label text-gray-400 mt-1">{card.detail}</p>
+            <p className="text-label text-gray-500 mt-1">{card.detail}</p>
           </div>
         ))}
       </div>
@@ -68,13 +68,13 @@ export default function DashboardOverview() {
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         ) : stats && stats.activity.length > 0 ? (
-          <div className="divide-y divide-gray-50">
+          <div className="divide-y divide-gray-200/60">
             {stats.activity.map((item, index) => (
               <div key={`${item.type}-${index}`} className="p-4 flex items-center gap-4">
                 <div className={`w-2 h-2 rounded-full ${dotColor(item.type)}`} />
                 <div className="flex-1">
                   <p className="text-label text-gray-900">{item.text}</p>
-                  <p className="text-label text-gray-400 mt-0.5">{relativeTime(item.date)}</p>
+                  <p className="text-label text-gray-500 mt-0.5">{relativeTime(item.date)}</p>
                 </div>
               </div>
             ))}

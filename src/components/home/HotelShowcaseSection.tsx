@@ -266,9 +266,6 @@ export default function HotelShowcaseSection() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-label text-gray-500">
-            Rutas por calle según OpenStreetMap. Los tiempos son aproximados y sin tráfico.
-          </p>
           <AttractionsButton onClick={showAttractions} className={right > 0 ? 'inline-flex lg:hidden' : 'inline-flex'} />
         </div>
       </div>

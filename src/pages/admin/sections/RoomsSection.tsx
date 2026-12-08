@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { useSectionPermissions } from '../../../hooks/usePermissions';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import ImageUploadButton from '../../../components/admin/ImageUploadButton';
@@ -12,6 +13,7 @@ import PmsImportDialog from './PmsImportDialog';
 // (no se edita a mano); la del tipo es opcional y, si falta, se usa la de la
 // primera unidad del tipo que tenga foto.
 export default function RoomsSection() {
+  const perm = useSectionPermissions();
   const { data: hotels } = useHotels();
   const hotel = (Array.isArray(hotels) ? hotels[0] : undefined) as Hotel | undefined;
   const hotelId = hotel?.id || '';
@@ -202,12 +204,13 @@ export default function RoomsSection() {
             <button
               type="button"
               onClick={startEditingPrices}
-              disabled={types.length === 0}
+              disabled={types.length === 0 || !perm.edit}
               className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-label font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 disabled:opacity-50"
             >
               <Edit className="h-4 w-4" /> Editar precios
             </button>
           )}
+{perm.create && (
           <button
             type="button"
             onClick={() => setImportOpen(true)}
@@ -216,6 +219,7 @@ export default function RoomsSection() {
           >
             <RefreshCw className="h-4 w-4" /> Importar desde RelaxPMS
           </button>
+)}
         </div>
       </div>
 

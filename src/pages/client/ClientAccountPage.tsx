@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
   CalendarDays,
   CalendarPlus,
   Globe2,
+  Home,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -23,8 +24,13 @@ import { clientApi } from '../../api/client';
 import CountryPhoneInput from '../../components/common/CountryPhoneInput';
 import { useCountryCodes } from '../../hooks/useCountryCodes';
 import { useAuthStore } from '../../store/authStore';
+import { useHotelDataStore } from '../../store/hotelStore';
+import MessagesInbox from '../../components/messages/MessagesInbox';
 import { cn } from '../../utils/helpers';
 import type { ClientAccount } from '../../types';
+
+// Mismo fondo de barra lateral que el panel de administración.
+const SIDEBAR_BG = 'color-mix(in srgb, var(--brand-secondary), #000 25%)';
 
 interface ClientReservation {
   id: string;
@@ -51,12 +57,13 @@ interface ClientPayload {
   comments: ClientComment[];
 }
 
-type ClientSection = 'resumen' | 'datos' | 'reservas' | 'comentarios';
+type ClientSection = 'resumen' | 'datos' | 'reservas' | 'mensajes' | 'comentarios';
 
 const SECTIONS: { id: ClientSection; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'resumen', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'datos', label: 'Datos', icon: UserRound },
   { id: 'reservas', label: 'Reservaciones', icon: CalendarDays },
+  { id: 'mensajes', label: 'Mensajes', icon: Mail },
   { id: 'comentarios', label: 'Comentarios', icon: MessageSquare },
 ];
 
@@ -417,10 +424,13 @@ function SummarySection({
   return (
     <div className="space-y-6">
       {/* Reserva rápida: abre el formulario de la web con los datos de la cuenta ya cargados. */}
-      <section className="overflow-hidden rounded-xl bg-gray-900 p-6 text-white sm:p-7">
+      <section
+        className="overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--brand-accent)_35%,transparent)] p-6 text-white sm:p-7"
+        style={{ backgroundColor: SIDEBAR_BG }}
+      >
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
-            <p className="text-label uppercase tracking-[0.3em] text-white/50">Reserva rápida</p>
+            <p className="text-label uppercase tracking-[0.3em] text-[var(--brand-accent)]">Reserva rápida</p>
             <h2 className="mt-2 font-serif text-subtitle">Reservá con tus datos</h2>
             <p className="mt-2 max-w-md text-label leading-relaxed text-white/70">
               Abrimos el formulario de la web con tu nombre y tu celular ya cargados. Solo elegís
@@ -445,7 +455,7 @@ function SummarySection({
           <button
             type="button"
             onClick={onQuickBook}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-5 py-3 text-label font-semibold text-gray-900 transition-colors hover:bg-gray-100"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[var(--brand-accent)] px-5 py-3 text-label font-semibold text-[var(--brand-secondary)] transition-all hover:brightness-110"
           >
             <CalendarPlus className="h-4 w-4" /> Reservar ahora
           </button>
@@ -511,6 +521,14 @@ export default function ClientAccountPage() {
   const { logout } = useAuthStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { hotelName } = useHotelDataStore();
+
+  // Página aparte con el tema oscuro del panel (html.admin-dark en index.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('admin-dark');
+    return () => root.classList.remove('admin-dark');
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -595,137 +613,154 @@ export default function ClientAccountPage() {
   const sectionLabel = SECTIONS.find((item) => item.id === section)?.label || 'Mi cuenta';
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-20">
-      <div className="flex flex-col lg:flex-row">
-        {/* Sidebar con el mismo lenguaje visual que el panel de administración. */}
-        <aside className="flex flex-col bg-gray-900 text-white lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:w-64 lg:shrink-0">
-          <div className="hidden border-b border-white/10 px-6 py-5 lg:block">
-            <p className="font-serif text-subtitle font-semibold leading-none">Mi cuenta</p>
-            <p className="mt-1.5 text-label uppercase tracking-wider text-white/50">
-              @{client.username}
-            </p>
+    <div className="flex min-h-screen flex-col bg-gray-100 lg:h-screen lg:flex-row lg:overflow-hidden">
+      {/* Sidebar con el mismo lenguaje visual que el panel de administración. */}
+      <aside
+        className="flex shrink-0 flex-col text-white lg:w-64 lg:border-r lg:border-[color-mix(in_srgb,var(--brand-accent)_12%,transparent)]"
+        style={{ backgroundColor: SIDEBAR_BG }}
+      >
+        <div className="hidden border-b border-white/10 px-6 py-5 lg:block">
+          <p className="truncate font-serif text-subtitle font-semibold leading-none" title={hotelName}>
+            {hotelName}
+          </p>
+          <p className="mt-2 text-label text-[var(--brand-accent)]">Mi cuenta</p>
+          <p className="mt-0.5 truncate text-label text-white/50">@{client.username}</p>
+        </div>
+
+        <nav className="flex overflow-x-auto lg:flex-1 lg:flex-col lg:overflow-y-auto lg:py-3">
+          {/* Reserva rápida: acción principal de la cuenta. */}
+          <button
+            type="button"
+            onClick={handleQuickBook}
+            className="flex shrink-0 items-center gap-3 whitespace-nowrap bg-[var(--brand-accent)] px-6 py-3 text-label font-semibold text-[var(--brand-secondary)] transition-all hover:brightness-110 lg:mx-3 lg:mb-2 lg:rounded-lg lg:px-3"
+          >
+            <CalendarPlus className="h-4 w-4 shrink-0" />
+            Reservar ahora
+          </button>
+
+          <div className="my-1 hidden border-t border-white/10 lg:mx-6 lg:block" />
+
+          {SECTIONS.map(({ id, label, icon: Icon }) => {
+            const count =
+              id === 'reservas' ? reservations.length : id === 'comentarios' ? comments.length : 0;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSection(id)}
+                aria-current={section === id ? 'page' : undefined}
+                className={cn(
+                  'flex shrink-0 items-center gap-3 whitespace-nowrap border-b-2 px-6 py-3 text-label transition-all lg:w-full lg:border-b-0 lg:border-r-2',
+                  section === id
+                    ? 'border-[var(--brand-accent)] bg-[rgb(255_255_255_/_0.08)] text-[var(--brand-accent)]'
+                    : 'border-transparent text-white/60 hover:bg-white/5 hover:text-white'
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {label}
+                {count > 0 && (
+                  <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-label text-white/70">
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="hidden space-y-1 border-t border-white/10 p-3 lg:block">
+          <Link
+            to="/"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-label text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <Home className="h-4 w-4" />
+            Ir al sitio
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-label text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <LogOut className="h-4 w-4" />
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col lg:min-h-0">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-4 sm:px-6">
+          <div className="min-w-0">
+            <h1 className="truncate font-serif text-subtitle text-gray-900">{sectionLabel}</h1>
+            <p className="text-label text-gray-500 lg:hidden">@{client.username}</p>
           </div>
-
-          <nav className="flex overflow-x-auto lg:flex-1 lg:flex-col lg:overflow-y-auto lg:py-3">
-            {/* Reserva rápida: acción principal, como "Ir a Web" en el panel del CMS. */}
-            <button
-              type="button"
-              onClick={handleQuickBook}
-              className="flex shrink-0 items-center gap-3 whitespace-nowrap bg-white/10 px-6 py-3 text-label font-medium text-white transition-colors hover:bg-white/15 lg:mx-3 lg:mb-2 lg:rounded-lg lg:px-3"
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-3 sm:flex">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-accent)] text-label font-bold text-[var(--brand-secondary)]">
+                {client.name.charAt(0).toUpperCase()}
+              </div>
+              <div className="hidden md:block">
+                <p className="text-label font-medium text-gray-900">{client.name}</p>
+                <p className="text-label text-gray-500">Cliente</p>
+              </div>
+            </div>
+            <Link
+              to="/"
+              title="Ir al sitio"
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-label text-gray-600 transition-colors hover:text-gray-900 lg:hidden"
             >
-              <CalendarPlus className="h-4 w-4 shrink-0" />
-              Reservar ahora
-            </button>
-
-            <div className="my-1 hidden border-t border-white/10 lg:mx-6 lg:block" />
-
-            {SECTIONS.map(({ id, label, icon: Icon }) => {
-              const count =
-                id === 'reservas' ? reservations.length : id === 'comentarios' ? comments.length : 0;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setSection(id)}
-                  aria-current={section === id ? 'page' : undefined}
-                  className={cn(
-                    'flex shrink-0 items-center gap-3 whitespace-nowrap border-b-2 px-6 py-3 text-label transition-all lg:w-full lg:border-b-0 lg:border-r-2',
-                    section === id
-                      ? 'border-white bg-white/10 text-white'
-                      : 'border-transparent text-white/60 hover:bg-white/5 hover:text-white'
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {label}
-                  {count > 0 && (
-                    <span
-                      className={cn(
-                        'ml-auto rounded-full px-2 py-0.5 text-label',
-                        section === id ? 'bg-white/20 text-white' : 'bg-white/10 text-white/60'
-                      )}
-                    >
-                      {count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="hidden border-t border-white/10 p-3 lg:block">
+              <Home className="h-4 w-4" />
+              <span className="hidden sm:inline">Sitio</span>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-label text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-label text-gray-600 transition-colors hover:text-gray-900 lg:hidden"
             >
               <LogOut className="h-4 w-4" />
-              Cerrar sesión
+              <span className="hidden sm:inline">Salir</span>
             </button>
           </div>
-        </aside>
+        </header>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6 lg:sticky lg:top-20 lg:z-10">
-            <div className="min-w-0">
-              <h1 className="truncate font-serif text-subtitle text-gray-900">{sectionLabel}</h1>
-              <p className="text-label text-gray-400 lg:hidden">@{client.username}</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-3 sm:flex">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 text-label font-bold text-white">
-                  {client.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="hidden md:block">
-                  <p className="text-label font-medium text-gray-900">{client.name}</p>
-                  <p className="text-label text-gray-500">Cliente</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-label text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 lg:hidden"
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Salir</span>
-              </button>
-            </div>
-          </header>
+        <main className="flex-1 lg:min-h-0 lg:overflow-y-auto">
+          <motion.div
+            key={section}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="panel-content"
+          >
+            {section === 'resumen' && (
+              <SummarySection
+                client={client}
+                reservations={reservations}
+                comments={comments}
+                onOpen={setSection}
+                onQuickBook={handleQuickBook}
+              />
+            )}
 
-          <main className="flex-1 p-4 sm:p-6">
-            <motion.div
-              key={section}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mx-auto w-full max-w-4xl"
-            >
-              {section === 'resumen' && (
-                <SummarySection
-                  client={client}
-                  reservations={reservations}
-                  comments={comments}
-                  onOpen={setSection}
-                  onQuickBook={handleQuickBook}
-                />
-              )}
+            {section === 'datos' && (
+              <ProfileForm
+                client={client}
+                onSaved={(updated) => setPayload((current) => (current ? { ...current, client: updated } : current))}
+              />
+            )}
 
-              {section === 'datos' && (
-                <ProfileForm
-                  client={client}
-                  onSaved={(updated) => setPayload((current) => (current ? { ...current, client: updated } : current))}
-                />
-              )}
+            {section === 'reservas' && (
+              <ReservationsList
+                reservations={reservations}
+                onCancel={handleCancelReservation}
+              />
+            )}
 
-              {section === 'reservas' && (
-                <ReservationsList
-                  reservations={reservations}
-                  onCancel={handleCancelReservation}
-                />
-              )}
+            {/* Solo con esta pestaña abierta hay sondeo; al salir se desmonta y se detiene. */}
+            {section === 'mensajes' && (
+              <MessagesInbox scope="client" permissions={{ reply: true, close: true, remove: false, markRead: false }} />
+            )}
 
-              {section === 'comentarios' && <CommentsList comments={comments} />}
-            </motion.div>
-          </main>
-        </div>
+            {section === 'comentarios' && <CommentsList comments={comments} />}
+          </motion.div>
+        </main>
       </div>
     </div>
   );

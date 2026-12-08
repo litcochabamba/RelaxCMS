@@ -3,6 +3,7 @@
 
 import type { User } from '../types';
 import { sessionFetch } from './session';
+import type { RolePermissions } from '../shared/permissions';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 // Clave pública de Supabase (`sb_publishable_…`). No es JWT: va solo en `apikey`.
@@ -794,3 +795,30 @@ export async function computeNearbyRoute(params: {
     return { route: null, error: 'No se pudo conectar con el servidor de administración' };
   }
 }
+
+// Roles y permisos del panel (ver src/shared/permissions.ts).
+export interface PermissionsPayload {
+  role: string;
+  moderator: RolePermissions;
+}
+
+async function permissionsRequest(init: RequestInit): Promise<{ data: PermissionsPayload | null; error: string | null }> {
+  try {
+    const response = await sessionFetch(`${import.meta.env.BASE_URL}api/admin/permissions`, init);
+    const body = (await response.json().catch(() => null)) as { data?: PermissionsPayload; error?: string | null } | null;
+    if (!response.ok) return { data: null, error: body?.error || 'No se pudieron cargar los permisos' };
+    return { data: body?.data ?? null, error: null };
+  } catch {
+    return { data: null, error: 'No se pudo conectar con el servidor' };
+  }
+}
+
+export const permissionsApi = {
+  get: () => permissionsRequest({ method: 'GET' }),
+  save: (hotelId: string, moderator: RolePermissions) =>
+    permissionsRequest({
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hotel_id: hotelId, moderator }),
+    }),
+};

@@ -22,6 +22,9 @@ import { handlePublicAvailability } from "./functions/api/public/availability";
 import { handleAdminComments } from "./functions/api/admin/comments";
 import { handleDashboardStats } from "./functions/api/admin/stats";
 import { handleAccounts } from "./functions/api/admin/accounts";
+import { handlePermissions } from "./functions/api/admin/permissions";
+import { handleAdminMessages } from "./functions/api/admin/messages";
+import { handleClientMessages } from "./functions/api/client/messages";
 import { handleClientMe } from "./functions/api/client/me";
 import { handleClientReservations } from "./functions/api/client/reservations";
 import { handleIntegrationReservations } from "./functions/api/integrations/v1/reservations";
@@ -294,6 +297,9 @@ function devApiPlugin(loadEnvVars: () => Record<string, string>): Plugin {
           else if (pathname === "/api/admin/comments") response = await handleAdminComments(request, typedEnv);
           else if (pathname === "/api/admin/stats") response = await handleDashboardStats(request, typedEnv);
           else if (pathname === "/api/admin/accounts") response = await handleAccounts(request, typedEnv);
+          else if (pathname === "/api/admin/permissions") response = await handlePermissions(request, typedEnv);
+          else if (pathname === "/api/admin/messages") response = await handleAdminMessages(request, typedEnv);
+          else if (pathname === "/api/client/messages") response = await handleClientMessages(request, typedEnv);
           else if (pathname === "/api/client/me") response = await handleClientMe(request, typedEnv);
           else if (pathname === "/api/client/reservations")
             response = await handleClientReservations(request, typedEnv);

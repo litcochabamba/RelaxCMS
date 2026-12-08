@@ -6,6 +6,7 @@ import { useHotels } from '../../../hooks/useQueries';
 import type { ClientAccount, Hotel } from '../../../types';
 import { Trash2 } from 'lucide-react';
 import { DataSection } from '../shared/DataSection';
+import { useSectionPermissions } from '../../../hooks/usePermissions';
 
 const CLIENT_GENDER_LABELS: Record<string, string> = {
   femenino: 'Femenino',
@@ -19,6 +20,8 @@ const NO_COUNTRY = 'sin-pais';
 
 // Clients Section: cuentas de clientes (tabla clientes), separadas de los usuarios del sistema.
 export default function ClientsSection() {
+  // Crear y eliminar clientes según Roles y permisos.
+  const permissions = useSectionPermissions();
   const { data: hotels } = useHotels();
   const hotel = (Array.isArray(hotels) ? hotels[0] : undefined) as Hotel | undefined;
   const selectedHotelId = hotel?.id || '';
@@ -259,7 +262,7 @@ export default function ClientsSection() {
         emptyMessage="No hay clientes registrados"
         addLabel="Nuevo cliente"
         onAdd={() => setShowForm(true)}
-        rowActions={(item: ClientAccount) => (
+        rowActions={permissions.delete ? (item: ClientAccount) => (
           <button
             type="button"
             onClick={() => setClientToDelete(item)}
@@ -269,7 +272,7 @@ export default function ClientsSection() {
           >
             <Trash2 className="w-4 h-4" />
           </button>
-        )}
+        ) : undefined}
       />
     </div>
   );

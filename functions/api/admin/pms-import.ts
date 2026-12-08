@@ -1,5 +1,6 @@
 import { json, readSession, type Env } from '../../_lib/env';
 import { serviceRequest } from '../../_lib/supabase';
+import { denyUnless } from '../../_lib/permissions';
 import {
   buildCatalogPlan,
   fetchPmsCatalog,
@@ -44,9 +45,9 @@ async function readAdmin(env: Env, request: Request, hotelId: string): Promise<R
 
   const session = await readSession(env, request);
   if (!session) return json({ error: 'Sesión no válida o expirada' }, 401);
-  if (session.role !== 'admin' && session.role !== 'moderator') {
-    return json({ error: 'La cuenta no tiene permisos de administración' }, 403);
-  }
+  // Importa tipos, unidades y fotos a la Galería: vista previa = Ver; importar = Crear.
+  const denied = await denyUnless(env, session, 'rooms', request.method === 'GET' ? 'view' : 'create');
+  if (denied) return denied;
 
   const user = await serviceRequest<Array<{ hotel_id: string | null }>>(
     env,

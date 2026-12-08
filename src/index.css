@@ -66,6 +66,42 @@
     --brand-secondary: #22211e;
   }
 
+  /* ── Panel de control oscuro: toma el color del tema ──────────────────────
+     AdminDashboard pone la clase admin-dark en <html> mientras está abierto
+     (así también la reciben los diálogos montados con portal). Se invierte la
+     gama gray y --surface pasa a ser el tono de las tarjetas: las clases de
+     Tailwind (bg-white, text-gray-900, border-gray-200…) siguen funcionando. */
+  html.admin-dark {
+    color-scheme: dark;
+    --surface: 35 35 59;
+    --gray-50: 30 30 50;
+    --gray-100: 26 26 46;
+    --gray-200: 52 52 82;
+    --gray-300: 72 72 104;
+    --gray-400: 140 138 162;
+    --gray-500: 170 168 188;
+    --gray-600: 190 188 204;
+    --gray-700: 212 210 222;
+    --gray-800: 228 226 234;
+    --gray-900: 237 232 221;
+    --gray-950: 248 245 238;
+  }
+
+  html.admin-dark[data-tone='grafito'] {
+    --surface: 43 42 38;
+    --gray-50: 38 37 33;
+    --gray-100: 34 33 30;
+    --gray-200: 60 58 53;
+    --gray-300: 80 78 71;
+    --gray-400: 150 145 134;
+    --gray-500: 179 172 157;
+    --gray-600: 196 190 177;
+    --gray-700: 215 210 199;
+    --gray-800: 229 225 215;
+    --gray-900: 237 232 221;
+    --gray-950: 248 245 238;
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -232,4 +268,101 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* ── Panel oscuro: piezas que no se resuelven solo con las variables ───────── */
+/* Botones y fondos «oscuros» (bg-gray-900) pasan a dorado con texto del tema. */
+html.admin-dark .bg-gray-900 {
+  background-color: var(--brand-accent);
+  color: var(--brand-secondary);
+}
+html.admin-dark .bg-gray-900.text-white,
+html.admin-dark .bg-gray-900 .text-white {
+  color: var(--brand-secondary);
+}
+html.admin-dark .hover\:bg-gray-800:hover {
+  background-color: color-mix(in srgb, var(--brand-accent), #ffffff 18%);
+  color: var(--brand-secondary);
+}
+/* Velos de modales y superposiciones: siguen siendo oscuros. */
+html.admin-dark .bg-gray-900\/40,
+html.admin-dark .bg-gray-900\/50,
+html.admin-dark .bg-gray-900\/70 {
+  background-color: rgb(0 0 0 / 0.6);
+}
+/* Avisos de estado: fondo tenue y texto claro legible sobre oscuro. */
+html.admin-dark .bg-red-50,
+html.admin-dark .bg-red-100 { background-color: rgb(239 68 68 / 0.14); }
+html.admin-dark .bg-green-50,
+html.admin-dark .bg-green-100,
+html.admin-dark .bg-emerald-50 { background-color: rgb(34 197 94 / 0.14); }
+html.admin-dark .bg-amber-50,
+html.admin-dark .bg-yellow-100 { background-color: rgb(245 158 11 / 0.14); }
+html.admin-dark .bg-blue-50 { background-color: rgb(59 130 246 / 0.14); }
+html.admin-dark .border-red-100,
+html.admin-dark .border-red-200 { border-color: rgb(239 68 68 / 0.35); }
+html.admin-dark .border-green-100,
+html.admin-dark .border-emerald-200 { border-color: rgb(34 197 94 / 0.35); }
+html.admin-dark .border-amber-200 { border-color: rgb(245 158 11 / 0.35); }
+html.admin-dark .text-red-600,
+html.admin-dark .text-red-700,
+html.admin-dark .text-red-800 { color: #fca5a5; }
+html.admin-dark .text-green-600,
+html.admin-dark .text-green-800,
+html.admin-dark .text-emerald-700,
+html.admin-dark .text-emerald-800,
+html.admin-dark .text-emerald-900 { color: #86efac; }
+html.admin-dark .text-amber-600,
+html.admin-dark .text-amber-700,
+html.admin-dark .text-amber-800,
+html.admin-dark .text-amber-900,
+html.admin-dark .text-yellow-800 { color: #fcd34d; }
+html.admin-dark .text-blue-700 { color: #93c5fd; }
+
+/* Ancho del contenido en todos los paneles (Administrador, Responsable y
+   Cliente): todo el espacio disponible menos un margen fijo a cada lado. */
+.panel-content {
+  width: calc(100% - 2rem);
+  margin-inline: auto;
+  padding-block: 1rem;
+}
+@media (min-width: 640px) {
+  .panel-content {
+    width: calc(100% - 3rem);
+    padding-block: 1.5rem;
+  }
+}
+
+/* ---------- Contacto: el botones guía (components/contact/Bellhop.tsx) ---------- */
+.guide-glow {
+  border-color: var(--brand-accent) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-accent) 28%, transparent);
+  animation: guide-pulse 1.6s ease-in-out infinite;
+}
+@keyframes guide-pulse {
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--brand-accent) 10%, transparent); }
+}
+.guide-pop { animation: guide-pop 0.3s ease-out; }
+@keyframes guide-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.bh .bh-body { animation: bh-bob 2.4s ease-in-out infinite; }
+@keyframes bh-bob { 50% { transform: translateY(2px); } }
+.bh .bh-limb { transform-box: fill-box; transform-origin: 50% 8%; transition: transform 0.35s; }
+.bh .bh-eyes { transition: transform 0.3s; }
+.bh-pointing .bh-arm-r { transform: rotate(-105deg); }
+.bh-pointing .bh-eyes { transform: translateX(2px); }
+.bh-waving .bh-arm-r { animation: bh-wave 0.45s ease-in-out infinite alternate; }
+@keyframes bh-wave { from { transform: rotate(-160deg); } to { transform: rotate(-115deg); } }
+.bh-walking .bh-leg-l, .bh-walking .bh-arm-r { animation: bh-step 0.38s ease-in-out infinite alternate; }
+.bh-walking .bh-leg-r, .bh-walking .bh-arm-l { animation: bh-step 0.38s ease-in-out infinite alternate-reverse; }
+@keyframes bh-step { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+.bh-hop .bh-inner { animation: bh-hop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes bh-hop { 45% { transform: translateY(-80px); } 100% { transform: translateY(0); } }
+.bh-stomp .bh-inner { transform-origin: 50% 100%; animation: bh-stomp 0.4s ease-out; }
+@keyframes bh-stomp { 35% { transform: scale(1.08, 0.82); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bh *, .guide-glow, .guide-pop { animation: none !important; transition: none !important; }
 }

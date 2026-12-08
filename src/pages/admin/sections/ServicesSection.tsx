@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSectionPermissions } from '../../../hooks/usePermissions';
 import toast from 'react-hot-toast';
 import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import Media from '../../../components/common/Media';
@@ -19,6 +20,7 @@ import { RecordDialog, type RecordValues, toText } from '../shared/RecordDialog'
 // Servicios del hotel: una sola lista, sin grupos. El orden de la tabla es el
 // de la portada y se cambia con las flechas.
 export default function ServicesSection() {
+  const perm = useSectionPermissions();
   const { data: hotels } = useHotels();
   const hotel = (Array.isArray(hotels) ? hotels[0] : undefined) as Hotel | undefined;
   const hotelId = hotel?.id || '';
@@ -137,6 +139,7 @@ export default function ServicesSection() {
     <>
       <div className="space-y-6">
         <div className="flex items-center justify-end">
+{perm.create && (
           <button
             onClick={openNew}
             className="flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-label font-medium text-white transition-colors hover:bg-gray-800"
@@ -144,6 +147,7 @@ export default function ServicesSection() {
             <Plus className="w-4 h-4" />
             Nuevo
           </button>
+)}
         </div>
 
         {isLoading ? (
@@ -167,12 +171,14 @@ export default function ServicesSection() {
             <p className="mb-6 text-label text-gray-500">
               Crea el primer servicio para mostrarlo en la portada.
             </p>
+{perm.create && (
             <button
               onClick={openNew}
               className="rounded-lg bg-gray-900 px-6 py-3 text-label font-semibold text-white transition-colors hover:bg-gray-800"
             >
               Crear servicio
             </button>
+)}
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -227,6 +233,7 @@ export default function ServicesSection() {
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center justify-center gap-2">
+{perm.edit && (<>
                             <button
                               type="button"
                               onClick={() => void move(index, -1)}
@@ -245,7 +252,9 @@ export default function ServicesSection() {
                             >
                               <ArrowDown className="h-4 w-4" />
                             </button>
-                            <EditButton onClick={() => openEdit(item)} />
+</>)}
+                            {perm.edit && <EditButton onClick={() => openEdit(item)} />}
+{perm.delete && (
                             <button
                               type="button"
                               onClick={() => setServiceToDelete(item)}
@@ -256,6 +265,7 @@ export default function ServicesSection() {
                               <Trash2 className="h-3.5 w-3.5" />
                               Eliminar
                             </button>
+)}
                           </div>
                         </td>
                       </tr>

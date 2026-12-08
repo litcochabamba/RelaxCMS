@@ -65,6 +65,8 @@ interface TurnstileWidgetProps {
   onToken: (token: string) => void;
   /** Cambiarlo pide un token nuevo (los tokens son de un solo uso). */
   resetKey?: number;
+  /** Fondo sobre el que se dibuja: 'dark' usa el widget oscuro y textos claros. */
+  tone?: 'light' | 'dark';
 }
 
 /**
@@ -76,7 +78,7 @@ interface TurnstileWidgetProps {
  * Sin clave pública no renderiza nada; la decisión de aceptar o no el ingreso
  * sin captcha se toma siempre en el servidor.
  */
-export default function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: TurnstileWidgetProps) {
+export default function TurnstileWidget({ siteKey, onToken, resetKey = 0, tone = 'light' }: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const failuresRef = useRef(0);
@@ -121,7 +123,7 @@ export default function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: Turn
         setStatus('verifying');
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
-          theme: 'light',
+          theme: tone,
           // Los reintentos los controla este componente (con espera creciente).
           retry: 'never',
           'refresh-expired': 'auto',
@@ -170,7 +172,7 @@ export default function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: Turn
       cancelled = true;
       removeWidget();
     };
-  }, [siteKey, resetKey, attempt]);
+  }, [siteKey, resetKey, attempt, tone]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
@@ -182,7 +184,7 @@ export default function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: Turn
     <div className="flex flex-col items-center gap-2">
       <div ref={containerRef} className="min-h-[65px]" />
       {status === 'failed' && (
-        <div className="text-center text-label text-gray-500">
+        <div className={`text-center text-label ${tone === 'dark' ? 'text-white/70' : 'text-gray-500'}`}>
           <p>
             No pudimos completar la verificación. Si usás un bloqueador de anuncios o VPN,
             probá desactivarlo.
@@ -190,7 +192,7 @@ export default function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: Turn
           <button
             type="button"
             onClick={retry}
-            className="mt-1 font-semibold text-gray-900 underline underline-offset-2 hover:text-gray-700"
+            className={`mt-1 font-semibold underline underline-offset-2 ${tone === 'dark' ? 'text-[var(--brand-accent)] hover:text-white' : 'text-gray-900 hover:text-gray-700'}`}
           >
             Reintentar verificación
           </button>

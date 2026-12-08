@@ -1,5 +1,6 @@
 import { json, readSession, type Env } from '../../_lib/env';
 import { serviceRequest } from '../../_lib/supabase';
+import { denyUnless } from '../../_lib/permissions';
 
 /**
  * El sitio público solo puede leer comentarios aprobados (RLS), así que el
@@ -8,9 +9,8 @@ import { serviceRequest } from '../../_lib/supabase';
 export async function handleAdminComments(request: Request, env: Env): Promise<Response> {
   const session = await readSession(env, request);
   if (!session) return json({ error: 'Sesión no válida o expirada' }, 401);
-  if (session.role !== 'admin' && session.role !== 'moderator') {
-    return json({ error: 'La cuenta no tiene permisos de administración' }, 403);
-  }
+  const denied = await denyUnless(env, session, 'comments', 'view');
+  if (denied) return denied;
   if (request.method !== 'GET') return json({ error: 'Método no permitido' }, 405);
 
   const hotelId = new URL(request.url).searchParams.get('hotel_id') || '';

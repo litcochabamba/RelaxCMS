@@ -1,5 +1,6 @@
 import { json, readSession, type Env } from '../../_lib/env';
 import { serviceRequest } from '../../_lib/supabase';
+import { denyUnless } from '../../_lib/permissions';
 
 const STATUSES = ['pending', 'confirmed', 'cancelled', 'completed'] as const;
 type Status = (typeof STATUSES)[number];
@@ -24,10 +25,8 @@ const COLUMNS = [
 async function authorize(request: Request, env: Env) {
   const session = await readSession(env, request);
   if (!session) return json({ error: 'Sesión no válida o expirada' }, 401);
-  if (session.role !== 'admin' && session.role !== 'moderator') {
-    return json({ error: 'La cuenta no tiene permisos de administración' }, 403);
-  }
-  return null;
+  // Leer = Ver; cambiar el estado = Editar (Reservas en Roles y permisos).
+  return denyUnless(env, session, 'reservations', request.method === 'GET' ? 'view' : 'edit');
 }
 
 /**

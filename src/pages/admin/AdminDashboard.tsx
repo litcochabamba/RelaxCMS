@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,7 +12,9 @@ import PageHeaderSettings from '../../components/admin/PageHeaderSettings';
 import HotelSettingsForm from '../../components/admin/HotelSettingsForm';
 import { useHotels, adminPromotionsQueryOptions } from '../../hooks/useQueries';
 import { Loader2 } from 'lucide-react';
-import { menuGroups, menuItems, type MenuItem } from './shared/menuItems';
+import { menuItems, ROLE_LABELS, visibleMenuGroups, type MenuItem } from './shared/menuItems';
+import { SectionPermissionsContext, usePermissions } from '../../hooks/usePermissions';
+import { ADMIN_ONLY_MODULES, PERMISSION_MODULES } from '../../shared/permissions';
 import GalleryGuide from './guide/GalleryGuide';
 
 const sectionLoaders = {
@@ -26,6 +28,8 @@ const sectionLoaders = {
   promotions: () => import('./sections/PromotionsSection'),
   users: () => import('./sections/UsersSection'),
   clients: () => import('./sections/ClientsSection'),
+  roles: () => import('./sections/RolesSection'),
+  messages: () => import('./sections/MessagesSection'),
 };
 
 const DashboardOverview = lazy(sectionLoaders.dashboard);
@@ -38,6 +42,10 @@ const ReservationsSection = lazy(sectionLoaders.reservations);
 const PromotionsSection = lazy(sectionLoaders.promotions);
 const UsersSection = lazy(sectionLoaders.users);
 const ClientsSection = lazy(sectionLoaders.clients);
+const RolesSection = lazy(sectionLoaders.roles);
+const MessagesSection = lazy(sectionLoaders.messages);
+
+const PERMISSION_MODULE_IDS = new Set(PERMISSION_MODULES.map((module) => module.id));
 
 function SectionFallback() {
   return (
@@ -51,6 +59,14 @@ export default function AdminDashboard() {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [openMenus, setOpenMenus] = useState<Set<string>>(() => new Set());
+
+  // Panel oscuro con el color del tema (ver html.admin-dark en index.css). Va en
+  // <html> para que también lo tomen los diálogos montados con portal.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('admin-dark');
+    return () => root.classList.remove('admin-dark');
+  }, []);
   const toggleMenu = (id: string) =>
     setOpenMenus((current) => {
       const next = new Set(current);
@@ -62,6 +78,19 @@ export default function AdminDashboard() {
   // El título del menú es el nombre del hotel que se edita en Administración › Sistema.
   const { hotelName, logoUrl } = useHotelDataStore();
   const navigate = useNavigate();
+  const { isAdmin, can, isLoading: permissionsLoading } = usePermissions();
+  // Una página se ve si el rol tiene «Ver» en su módulo; Usuarios y Roles son
+  // solo del Administrador; Dashboard y la guía, de todos.
+  const canView = (id: string) =>
+    ADMIN_ONLY_MODULES.has(id) ? isAdmin : PERMISSION_MODULE_IDS.has(id) ? can(id, 'view') : true;
+  const visibleGroups = permissionsLoading ? [] : visibleMenuGroups(canView);
+  // Sin permiso para la página guardada, se vuelve al Dashboard.
+  const section = permissionsLoading ? 'loading' : canView(activeSection) ? activeSection : 'dashboard';
+  const sectionPermissions = {
+    create: can(section, 'create'),
+    edit: can(section, 'edit'),
+    delete: can(section, 'delete'),
+  };
   const queryClient = useQueryClient();
   const { data: hotels } = useHotels();
   const hotelId = hotels?.[0]?.id || '';
@@ -82,7 +111,7 @@ export default function AdminDashboard() {
   return (
     <div className="h-screen overflow-hidden bg-gray-100 flex">
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} relative shrink-0 min-h-0 overflow-hidden bg-gray-900 text-white transition-all duration-300 flex flex-col`}>
+      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} relative shrink-0 min-h-0 overflow-hidden text-white transition-all duration-300 flex flex-col border-r border-[color-mix(in_srgb,var(--brand-accent)_12%,transparent)]`} style={{ backgroundColor: 'color-mix(in srgb, var(--brand-secondary), #000 25%)' }}>
         {/* Logo */}
         <div className={`h-16 flex items-center border-b border-white/10 ${sidebarOpen ? 'px-6' : 'justify-center'}`}>
           {sidebarOpen ? (
@@ -97,7 +126,7 @@ export default function AdminDashboard() {
 
         {/* Nav: secciones agrupadas por tarea */}
         <nav className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-3" aria-label="Secciones del panel">
-          {menuGroups.map((group, index) => (
+          {visibleGroups.map((group, index) => (
             <div key={group.label ?? 'top'} role="group" aria-label={group.label}>
               {group.label &&
                 (sidebarOpen ? (
@@ -119,7 +148,7 @@ export default function AdminDashboard() {
                       sidebarOpen ? `w-full gap-3 py-2.5 ${nested ? 'pl-12 pr-6' : 'px-6'}` : 'mx-auto my-0.5 h-11 w-11 justify-center rounded-lg'
                     } ${
                       activeSection === entry.id
-                        ? `bg-white/10 text-white ${sidebarOpen ? 'border-r-2 border-white' : ''}`
+                        ? `bg-[rgb(255_255_255_/_0.08)] text-[var(--brand-accent)] ${sidebarOpen ? 'border-r-2 border-[var(--brand-accent)]' : ''}`
                         : 'text-white/60 hover:text-white hover:bg-white/5'
                     }`}
                   >
@@ -201,9 +230,9 @@ export default function AdminDashboard() {
       {/* Main content */}
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         {/* Top bar */}
-        <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+        <header className="h-16 shrink-0 bg-gray-50 border-b border-gray-200 flex items-center justify-between px-6">
           <h1 className="text-subtitle font-serif text-gray-900">
-            {menuItems.find(i => i.id === activeSection)?.label || 'Panel de Control'}
+            {menuItems.find(i => i.id === section)?.label || 'Panel de Control'}
           </h1>
           <div className="flex items-center gap-4">
             <ConnectionStatus />
@@ -213,7 +242,7 @@ export default function AdminDashboard() {
               </div>
               <div className="hidden md:block">
                 <p className="text-label font-medium text-gray-900">{user?.name || 'Admin'}</p>
-                <p className="text-label text-gray-500">{user?.role || 'admin'}</p>
+                <p className="text-label text-gray-500">{ROLE_LABELS[user?.role || ''] || 'Usuario'}</p>
               </div>
             </div>
             <button
@@ -226,9 +255,12 @@ export default function AdminDashboard() {
         </header>
 
         {/* Content area */}
-        <main className="flex-1 min-h-0 p-6 overflow-y-auto">
+        <main className="flex-1 min-h-0 overflow-y-auto">
+          <div className="panel-content">
+          <SectionPermissionsContext.Provider value={sectionPermissions}>
           <Suspense fallback={<SectionFallback />}>
-            {activeSection === 'dashboard' && (
+            {permissionsLoading && <SectionFallback />}
+            {section === 'dashboard' && (
               <motion.div
                 key="dashboard"
                 initial={{ opacity: 0, y: 10 }}
@@ -241,27 +273,31 @@ export default function AdminDashboard() {
             )}
 
             {/* Administración: cada ajuste tiene su propia sección */}
-            {activeSection === 'system' && <HotelSettingsForm />}
-            {activeSection === 'appearance' && (
+            {section === 'system' && <HotelSettingsForm />}
+            {section === 'appearance' && (
               <div className="space-y-6">
                 <ThemeToneSettings />
                 <PageHeaderSettings />
               </div>
             )}
-            {activeSection === 'schedule' && <StayScheduleSettings />}
-            {activeSection === 'country-codes' && <CountryCodesEditor />}
+            {section === 'schedule' && <StayScheduleSettings />}
+            {section === 'country-codes' && <CountryCodesEditor />}
 
-            {activeSection === 'hero' && <HeroSection />}
-            {activeSection === 'rooms' && <RoomsSection />}
-            {activeSection === 'services' && <ServicesSection />}
-            {activeSection === 'attractions' && <AttractionsSection />}
-            {activeSection === 'comments' && <CommentsSection />}
-            {activeSection === 'reservations' && <ReservationsSection />}
-            {activeSection === 'promotions' && <PromotionsSection />}
-            {activeSection === 'users' && <UsersSection />}
-            {activeSection === 'clients' && <ClientsSection />}
-            {activeSection === 'guide-gallery' && <GalleryGuide />}
+            {section === 'hero' && <HeroSection />}
+            {section === 'rooms' && <RoomsSection />}
+            {section === 'services' && <ServicesSection />}
+            {section === 'attractions' && <AttractionsSection />}
+            {section === 'comments' && <CommentsSection />}
+            {section === 'reservations' && <ReservationsSection />}
+            {section === 'promotions' && <PromotionsSection />}
+            {section === 'users' && <UsersSection />}
+            {section === 'clients' && <ClientsSection />}
+            {section === 'roles' && <RolesSection />}
+            {section === 'messages' && <MessagesSection />}
+            {section === 'guide-gallery' && <GalleryGuide />}
           </Suspense>
+          </SectionPermissionsContext.Provider>
+          </div>
         </main>
       </div>
     </div>
