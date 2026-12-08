@@ -11,12 +11,14 @@ import {
   Loader2,
   LogOut,
   Mail,
+  Menu,
   MessageSquare,
   Phone,
   Save,
   ShieldCheck,
   User,
   UserRound,
+  X,
   XCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -521,6 +523,14 @@ export default function ClientAccountPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [section, setSection] = useState<ClientSection>('resumen');
+  // Celular: el menú se oculta y se abre como panel lateral desde el botón ☰.
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
   const { logout } = useAuthStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -618,11 +628,28 @@ export default function ClientAccountPage() {
   return (
     <div className="flex min-h-screen flex-col bg-gray-100 lg:h-screen lg:flex-row lg:overflow-hidden">
       {/* Sidebar con el mismo lenguaje visual que el panel de administración. */}
+      {/* Fondo oscuro detrás del menú abierto en el celular */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+      )}
       <aside
-        className="flex shrink-0 flex-col text-white lg:w-64 lg:border-r lg:border-[color-mix(in_srgb,var(--brand-accent)_12%,transparent)]"
+        id="client-menu"
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col text-white transition-transform duration-300',
+          'lg:static lg:z-auto lg:w-64 lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:border-r lg:border-[color-mix(in_srgb,var(--brand-accent)_12%,transparent)]',
+          menuOpen ? 'translate-x-0' : '-translate-x-full'
+        )}
         style={{ backgroundColor: SIDEBAR_BG }}
       >
-        <div className="hidden border-b border-white/10 px-6 py-5 lg:block">
+        <div className="relative border-b border-white/10 px-6 py-5">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Cerrar menú"
+            className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-lg text-white/60 hover:bg-white/5 hover:text-white lg:hidden"
+          >
+            <X className="h-5 w-5" />
+          </button>
           <p className="truncate font-serif text-subtitle font-semibold leading-none" title={hotelName}>
             {hotelName}
           </p>
@@ -630,18 +657,21 @@ export default function ClientAccountPage() {
           <p className="mt-0.5 truncate text-label text-white/50">@{client.username}</p>
         </div>
 
-        <nav className="flex overflow-x-auto lg:flex-1 lg:flex-col lg:overflow-y-auto lg:py-3">
+        <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto py-3">
           {/* Reserva rápida: acción principal de la cuenta. */}
           <button
             type="button"
-            onClick={handleQuickBook}
-            className="flex shrink-0 items-center gap-3 whitespace-nowrap bg-[var(--brand-accent)] px-6 py-3 text-label font-semibold text-[var(--brand-secondary)] transition-all hover:brightness-110 lg:mx-3 lg:mb-2 lg:rounded-lg lg:px-3"
+            onClick={() => {
+              setMenuOpen(false);
+              handleQuickBook();
+            }}
+            className="mx-3 mb-2 flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg bg-[var(--brand-accent)] px-3 py-3 text-label font-semibold text-[var(--brand-secondary)] transition-all hover:brightness-110"
           >
             <CalendarPlus className="h-4 w-4 shrink-0" />
             Reservar ahora
           </button>
 
-          <div className="my-1 hidden border-t border-white/10 lg:mx-6 lg:block" />
+          <div className="mx-6 my-1 border-t border-white/10" />
 
           {SECTIONS.map(({ id, label, icon: Icon }) => {
             const count =
@@ -650,10 +680,13 @@ export default function ClientAccountPage() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setSection(id)}
+                onClick={() => {
+                  setSection(id);
+                  setMenuOpen(false);
+                }}
                 aria-current={section === id ? 'page' : undefined}
                 className={cn(
-                  'flex shrink-0 items-center gap-3 whitespace-nowrap border-b-2 px-6 py-3 text-label transition-all lg:w-full lg:border-b-0 lg:border-r-2',
+                  'flex w-full shrink-0 items-center gap-3 whitespace-nowrap border-r-2 px-6 py-3 text-label transition-all',
                   section === id
                     ? 'border-[var(--brand-accent)] bg-[rgb(255_255_255_/_0.08)] text-[var(--brand-accent)]'
                     : 'border-transparent text-white/60 hover:bg-white/5 hover:text-white'
@@ -671,7 +704,7 @@ export default function ClientAccountPage() {
           })}
         </nav>
 
-        <div className="hidden space-y-1 border-t border-white/10 p-3 lg:block">
+        <div className="space-y-1 border-t border-white/10 p-3">
           <Link
             to="/"
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-label text-white/60 transition-colors hover:bg-white/5 hover:text-white"
@@ -692,7 +725,17 @@ export default function ClientAccountPage() {
 
       <div className="flex min-w-0 flex-1 flex-col lg:min-h-0">
         <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-4 sm:px-6">
-          <div className="min-w-0">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Abrir menú"
+            aria-controls="client-menu"
+            aria-expanded={menuOpen}
+            className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-200 lg:hidden"
+          >
+            <Menu className="h-6 w-6" />
+          </button>
+          <div className="min-w-0 flex-1">
             <h1 className="truncate font-serif text-subtitle text-gray-900">{sectionLabel}</h1>
             <p className="text-label text-gray-500 lg:hidden">@{client.username}</p>
           </div>

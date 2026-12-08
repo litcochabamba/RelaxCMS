@@ -59,6 +59,20 @@ function SectionFallback() {
 export default function AdminDashboard() {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Celular: el menú se oculta y se abre como panel lateral desde el botón ☰.
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // En el celular el panel abierto siempre muestra los nombres (no se contrae).
+  const navWide = sidebarOpen || mobileMenuOpen;
+  const openSection = (id: string) => {
+    setActiveSection(id);
+    setMobileMenuOpen(false);
+  };
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMobileMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
   const [openMenus, setOpenMenus] = useState<Set<string>>(() => new Set());
 
   // Panel oscuro con el color del tema (ver html.admin-dark en index.css). Va en
@@ -112,10 +126,18 @@ export default function AdminDashboard() {
   return (
     <div className="h-screen overflow-hidden bg-gray-100 flex">
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} relative shrink-0 min-h-0 overflow-hidden text-white transition-all duration-300 flex flex-col border-r border-[color-mix(in_srgb,var(--brand-accent)_12%,transparent)]`} style={{ backgroundColor: 'color-mix(in srgb, var(--brand-secondary), #000 25%)' }}>
+      {/* Fondo oscuro detrás del menú abierto en el celular */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
+      )}
+      <aside
+        id="admin-menu"
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transition-transform duration-300 lg:relative lg:z-auto lg:max-w-none lg:translate-x-0 lg:transition-all ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        } ${sidebarOpen ? 'lg:w-64' : 'lg:w-20'} shrink-0 min-h-0 overflow-hidden text-white flex flex-col border-r border-[color-mix(in_srgb,var(--brand-accent)_12%,transparent)]`} style={{ backgroundColor: 'color-mix(in srgb, var(--brand-secondary), #000 25%)' }}>
         {/* Logo */}
-        <div className={`h-16 flex items-center border-b border-white/10 ${sidebarOpen ? 'px-6' : 'justify-center'}`}>
-          {sidebarOpen ? (
+        <div className={`h-16 flex items-center border-b border-white/10 ${navWide ? 'px-6' : 'justify-center'}`}>
+          {navWide ? (
             <span className="text-subtitle font-serif font-semibold truncate" title={hotelName}>{hotelName}</span>
           ) : logoUrl ? (
             // Contraído: el logo del hotel (Administración › Sistema); sin logo, la inicial.
@@ -123,6 +145,16 @@ export default function AdminDashboard() {
           ) : (
             <span className="text-body font-serif font-semibold" title={hotelName}>{hotelName.charAt(0).toUpperCase()}</span>
           )}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Cerrar menú"
+            className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/60 hover:bg-white/5 hover:text-white lg:hidden"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
         {/* Nav: secciones agrupadas por tarea */}
@@ -130,7 +162,7 @@ export default function AdminDashboard() {
           {visibleGroups.map((group, index) => (
             <div key={group.label ?? 'top'} role="group" aria-label={group.label}>
               {group.label &&
-                (sidebarOpen ? (
+                (navWide ? (
                   <p className="px-6 pt-5 pb-2 text-label text-white/40">{group.label}</p>
                 ) : (
                   <div className={`mx-auto w-8 border-t border-white/10 ${index === 0 ? '' : 'my-3'}`} aria-hidden="true" />
@@ -140,30 +172,30 @@ export default function AdminDashboard() {
                   <button
                     key={entry.id}
                     type="button"
-                    onClick={() => setActiveSection(entry.id)}
+                    onClick={() => openSection(entry.id)}
                     onMouseEnter={() => prefetchSection(entry.id)}
                     onFocus={() => prefetchSection(entry.id)}
-                    title={sidebarOpen ? undefined : entry.label}
+                    title={navWide ? undefined : entry.label}
                     aria-current={activeSection === entry.id ? 'page' : undefined}
                     className={`flex items-center text-label transition-all ${
-                      sidebarOpen ? `w-full gap-3 py-2.5 ${nested ? 'pl-12 pr-6' : 'px-6'}` : 'mx-auto my-0.5 h-11 w-11 justify-center rounded-lg'
+                      navWide ? `w-full gap-3 py-2.5 ${nested ? 'pl-12 pr-6' : 'px-6'}` : 'mx-auto my-0.5 h-11 w-11 justify-center rounded-lg'
                     } ${
                       activeSection === entry.id
-                        ? `bg-[rgb(255_255_255_/_0.08)] text-[var(--brand-accent)] ${sidebarOpen ? 'border-r-2 border-[var(--brand-accent)]' : ''}`
+                        ? `bg-[rgb(255_255_255_/_0.08)] text-[var(--brand-accent)] ${navWide ? 'border-r-2 border-[var(--brand-accent)]' : ''}`
                         : 'text-white/60 hover:text-white hover:bg-white/5'
                     }`}
                   >
                     <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={entry.icon} />
                     </svg>
-                    {sidebarOpen ? <span>{entry.label}</span> : <span className="sr-only">{entry.label}</span>}
+                    {navWide ? <span>{entry.label}</span> : <span className="sr-only">{entry.label}</span>}
                   </button>
                 );
 
                 if (!item.children) return renderItem(item);
 
                 // Desplegable (Manual): contraído el menú, se ven directo sus páginas.
-                if (!sidebarOpen) return item.children.map((child) => renderItem(child));
+                if (!navWide) return item.children.map((child) => renderItem(child));
                 const childActive = item.children.some((child) => child.id === activeSection);
                 const expanded = openMenus.has(item.id) || childActive;
                 return (
@@ -202,28 +234,28 @@ export default function AdminDashboard() {
         <div className="p-2 border-t border-white/10">
           <a
             href="/"
-            title={sidebarOpen ? undefined : 'Ir a la web'}
+            title={navWide ? undefined : 'Ir a la web'}
             className={`flex items-center rounded-md text-label text-white/60 hover:text-white hover:bg-white/5 transition-all ${
-              sidebarOpen ? 'w-full gap-3 px-4 py-2.5' : 'mx-auto h-11 w-11 justify-center'
+              navWide ? 'w-full gap-3 px-4 py-2.5' : 'mx-auto h-11 w-11 justify-center'
             }`}
           >
             <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
-            {sidebarOpen ? <span>Ir a la web</span> : <span className="sr-only">Ir a la web</span>}
+            {navWide ? <span>Ir a la web</span> : <span className="sr-only">Ir a la web</span>}
           </a>
           <button
             type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
             aria-expanded={sidebarOpen}
-            className={`flex items-center rounded-md text-white/60 hover:text-white hover:bg-white/5 transition-colors text-label ${
+            className={`hidden lg:flex items-center rounded-md text-white/60 hover:text-white hover:bg-white/5 transition-colors text-label ${
               sidebarOpen ? 'w-full gap-3 px-4 py-2.5' : 'mx-auto h-11 w-11 justify-center'
             }`}
           >
             <svg className={`w-5 h-5 shrink-0 transition-transform ${sidebarOpen ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
             </svg>
-            {sidebarOpen ? <span>Contraer</span> : <span className="sr-only">Expandir menú</span>}
+            {navWide ? <span>Contraer</span> : <span className="sr-only">Expandir menú</span>}
           </button>
         </div>
       </aside>
@@ -231,11 +263,23 @@ export default function AdminDashboard() {
       {/* Main content */}
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         {/* Top bar */}
-        <header className="h-16 shrink-0 bg-gray-50 border-b border-gray-200 flex items-center justify-between px-6">
-          <h1 className="text-subtitle font-serif text-gray-900">
+        <header className="h-16 shrink-0 bg-gray-50 border-b border-gray-200 flex items-center justify-between gap-3 px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Abrir menú"
+            aria-controls="admin-menu"
+            aria-expanded={mobileMenuOpen}
+            className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-200 lg:hidden"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <h1 className="min-w-0 flex-1 truncate text-subtitle font-serif text-gray-900">
             {menuItems.find(i => i.id === section)?.label || 'Panel de Control'}
           </h1>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             <ConnectionStatus />
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white text-label font-bold">
@@ -248,9 +292,10 @@ export default function AdminDashboard() {
             </div>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 text-label text-gray-500 hover:text-gray-900 transition-colors"
+              className="px-2 py-2 text-label text-gray-500 hover:text-gray-900 transition-colors sm:px-4"
             >
-              Cerrar Sesión
+              <span className="sm:hidden">Salir</span>
+              <span className="hidden sm:inline">Cerrar Sesión</span>
             </button>
           </div>
         </header>
