@@ -447,11 +447,20 @@ export function useAttractionsWithImages(hotelId: string, includeInactive = fals
 }
 
 // Comments
+/**
+ * Columnas públicas de un comentario aprobado. Se piden solo estas: el correo
+ * de quien comenta nunca sale de la base hacia el navegador (además, la clave
+ * pública no tiene permiso para leer esa columna: comentarios-privacidad.sql).
+ */
+const PUBLIC_COMMENT_COLUMNS = 'id,name,content,rating,created_at';
+export type PublicComment = Pick<Comment, 'id' | 'name' | 'content' | 'rating' | 'created_at'>;
+
 export function useComments(hotelId: string) {
   return useQuery({
     queryKey: ['comments', hotelId],
     queryFn: async () => {
-      const { data, error } = await db.select<Comment>('comentarios', {
+      const { data, error } = await db.select<PublicComment>('comentarios', {
+        select: PUBLIC_COMMENT_COLUMNS,
         filters: { hotel_id: hotelId, status: 'approved' },
         order: { column: 'created_at', ascending: false },
       });

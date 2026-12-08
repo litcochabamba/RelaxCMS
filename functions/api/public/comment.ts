@@ -1,4 +1,5 @@
 import { json, readSession, type Env } from '../../_lib/env';
+import { checkCommentAttempts } from '../../_lib/rateLimit';
 import { serviceRequest } from '../../_lib/supabase';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -10,8 +11,8 @@ const MAX_CONTENT = 2000;
 
 /**
  * Los comentarios del sitio público no pasan por el CRUD del CMS (ese exige
- * sesión). Este endpoint inserta con la clave secreta, fuerza el estado
- * `pending` y valida los campos antes de guardar.
+ * sesión). Este endpoint valida los campos, limita los envíos por IP, inserta
+ * con la clave secreta y fuerza el estado `pending`.
  */
 export async function handlePublicComment(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
@@ -30,6 +31,20 @@ export async function handlePublicComment(request: Request, env: Env): Promise<R
   if (!EMAIL.test(email) || email.length > MAX_EMAIL) return json({ error: 'Correo no válido' }, 400);
   if (content.length < 5 || content.length > MAX_CONTENT) {
     return json({ error: 'El comentario debe tener entre 5 y 2000 caracteres' }, 400);
+  }
+
+  const attempts = await checkCommentAttempts(env, request);
+  if (!attempts.allowed) {
+    const minutes = Math.max(1, Math.ceil(attempts.retryAfterSeconds / 60));
+    return json(
+      {
+        error: `Enviaste varios comentarios seguidos. Esperá ${minutes} minuto${
+          minutes === 1 ? '' : 's'
+        } y probá de nuevo.`,
+      },
+      429,
+      { 'Retry-After': String(attempts.retryAfterSeconds) }
+    );
   }
 
   const hotel = await serviceRequest<Array<{ id: string }>>(

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useIntersectionObserver } from '../../hooks/useUtils';
-import { useHotels, useComments, useHotelConfig, useSubmitComment } from '../../hooks/useQueries';
-import type { Comment } from '../../types';
+import { useHotels, useComments, useHotelConfig, useSubmitComment, type PublicComment } from '../../hooks/useQueries';
 import { useClientProfile } from '../../hooks/useClientProfile';
 import toast from 'react-hot-toast';
 
@@ -54,7 +53,7 @@ export default function CommentsSection() {
   const { data: commentsData = [] } = useComments(hotelId);
   const { data: configsData = [] } = useHotelConfig(hotelId);
   const configs = (Array.isArray(configsData) ? configsData : []) as Array<{ key: string; value: string }>;
-  const comments = (Array.isArray(commentsData) ? commentsData : []) as Comment[];
+  const comments = (Array.isArray(commentsData) ? commentsData : []) as PublicComment[];
   const submitComment = useSubmitComment();
   const [form, setForm] = useState({ name: '', email: '', content: '' });
   const [submitted, setSubmitted] = useState(false);

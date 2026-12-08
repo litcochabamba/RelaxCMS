@@ -135,6 +135,12 @@ export async function checkInquiryAttempts(env: Env, request: Request): Promise<
   return registerAttempt(env, `inquiry:ip:${ipHash}`, 5, WINDOW_MINUTES);
 }
 
+/** Comentarios públicos: 5 por IP cada 30 minutos (igual que contacto). */
+export async function checkCommentAttempts(env: Env, request: Request): Promise<AttemptResult> {
+  const ipHash = await sha256Hex(clientIp(request));
+  return registerAttempt(env, `comment:ip:${ipHash}`, 5, WINDOW_MINUTES);
+}
+
 /** Borra contadores viejos cada tanto para que la tabla no crezca sin límite. */
 export async function pruneOldAttempts(env: Env): Promise<void> {
   if (Math.random() > 0.05) return;
